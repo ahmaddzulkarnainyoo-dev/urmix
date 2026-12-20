@@ -157,22 +157,21 @@ configure<ApplicationExtension> {
         debug {
             isDebuggable = true
 
-            // suffix the app id and the app name with git branch name
+            // Keep the technical id unique per branch while presenting one stable brand name.
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".debug"
-                resValue("string", "app_name", "URMIX Debug")
             } else {
                 applicationIdSuffix = ".debug.$normalizedWorkingBranch"
-                resValue("string", "app_name", "URMIX $workingBranch")
             }
+            resValue("string", "app_name", "URMIX")
         }
 
         release {
             signingConfig = signingConfigs.findByName("release")
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
-                resValue("string", "app_name", "URMIX $suffix")
             }
+            resValue("string", "app_name", "URMIX")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -186,14 +185,13 @@ configure<ApplicationExtension> {
             signingConfig = signingConfigs.getByName("debug")
             isDefault = true
 
-            // suffix the app id and the app name with git branch name
+            // Keep the technical id unique per branch while presenting one stable brand name.
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".continuous"
-                resValue("string", "app_name", "URMIX")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "URMIX $workingBranch")
             }
+            resValue("string", "app_name", "URMIX")
         }
     }
 
