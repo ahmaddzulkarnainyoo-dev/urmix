@@ -54,13 +54,15 @@
 
                     <ImageView
                         android:id="@+id/detail_thumbnail_play_button"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:layout_gravity="center"
-                        android:background="@android:color/transparent"
+                        android:background="@drawable/bg_player_play_button"
+                        android:contentDescription="@string/play"
+                        android:padding="20dp"
+                        android:scaleType="fitXY"
                         android:src="@drawable/ic_play_arrow_shadow"
                         android:visibility="invisible"
-                        tools:ignore="ContentDescription"
                         tools:visibility="visible" />
 
                     <com.winatra.urmix.views.NewPipeTextView
