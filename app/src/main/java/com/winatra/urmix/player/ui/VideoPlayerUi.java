@@ -35,6 +35,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
@@ -125,6 +126,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     boolean surfaceIsSetup = false;
     // URMIX audio-first (v1.0.2): default tampilkan cover art, video hanya bila toggle ON
     private boolean showVideoSurface = false;
+    protected boolean hasVideoContent = false;
     private boolean hasQualityOptions = false;
     private boolean hasSubtitleCues = false;
     private boolean hasManualCaptionSelection = false;
@@ -231,7 +233,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
      * Visibility-only swap — tidak recreate ExoPlayer.
      */
     protected void applyAudioFirstVisibility() {
-        final boolean showVideo = showVideoSurface;
+        final boolean showVideo = showVideoSurface && hasVideoContent;
         binding.surfaceView.setVisibility(showVideo ? View.VISIBLE : View.GONE);
         if (binding.albumArtFull != null) {
             binding.albumArtFull.setVisibility(showVideo ? View.GONE : View.VISIBLE);
@@ -278,9 +280,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     public boolean isAudioFirstMode() {
         return this instanceof MainPlayerUi && !showVideoSurface;
     }
-
     private void toggleVideoSurface() {
         showVideoSurface = !showVideoSurface;
+        if (this instanceof MainPlayerUi) {
+            player.setMainPlayerVideoModeEnabled(showVideoSurface);
+            player.useVideoAndSubtitles(showVideoSurface);
+        }
         final int rendererIndex = player.getCaptionRendererIndex();
         if (showVideoSurface) {
             if (audioFirstCaptionAutoSelected && rendererIndex != RENDERER_UNAVAILABLE
@@ -296,13 +301,16 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                     .filter(group -> group.getType() == C.TRACK_TYPE_TEXT)
                     .collect(Collectors.toList()));
         }
+        if (this instanceof MainPlayerUi && !showVideoSurface
+                && ((MainPlayerUi) this).isFullscreen()) {
+            ((MainPlayerUi) this).toggleFullscreen();
+        }
         applyAudioFirstVisibility();
         if (this instanceof MainPlayerUi) {
             context.sendBroadcast(new Intent(VideoDetailFragment.ACTION_AUDIO_FIRST_MODE_CHANGED)
                     .setPackage(App.PACKAGE_NAME));
         }
     }
-
     private boolean isMainPlayerAudioFirstMode() {
         return this instanceof MainPlayerUi && !showVideoSurface;
     }
@@ -496,10 +504,18 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void setupAfterIntent() {
         super.setupAfterIntent();
+        restoreMainPlayerPresentationMode();
         setupElementsVisibility();
         setupElementsSize(context.getResources());
         binding.getRoot().setVisibility(View.VISIBLE);
         binding.playPauseButton.requestFocus();
+    }
+
+    protected void restoreMainPlayerPresentationMode() {
+        if (this instanceof MainPlayerUi) {
+            showVideoSurface = player.isMainPlayerVideoModeEnabled();
+            applyAudioFirstVisibility();
+        }
     }
 
     @Override
@@ -674,9 +690,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
      * @param duration the video duration, in milliseconds
      */
     private void setVideoDurationToControls(final int duration) {
-        binding.playbackEndTime.setText(getTimeString(duration));
+        binding.playbackEndTime.setText(duration > 0 ? getTimeString(duration) : "");
 
-        binding.playbackSeekBar.setMax(duration);
+        binding.playbackSeekBar.setMax(Math.max(duration, 0));
+        binding.playbackSeekBar.setEnabled(duration > 0);
         // This is important for Android TVs otherwise it would apply the default from
         // setMax/Min methods which is (max - min) / 20
         binding.playbackSeekBar.setKeyProgressIncrement(
@@ -926,7 +943,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void onPrepared() {
         super.onPrepared();
-        setVideoDurationToControls((int) player.getExoPlayer().getDuration());
+        setVideoDurationToControls(player.getDurationMillis());
         binding.playbackSpeed.setText(formatSpeed(player.getPlaybackSpeed()));
     }
 
@@ -960,7 +977,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         updateStreamRelatedViews();
 
-        binding.playbackSeekBar.setEnabled(true);
+        binding.playbackSeekBar.setEnabled(player.getDurationMillis() > 0);
         binding.playbackSeekBar.getThumb()
                 .setColorFilter(new PorterDuffColorFilter(0xFF1A56DB, PorterDuff.Mode.SRC_IN));
 
@@ -1169,12 +1186,14 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.titleTextView.setText(info.getName());
         binding.channelTextView.setText(info.getUploaderName());
+        binding.albumArtFull.setContentDescription(info.getName());
 
         this.seekbarPreviewThumbnailHolder.resetFrom(player.getContext(), info.getPreviewFrames());
     }
 
     private void updateStreamRelatedViews() {
         player.getCurrentStreamInfo().ifPresent(info -> {
+            hasVideoContent = false;
             binding.qualityTextView.setVisibility(View.GONE);
             binding.audioTrackTextView.setVisibility(View.GONE);
             binding.playbackSpeed.setVisibility(View.GONE);
@@ -1206,6 +1225,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                     break;
 
                 case LIVE_STREAM:
+                    hasVideoContent = true;
                     binding.surfaceView.setVisibility(View.VISIBLE);
                     binding.endScreen.setVisibility(View.GONE);
                     binding.playbackLiveSync.setVisibility(View.VISIBLE);
@@ -1220,6 +1240,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                         break;
                     }
 
+                    hasVideoContent = true;
                     buildQualityMenu();
                     buildAudioTrackMenu();
                     hasQualityOptions = true;
@@ -1675,7 +1696,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             line.setAlpha(0.4f);
             line.setPadding(0, DeviceUtils.dpToPx(4, context), 0, DeviceUtils.dpToPx(4, context));
             binding.audioLyricsLines.addView(line, new LinearLayout.LayoutParams(
-                    MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         activeAudioLyricLine = -2;
         binding.audioLyricsFallback.setVisibility(View.GONE);
@@ -1733,11 +1754,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             line.setTypeface(Typeface.DEFAULT, active ? Typeface.BOLD : Typeface.NORMAL);
         }
 
+        final int postedLineIndex = activeLineIndex;
         binding.audioLyricsScroll.post(() -> {
-            if (activeLineIndex >= binding.audioLyricsLines.getChildCount()) {
+            if (postedLineIndex >= binding.audioLyricsLines.getChildCount()) {
                 return;
             }
-            final View line = binding.audioLyricsLines.getChildAt(activeLineIndex);
+            final View line = binding.audioLyricsLines.getChildAt(postedLineIndex);
             final int targetScrollY = line.getTop()
                     - (binding.audioLyricsScroll.getHeight() - line.getHeight()) / 2;
             ObjectAnimator.ofInt(binding.audioLyricsScroll, "scrollY",

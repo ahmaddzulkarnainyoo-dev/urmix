@@ -196,7 +196,8 @@ public final class PlayerService extends MediaBrowserServiceCompat {
     @Override
     public void onTaskRemoved(final Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        if (player != null && !player.videoPlayerSelected()) {
+        if (player != null
+                && (!player.videoPlayerSelected() || player.audioFirstModeSelected())) {
             return;
         }
         onDestroy();

@@ -18,6 +18,7 @@ import com.winatra.urmix.databinding.ItemHomeTrackCardBinding
 import com.winatra.urmix.util.image.CoilHelper
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import org.schabi.newpipe.extractor.stream.StreamType
 
 class HomeCarouselAdapter(
     private val onItemClick: (StreamInfoItem) -> Unit
@@ -67,6 +68,12 @@ class HomeCarouselAdapter(
         fun bind(item: StreamInfoItem) {
             current = item
             binding.trackCardTitle.text = item.name
+            binding.trackCardVideoBadge.visibility =
+                if (item.streamType == StreamType.VIDEO_STREAM) {
+                    android.view.View.VISIBLE
+                } else {
+                    android.view.View.GONE
+                }
             val subtitle = item.uploaderName?.takeIf { it.isNotEmpty() }
                 ?: item.uploaderUrl?.takeIf { it.isNotEmpty() }
                 ?: ""

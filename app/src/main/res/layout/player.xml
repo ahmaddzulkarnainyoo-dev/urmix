@@ -15,7 +15,7 @@
         android:layout_centerInParent="true"
         android:visibility="gone" />
 
-    <!-- Keep the portrait cover within the upper 60% of the full player. -->
+    <!-- Keep the square cover within the upper 60% of the full player. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/albumArtContainer"
         android:layout_width="match_parent"
@@ -32,10 +32,13 @@
             android:id="@+id/album_art_full"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="24dp"
             android:background="@color/urmix_primary_background"
             android:contentDescription="@string/detail_thumbnail_view_description"
             android:scaleType="centerCrop"
-            app:layout_constraintDimensionRatio="9:16"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintBottom_toTopOf="@id/albumArtBottomGuide"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -809,6 +812,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
+                android:contentDescription="@string/notification_action_buffering"
                 android:indeterminate="true" />
         </RelativeLayout>
 

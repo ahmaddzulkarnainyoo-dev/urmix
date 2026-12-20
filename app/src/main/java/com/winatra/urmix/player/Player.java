@@ -168,6 +168,8 @@ public final class Player implements PlaybackListener, Listener {
     public static final String PLAY_QUEUE_KEY = "play_queue_key";
     public static final String RESUME_PLAYBACK = "resume_playback";
     public static final String PLAY_WHEN_READY = "play_when_ready";
+    private static final String PREF_MAIN_PLAYER_VIDEO_MODE =
+            "urmix_main_player_video_mode";
     public static final String PLAYER_TYPE = "player_type";
     public static final String PLAYER_INTENT_TYPE = "player_intent_type";
     public static final String PLAYER_INTENT_DATA = "player_intent_data";
@@ -1106,7 +1108,7 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         onUpdateProgress(Math.max((int) simpleExoPlayer.getCurrentPosition(), 0),
-                (int) simpleExoPlayer.getDuration(), simpleExoPlayer.getBufferedPercentage());
+                getDurationMillis(), simpleExoPlayer.getBufferedPercentage());
     }
 
     private Disposable getProgressUpdateDisposable() {
@@ -2483,6 +2485,17 @@ public final class Player implements PlaybackListener, Listener {
         return simpleExoPlayer;
     }
 
+    public int getDurationMillis() {
+        if (exoPlayerIsNull()) {
+            return 0;
+        }
+        return durationMillisForUi(simpleExoPlayer.getDuration());
+    }
+
+    static int durationMillisForUi(final long durationMillis) {
+        return (int) Math.min(Math.max(durationMillis, 0), Integer.MAX_VALUE);
+    }
+
     public boolean isStopped() {
         return exoPlayerIsNull() || simpleExoPlayer.getPlaybackState() == ExoPlayer.STATE_IDLE;
     }
@@ -2537,6 +2550,14 @@ public final class Player implements PlaybackListener, Listener {
         return prefs;
     }
 
+    public boolean isMainPlayerVideoModeEnabled() {
+        return prefs.getBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, false);
+    }
+
+    public void setMainPlayerVideoModeEnabled(final boolean enabled) {
+        prefs.edit().putBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, enabled).apply();
+    }
+
 
     public PlayerType getPlayerType() {
         return playerType;
@@ -2548,6 +2569,12 @@ public final class Player implements PlaybackListener, Listener {
 
     public boolean videoPlayerSelected() {
         return playerType == PlayerType.MAIN;
+    }
+
+    public boolean audioFirstModeSelected() {
+        return UIs.get(MainPlayerUi.class)
+                .map(MainPlayerUi::isAudioFirstMode)
+                .orElse(false);
     }
 
     public boolean popupPlayerSelected() {

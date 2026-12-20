@@ -83,7 +83,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -133,7 +132,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
      * enough for phones, but not for tablets since the mini player can be also shown in landscape.
      */
     private void directlyOpenFullscreenIfNeeded() {
-        if (PlayerHelper.isStartMainPlayerFullscreenEnabled(player.getService())
+        if (!isAudioFirstMode()
+                && PlayerHelper.isStartMainPlayerFullscreenEnabled(player.getService())
                 && DeviceUtils.isTablet(player.getService())
                 && PlayerHelper.globalScreenOrientationLocked(player.getService())) {
             player.getFragmentListener().ifPresent(
@@ -143,6 +143,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     @Override
     public void setupAfterIntent() {
+        restoreMainPlayerPresentationMode();
+
         // needed for tablets, check the function for a better explanation
         directlyOpenFullscreenIfNeeded();
 
@@ -264,7 +266,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         // Make sure video and text tracks are enabled if the user is in the app, in the case user
         // switched from background player to main player
-        player.useVideoAndSubtitles(fragmentIsVisible);
+        player.useVideoAndSubtitles(
+                fragmentIsVisible && player.isMainPlayerVideoModeEnabled());
     }
 
     @Override
@@ -317,6 +320,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     protected void applyAudioFirstVisibility() {
         super.applyAudioFirstVisibility();
         setupScreenRotationButton();
+        binding.audioVideoToggleButton.setVisibility(
+                hasVideoContent ? View.VISIBLE : View.GONE);
         if (isAudioFirstMode()) {
             binding.screenRotationButton.setVisibility(View.GONE);
         }
@@ -330,7 +335,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         showHideKodiButton();
         final boolean audioFirst = isAudioFirstMode();
         binding.fullScreenButton.setVisibility(View.GONE);
-        binding.audioVideoToggleButton.setVisibility(View.VISIBLE);
+        binding.audioVideoToggleButton.setVisibility(
+                hasVideoContent ? View.VISIBLE : View.GONE);
         setupScreenRotationButton();
         binding.screenRotationButton.setVisibility(
                 audioFirst ? View.GONE : binding.screenRotationButton.getVisibility());
@@ -423,7 +429,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         } else if (VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED.equals(intent.getAction())) {
             // Restore video source when user returns to the fragment
             fragmentIsVisible = true;
-            player.useVideoAndSubtitles(true);
+            player.useVideoAndSubtitles(player.isMainPlayerVideoModeEnabled());
 
             // When a user returns from background, the system UI will always be shown even if
             // controls are invisible: hide it in that case
@@ -1035,12 +1041,19 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         final int currentStream = playQueue.getIndex();
         final List<PlayQueueItem> streams = playQueue.getStreams();
+        if (streams.isEmpty() || currentStream < 0 || currentStream >= streams.size()) {
+            binding.itemsListHeaderDuration.setText(
+                    String.format("%s/%s", getTimeString(0), getTimeString(0)));
+            return;
+        }
 
         final long before = streams.subList(0, currentStream).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
+                .mapToLong(item -> Math.max(item.getDuration(), 0L))
+                .sum() * 1000;
 
         final long after = streams.subList(currentStream, streams.size()).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
+                .mapToLong(item -> Math.max(item.getDuration(), 0L))
+                .sum() * 1000;
 
         binding.itemsListHeaderDuration.setText(
                 String.format("%s/%s",
@@ -1100,9 +1113,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     //region Video size, orientation, fullscreen
 
     private void setupScreenRotationButton() {
-        binding.screenRotationButton.setVisibility(globalScreenOrientationLocked(context)
+        binding.screenRotationButton.setVisibility(!isAudioFirstMode()
+                && (globalScreenOrientationLocked(context)
                 || isVerticalVideo || DeviceUtils.isTablet(context)
-                ? View.VISIBLE : View.GONE);
+                ) ? View.VISIBLE : View.GONE);
         binding.screenRotationButton.setImageDrawable(AppCompatResources.getDrawable(context,
                 isFullscreen ? R.drawable.ic_fullscreen_exit
                         : R.drawable.ic_fullscreen));
@@ -1158,6 +1172,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         // check if landscape is correct
         final boolean videoInLandscapeButNotInFullscreen = isLandscape()
                 && !isFullscreen
+                && !isAudioFirstMode()
                 && !player.isAudioOnly();
         final boolean notPaused = player.getCurrentState() != STATE_COMPLETED
                 && player.getCurrentState() != STATE_PAUSED;

@@ -265,8 +265,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             return;
         }
 
-        final List<String> availableFilters =
-                service.getSearchQHFactory().getAvailableContentFilter();
+        final List<String> availableFilters = Arrays.asList(
+                service.getSearchQHFactory().getAvailableContentFilter());
         if (availableFilters.contains(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
             contentFilter = new String[]{YoutubeSearchQueryHandlerFactory.MUSIC_SONGS};
         } else if (availableFilters.contains("tracks")) {
@@ -283,8 +283,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             return;
         }
 
-        final List<String> availableFilters =
-                service.getSearchQHFactory().getAvailableContentFilter();
+        final List<String> availableFilters = Arrays.asList(
+                service.getSearchQHFactory().getAvailableContentFilter());
         final Map<String, Integer> musicFilters = new LinkedHashMap<>();
         if (availableFilters.contains(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
             musicFilters.put(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS, R.string.songs);

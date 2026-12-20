@@ -731,6 +731,19 @@
 
         </LinearLayout>
 
+        <ProgressBar
+            android:id="@+id/overlay_progress_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_alignParentBottom="true"
+            android:indeterminate="false"
+            android:max="1000"
+            android:progress="0"
+            android:progressBackgroundTint="@color/urmix_progress_track"
+            android:progressTint="@color/urmix_progress_played"
+            android:visibility="gone" />
+
     </RelativeLayout>
 
 </FrameLayout>

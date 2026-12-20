@@ -875,12 +875,16 @@
     <string name="offline_feed_cached_note">Menampilkan pembaruan tersimpan.</string>
     <!-- URMIX v1.0.2 Bahasa Indonesia (blueprint v1.0.2 §12) -->
     <string name="tab_urmix_home">Beranda</string>
+    <string name="home_eyebrow">URMIX  •  MUSIK UNTUKMU</string>
     <string name="home_greeting_morning">Selamat Pagi</string>
     <string name="home_greeting_afternoon">Selamat Siang</string>
     <string name="home_greeting_evening">Selamat Malam</string>
-    <string name="home_subtitle">Dengar musik favoritmu, didukung mesin NewPipe</string>
+    <string name="home_subtitle">Musik favoritmu, bebas didengar atau ditonton.</string>
+    <string name="home_quick_play">Lanjutkan mendengarkan</string>
     <string name="home_made_for_you">Untukmu</string>
-    <string name="home_trending_audio">Sedang Trending</string>
+    <string name="home_trending_audio">Musik yang Lagi Ramai</string>
+    <string name="home_video_badge">VIDEO</string>
+    <string name="home_playback_error">Lagu tidak bisa diputar. Coba lagi sebentar lagi.</string>
     <string name="home_podcasting">Podcast</string>
     <string name="home_empty">Belum ada apa-apa di sini. Coba lihat koleksi atau yang sedang trending.</string>
     <string name="urmix_attribution">URMIX dibangun di atas kode dan engine open-source NewPipe. URMIX merupakan fork independen yang dikembangkan sepenuhnya oleh WINATRA, bukan aplikasi resmi NewPipe. Komponen NewPipe mengikuti lisensi GPL-3.0-or-later.</string>

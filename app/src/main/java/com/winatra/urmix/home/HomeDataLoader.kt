@@ -7,6 +7,7 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.fragment.app.FragmentActivity
+import com.google.android.material.snackbar.Snackbar
 import com.winatra.urmix.NewPipeDatabase
 import com.winatra.urmix.R
 import com.winatra.urmix.database.feed.model.FeedGroupEntity
@@ -91,9 +92,11 @@ class HomeDataLoader(
         grid.removeAllViews()
         if (tiles.isEmpty()) {
             grid.visibility = View.GONE
+            binding.homeQuickPlayTitle.visibility = View.GONE
             return
         }
         grid.visibility = View.VISIBLE
+        binding.homeQuickPlayTitle.visibility = View.VISIBLE
         val context = fragment.requireContext()
         val margin = (8 * context.resources.displayMetrics.density).toInt()
         tiles.forEach { tile ->
@@ -137,7 +140,15 @@ class HomeDataLoader(
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ info ->
                     NavigationHelper.playOnMainPlayer(activity, SinglePlayQueue(info), false)
-                }, { })
+                }, {
+                    callbacks.binding()?.let { binding ->
+                        Snackbar.make(
+                            binding.root,
+                            R.string.home_playback_error,
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                })
         )
     }
     fun loadMadeForYou() {
@@ -205,7 +216,6 @@ class HomeDataLoader(
                     val items = kiosk.relatedItems
                         .filterIsInstance<StreamInfoItem>()
                         .filter { isMusicCandidate(it.streamType, it.duration) }
-                        .sortedBy { it.name.lowercase() }
                         .take(HOME_CAROUSEL_LIMIT)
                     if (items.isEmpty()) {
                         loadTrendingHistoryFallback(appContext)
@@ -267,7 +277,9 @@ class HomeDataLoader(
     }
 
     private fun isMusicCandidate(streamType: StreamType, duration: Long): Boolean {
-        return streamType == StreamType.AUDIO_STREAM &&
+        val audio = HomeFragment.isAudioLeaning(streamType)
+        val musicVideo = streamType == StreamType.VIDEO_STREAM
+        return (audio || musicVideo) &&
             duration in MIN_MUSIC_DURATION_SECONDS..MAX_MUSIC_DURATION_SECONDS
     }
     /*

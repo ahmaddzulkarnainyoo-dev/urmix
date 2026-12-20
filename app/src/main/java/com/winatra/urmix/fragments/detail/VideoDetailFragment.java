@@ -407,7 +407,8 @@ public final class VideoDetailFragment
 
         // Stop the service when user leaves the app with double back press
         // if video player is selected. Otherwise unbind
-        if (activity.isFinishing() && isPlayerAvailable() && player.videoPlayerSelected()) {
+        if (activity.isFinishing() && isPlayerAvailable() && player.videoPlayerSelected()
+                && !player.audioFirstModeSelected()) {
             playerHolder.stopService();
         } else {
             playerHolder.setListener(null);
@@ -1806,6 +1807,23 @@ public final class VideoDetailFragment
         }
     }
 
+    private void updateOverlayProgress(final long progress, final long duration) {
+        if (binding == null) {
+            return;
+        }
+
+        if (duration <= 0) {
+            binding.overlayProgressBar.setVisibility(View.GONE);
+            binding.overlayProgressBar.setProgress(0);
+            return;
+        }
+
+        final int progressPermille = (int) Math.max(0,
+                Math.min(1000, progress * 1000 / duration));
+        binding.overlayProgressBar.setProgress(progressPermille);
+        binding.overlayProgressBar.setVisibility(View.VISIBLE);
+    }
+
     /*//////////////////////////////////////////////////////////////////////////
     // Player event listener
     //////////////////////////////////////////////////////////////////////////*/
@@ -1881,6 +1899,8 @@ public final class VideoDetailFragment
     public void onProgressUpdate(final int currentProgress,
                                  final int duration,
                                  final int bufferPercent) {
+        updateOverlayProgress(currentProgress, duration);
+
         // Progress updates every second even if media is paused. It's useless until playing
         if (!player.isPlaying() || playQueue == null) {
             return;
@@ -1909,6 +1929,7 @@ public final class VideoDetailFragment
         }
 
         updateOverlayData(info.getName(), info.getUploaderName(), info.getThumbnails());
+        updateOverlayProgress(0, 0);
         if (currentInfo != null && info.getUrl().equals(currentInfo.getUrl())) {
             return;
         }
@@ -1942,6 +1963,7 @@ public final class VideoDetailFragment
                         currentInfo.getThumbnails());
             }
             updateOverlayPlayQueueButtonVisibility();
+            updateOverlayProgress(0, 0);
         }
     }
 
