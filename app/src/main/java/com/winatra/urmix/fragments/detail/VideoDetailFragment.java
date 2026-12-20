@@ -1501,6 +1501,7 @@ public final class VideoDetailFragment
     @Override
     public void handleError() {
         super.handleError();
+        binding.streamLoadingOverlay.setVisibility(View.GONE);
         setErrorImage(R.drawable.not_available_monkey);
 
         if (binding.relatedItemsLayout != null) { // hide related streams for tablets
@@ -1582,6 +1583,7 @@ public final class VideoDetailFragment
     public void showLoading() {
 
         super.showLoading();
+        binding.streamLoadingOverlay.setVisibility(View.VISIBLE);
 
         //if data is already cached, transition from VISIBLE -> INVISIBLE -> VISIBLE is not required
         if (!ExtractorHelper.isCached(serviceId, url, InfoCache.Type.STREAM)) {
@@ -1621,6 +1623,8 @@ public final class VideoDetailFragment
     @Override
     public void handleResult(@NonNull final StreamInfo info) {
         super.handleResult(info);
+
+        binding.streamLoadingOverlay.setVisibility(View.GONE);
 
         currentInfo = info;
         setInitialData(info.getServiceId(), info.getOriginalUrl(), info.getName(), playQueue);
