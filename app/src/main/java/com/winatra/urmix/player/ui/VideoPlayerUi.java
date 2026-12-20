@@ -263,7 +263,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.subtitleView.setVisibility(
                 (showVideo || !(this instanceof MainPlayerUi)) && hasSubtitleCues
                         ? View.VISIBLE : View.GONE);
-        updateActiveAudioLyric((int) player.getExoPlayer().getCurrentPosition());
+        updateActiveAudioLyric(player.exoPlayerIsNull()
+                ? 0 : (int) player.getExoPlayer().getCurrentPosition());
         if (this instanceof MainPlayerUi) {
             binding.qualityTextView.setVisibility(
                     showVideoSurface && hasQualityOptions ? View.VISIBLE : View.GONE);
@@ -589,7 +590,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
     }
     //endregion
-
 
     /*//////////////////////////////////////////////////////////////////////////
     // Thumbnail
