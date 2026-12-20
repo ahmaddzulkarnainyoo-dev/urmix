@@ -8,6 +8,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
+    android:elevation="@dimen/urmix_card_elevation"
     android:orientation="vertical"
     android:padding="8dp">
 

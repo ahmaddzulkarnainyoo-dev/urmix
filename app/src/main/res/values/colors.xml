@@ -13,6 +13,10 @@
     <color name="urmix_accent_pressed">#174EA6</color>
     <color name="urmix_text_primary">#FFFFFF</color>
     <color name="urmix_text_secondary">#B3B3B3</color>
+    <color name="urmix_hero_start">#202F52</color>
+    <color name="urmix_hero_end">#181E31</color>
+    <color name="urmix_hero_border">#334A77</color>
+    <color name="urmix_card_border">#14FFFFFF</color>
 
     <color name="placeholder_background">#999999</color>
     <color name="placeholder_foreground">#6C6C6C</color>

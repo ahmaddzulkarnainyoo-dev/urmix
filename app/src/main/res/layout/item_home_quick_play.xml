@@ -9,6 +9,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
+    android:elevation="@dimen/urmix_card_elevation"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 

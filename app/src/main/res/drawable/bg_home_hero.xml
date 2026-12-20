@@ -3,10 +3,10 @@
     android:shape="rectangle">
     <gradient
         android:angle="0"
-        android:endColor="#181E31"
-        android:startColor="#202F52" />
+        android:endColor="@color/urmix_hero_end"
+        android:startColor="@color/urmix_hero_start" />
     <stroke
         android:width="1dp"
-        android:color="#334A77" />
-    <corners android:radius="20dp" />
+        android:color="@color/urmix_hero_border" />
+    <corners android:radius="@dimen/urmix_surface_radius" />
 </shape>
