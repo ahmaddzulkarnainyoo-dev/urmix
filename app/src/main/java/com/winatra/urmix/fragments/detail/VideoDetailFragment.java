@@ -481,6 +481,9 @@ public final class VideoDetailFragment
             }
         }));
         binding.detailThumbnailRootLayout.setOnClickListener(v -> {
+            if (isLoading.get() || currentInfo == null) {
+                return;
+            }
             autoPlayEnabled = true; // forcefully start playing
             // FIXME Workaround #7427
             if (isPlayerAvailable()) {
@@ -2535,6 +2538,8 @@ public final class VideoDetailFragment
                 ? R.drawable.ic_pause
                 : R.drawable.ic_play_arrow;
         binding.overlayPlayPauseButton.setImageResource(drawable);
+        binding.overlayPlayPauseButton.setContentDescription(
+                getString(playerIsPlaying ? R.string.pause : R.string.play));
     }
 
     private void setOverlayLook(final AppBarLayout appBar,
