@@ -34,14 +34,26 @@
         android:layout_marginRight="8dp"
         android:background="?attr/separator_color" />
 
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/search_music_filters"
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/search_meta_info_separator"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"
-        android:visibility="gone" />
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/search_music_filters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp"
+            app:chipSpacingHorizontal="8dp"
+            app:singleLine="true" />
+    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/items_list"

@@ -4,9 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
+    android:background="@color/urmix_primary_background"
     android:gravity="center"
     android:theme="@style/WhiteTintTheme">
+
+    <!-- Atmospheric backdrop for URMIX Audio-First Mode -->
+    <View
+        android:id="@+id/audioAmbientBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_player_ambient_gradient"
+        android:visibility="gone" />
 
     <com.winatra.urmix.views.ExpandableSurfaceView
         android:id="@+id/surfaceView"
@@ -15,36 +23,47 @@
         android:layout_centerInParent="true"
         android:visibility="gone" />
 
-    <!-- Keep the square cover within the upper 60% of the full player. -->
+    <!-- Keep the square cover centered cleanly between header and metadata block. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/albumArtContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
         <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/albumArtTopGuide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.11" />
+
+        <androidx.constraintlayout.widget.Guideline
             android:id="@+id/albumArtBottomGuide"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent="0.6" />
+            app:layout_constraintGuide_percent="0.58" />
 
         <ImageView
             android:id="@+id/album_art_full"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginStart="24dp"
+            android:layout_marginStart="28dp"
             android:layout_marginTop="16dp"
-            android:layout_marginEnd="24dp"
+            android:layout_marginEnd="28dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_player_artwork"
             android:clipToOutline="true"
-            android:elevation="@dimen/urmix_card_elevation"
             android:contentDescription="@string/detail_thumbnail_view_description"
+            android:elevation="12dp"
             android:scaleType="centerCrop"
-            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constrainedHeight="true"
+            app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@id/albumArtBottomGuide"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/albumArtTopGuide"
+            app:layout_constraintWidth_max="400dp"
             tools:ignore="ContentDescription"
             tools:src="@drawable/placeholder_thumbnail_video" />
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -105,11 +124,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/transparent_background_color"
-        android:fitsSystemWindows="true"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <!-- All top controls in this layout -->
+        <!-- All player controls live inside playbackWindowRoot so sibling rules are valid -->
         <RelativeLayout
             android:id="@+id/playbackWindowRoot"
             android:layout_width="match_parent"
@@ -128,6 +146,116 @@
                 android:paddingTop="@dimen/player_main_top_padding"
                 android:paddingEnd="@dimen/player_main_controls_padding">
 
+                <!-- URMIX Audio-First Top Header -->
+                <LinearLayout
+                    android:id="@+id/audioHeaderRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/audioMinimizeButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/player_minimize"
+                        android:focusable="true"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_expand_more"
+                        app:tint="@color/white" />
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/audioNowPlayingLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:letterSpacing="0.12"
+                            android:singleLine="true"
+                            android:text="@string/player_now_playing"
+                            android:textAllCaps="true"
+                            android:textColor="#CCFFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:id="@+id/audioModePill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_player_mode_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="3dp"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <com.winatra.urmix.views.NewPipeTextView
+                                android:id="@+id/audioModeAudioTab"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_player_mode_tab_active"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:minWidth="68dp"
+                                android:paddingStart="14dp"
+                                android:paddingTop="6dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="6dp"
+                                android:singleLine="true"
+                                android:text="@string/player_mode_audio"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <com.winatra.urmix.views.NewPipeTextView
+                                android:id="@+id/audioModeVideoTab"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:minWidth="68dp"
+                                android:paddingStart="14dp"
+                                android:paddingTop="6dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="6dp"
+                                android:singleLine="true"
+                                android:text="@string/player_mode_video"
+                                android:textColor="#CCFFFFFF"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/audioMoreMenuButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/more_options"
+                        android:focusable="true"
+                        android:padding="12dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_more_vert"
+                        app:tint="@color/white" />
+                </LinearLayout>
+
+                <!-- Video Mode & PopupPlayerUi Primary Controls -->
                 <LinearLayout
                     android:id="@+id/primaryControls"
                     android:layout_width="match_parent"
@@ -293,6 +421,7 @@
 
                 </LinearLayout>
 
+                <!-- Kept for binding compatibility when switching back to video mode -->
                 <LinearLayout
                     android:id="@+id/audioSecondaryControls"
                     android:layout_width="match_parent"
@@ -302,35 +431,12 @@
                     android:visibility="gone">
 
                     <androidx.appcompat.widget.AppCompatImageButton
-                        android:id="@+id/playerLikeButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/like_song"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_favorite"
-                        app:tint="@color/white" />
-
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:id="@+id/queueButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/open_play_queue"
-                        android:padding="12dp"
-                        android:visibility="gone"
-                        android:src="@drawable/urmix_player_queue"
-                        app:tint="@color/white" />
-
-                    <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/audioVideoToggleButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/show_video"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/urmix_video_toggle"
                         app:tint="@color/white" />
@@ -462,6 +568,58 @@
 
             </LinearLayout>
 
+            <!-- Full middle-space lyrics panel in Audio Mode (toggled via utility bar) -->
+            <FrameLayout
+                android:id="@+id/audioLyricsView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_above="@id/audioMetadataRow"
+                android:layout_below="@id/topControls"
+                android:layout_centerHorizontal="true"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="24dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/audioLyricsFallback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.35"
+                    android:maxLines="4"
+                    android:padding="12dp"
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <ScrollView
+                    android:id="@+id/audioLyricsScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:fadingEdgeLength="32dp"
+                    android:fillViewport="true"
+                    android:overScrollMode="never"
+                    android:paddingTop="32dp"
+                    android:paddingBottom="32dp"
+                    android:requiresFadingEdge="vertical"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/audioLyricsLines"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical" />
+                </ScrollView>
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/bottomSeekbarPreviewLayout"
                 android:layout_width="match_parent"
@@ -506,62 +664,145 @@
 
             </LinearLayout>
 
+            <!-- URMIX Audio-First Metadata & Like Row (sits directly above seekbar) -->
             <LinearLayout
+                android:id="@+id/audioMetadataRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_above="@id/bottomControls"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="24dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:id="@+id/audioTitleBlock"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp"
+                    tools:ignore="RtlSymmetry">
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/audioTitleTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="marquee"
+                        android:fadingEdge="horizontal"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:scrollHorizontally="true"
+                        android:singleLine="true"
+                        android:textColor="@color/white"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        tools:text="Beauty And A Beat" />
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/audioChannelTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:ellipsize="marquee"
+                        android:fadingEdge="horizontal"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:scrollHorizontally="true"
+                        android:singleLine="true"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="14sp"
+                        tools:text="Justin Bieber" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/playerLikeButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/like_song"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_favorite"
+                    app:tint="@color/white" />
+            </LinearLayout>
+
+            <!-- RelativeLayout supports inline (Video/Popup) and stacked (Audio) modes -->
+            <RelativeLayout
                 android:id="@+id/bottomControls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
-                android:gravity="center"
                 android:minHeight="40dp"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/player_main_controls_padding"
-                android:paddingRight="@dimen/player_main_controls_padding">
+                android:paddingStart="@dimen/player_main_controls_padding"
+                android:paddingEnd="@dimen/player_main_controls_padding">
 
                 <com.winatra.urmix.views.NewPipeTextView
                     android:id="@+id/playbackCurrentTime"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:fontFeatureSettings="tnum"
                     android:gravity="center"
-                    android:minHeight="30dp"
-                    android:text="-:--:--"
+                    android:minHeight="24dp"
+                    android:text="-:--"
                     android:textColor="@android:color/white"
+                    android:textSize="12sp"
                     tools:ignore="HardcodedText"
-                    tools:text="1:06:29" />
-
+                    tools:text="0:06" />
 
                 <com.winatra.urmix.views.FocusAwareSeekBar
                     android:id="@+id/playbackSeekBar"
                     style="@style/Widget.AppCompat.SeekBar"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="2dp"
-                    android:layout_weight="1"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/playbackEndTime"
+                    android:layout_toEndOf="@id/playbackCurrentTime"
+                    android:minHeight="24dp"
                     android:nextFocusDown="@id/screenRotationButton"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:progressDrawable="@drawable/bg_player_seekbar"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/bg_player_seekbar_thumb"
                     tools:progress="25"
                     tools:secondaryProgress="50" />
 
                 <com.winatra.urmix.views.NewPipeTextView
                     android:id="@+id/playbackEndTime"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/playbackLiveSync"
+                    android:fontFeatureSettings="tnum"
                     android:gravity="center"
-                    android:text="-:--:--"
+                    android:minHeight="24dp"
+                    android:text="-:--"
                     android:textColor="@android:color/white"
+                    android:textSize="12sp"
                     tools:ignore="HardcodedText"
-                    tools:text="1:23:49" />
+                    tools:text="3:45" />
 
                 <com.winatra.urmix.views.NewPipeTextView
                     android:id="@+id/playbackLiveSync"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/screenRotationButton"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="4dp"
+                    android:minHeight="24dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
                     android:text="@string/duration_live"
                     android:textAllCaps="true"
-                    android:textColor="@android:color/white"
+                    android:textColor="#FF6B6B"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
                     android:visibility="gone"
                     tools:ignore="HardcodedText,RtlHardcoded,RtlSymmetry" />
 
@@ -569,6 +810,8 @@
                     android:id="@+id/screenRotationButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
@@ -582,131 +825,219 @@
                     app:tint="@color/white"
                     tools:ignore="RtlHardcoded"
                     tools:visibility="visible" />
+            </RelativeLayout>
+
+            <!-- Primary transport buttons: direct child of playbackWindowRoot! -->
+            <LinearLayout
+                android:id="@+id/mainPlaybackControls"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/shuffleButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/notification_action_shuffle"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/urmix_player_shuffle"
+                    android:visibility="gone"
+                    app:tint="@color/white"
+                    tools:visibility="visible" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/playPreviousButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/previous_stream"
+                    android:focusable="true"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/urmix_player_previous"
+                    app:tint="@color/white" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="0.8" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/playPauseButton"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_player_play_button"
+                    android:contentDescription="@string/pause"
+                    android:elevation="6dp"
+                    android:padding="18dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/urmix_player_pause"
+                    app:tint="@color/white" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="0.8" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/playNextButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/next_stream"
+                    android:focusable="true"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/urmix_player_next"
+                    app:tint="@color/white" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/repeatButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/notification_action_repeat"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/urmix_player_repeat"
+                    android:visibility="gone"
+                    app:tint="@color/white"
+                    tools:visibility="visible" />
+
             </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/audioLyricsView"
+            <!-- URMIX Audio-First Bottom Utility Bar: Queue | Lyrics | Save -->
+            <LinearLayout
+                android:id="@+id/audioUtilityBar"
                 android:layout_width="match_parent"
-                android:layout_height="120dp"
-                android:layout_above="@id/bottomControls"
-                android:layout_centerHorizontal="true"
-                android:layout_marginBottom="12dp"
-                android:visibility="gone">
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-                <TextView
-                    android:id="@+id/audioLyricsFallback"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:id="@+id/queueButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:ellipsize="end"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_player_utility"
+                    android:clickable="true"
+                    android:contentDescription="@string/open_play_queue"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:lineSpacingMultiplier="1.3"
-                    android:maxLines="2"
-                    android:shadowColor="#000000"
-                    android:shadowDx="0"
-                    android:shadowDy="2"
-                    android:shadowRadius="4"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:visibility="gone" />
+                    android:minHeight="48dp"
+                    android:orientation="vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
 
-                <ScrollView
-                    android:id="@+id/audioLyricsScroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:fillViewport="true"
-                    android:overScrollMode="never"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
-                    android:scrollbars="none"
-                    android:visibility="gone">
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/urmix_player_queue"
+                        app:tint="#D9FFFFFF" />
 
-                    <LinearLayout
-                        android:id="@+id/audioLyricsLines"
-                        android:layout_width="match_parent"
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical" />
-                </ScrollView>
-            </FrameLayout>
+                        android:layout_marginTop="4dp"
+                        android:singleLine="true"
+                        android:text="@string/player_utility_queue"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/audioLyricsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_player_utility"
+                    android:clickable="true"
+                    android:contentDescription="@string/player_utility_lyrics"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:orientation="vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/audioLyricsButtonIcon"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_subtitles"
+                        app:tint="#D9FFFFFF" />
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/audioLyricsButtonLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:singleLine="true"
+                        android:text="@string/player_utility_lyrics"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/audioSavePlaylistButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/selector_player_utility"
+                    android:clickable="true"
+                    android:contentDescription="@string/add_to_playlist"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:orientation="vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_playlist_add"
+                        app:tint="#D9FFFFFF" />
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:singleLine="true"
+                        android:text="@string/player_utility_save"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
         </RelativeLayout>
-
-        <LinearLayout
-            android:id="@+id/mainPlaybackControls"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/player_main_controls_padding"
-            android:paddingEnd="@dimen/player_main_controls_padding">
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/shuffleButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/notification_action_shuffle"
-                android:padding="12dp"
-                android:scaleType="fitXY"
-                android:src="@drawable/urmix_player_shuffle"
-                android:visibility="gone"
-                android:tint="?attr/colorAccent" />
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/playPreviousButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="@string/previous_stream"
-                android:focusable="true"
-                android:scaleType="fitCenter"
-                android:src="@drawable/urmix_player_previous"
-                app:tint="@color/white" />
-
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/playPauseButton"
-                android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_player_play_button"
-                android:contentDescription="@string/pause"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/urmix_player_pause"
-                app:tint="@color/white" />
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/playNextButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="@string/next_stream"
-                android:focusable="true"
-                android:scaleType="fitCenter"
-                android:src="@drawable/urmix_player_next"
-                app:tint="@color/white" />
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/repeatButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/notification_action_repeat"
-                android:padding="12dp"
-                android:scaleType="fitXY"
-                android:src="@drawable/urmix_player_repeat"
-                android:visibility="gone"
-                android:tint="?attr/colorAccent" />
-
-        </LinearLayout>
 
     </RelativeLayout>
 

@@ -74,6 +74,14 @@ public final class PlayerHolder {
         return getPlayer().map(Player::isPlaying).orElse(false);
     }
 
+    @Nullable
+    public String getCurrentStreamUrl() {
+        return getPlayer()
+                .flatMap(Player::getCurrentStreamInfo)
+                .map(StreamInfo::getUrl)
+                .orElse(null);
+    }
+
     public boolean isPlayerOpen() {
         return getPlayer().isPresent();
     }

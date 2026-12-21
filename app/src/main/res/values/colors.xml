@@ -18,6 +18,21 @@
     <color name="urmix_hero_border">#334A77</color>
     <color name="urmix_card_border">#14FFFFFF</color>
 
+    <!-- URMIX luxury splash palette (Obsidian Blue Hi-Fi) -->
+    <color name="urmix_splash_bg_deep">#060911</color>
+    <color name="urmix_splash_bg_mid">#0C1426</color>
+    <color name="urmix_splash_aura_core">#302563EB</color>
+    <color name="urmix_splash_aura_mid">#141A56DB</color>
+    <color name="urmix_splash_disc_top">#1B2742</color>
+    <color name="urmix_splash_disc_bottom">#0A0F1C</color>
+    <color name="urmix_splash_disc_inner_glow">#263B82F6</color>
+    <color name="urmix_splash_rim_bright">#70BFDBFE</color>
+    <color name="urmix_splash_rim_mid">#483B82F6</color>
+    <color name="urmix_splash_rim_dark">#1A1E3A8A</color>
+    <color name="urmix_splash_ring">#4260A5FA</color>
+    <color name="urmix_splash_wordmark">#F3F6FC</color>
+    <color name="urmix_splash_footer">#8C97AB</color>
+
     <color name="placeholder_background">#999999</color>
     <color name="placeholder_foreground">#6C6C6C</color>
 

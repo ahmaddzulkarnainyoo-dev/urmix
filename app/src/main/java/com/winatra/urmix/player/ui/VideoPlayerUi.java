@@ -135,6 +135,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     private String currentAudioLyricCue = "";
     private boolean useAudioLyricLines = false;
     private int activeAudioLyricLine = -2;
+    protected boolean audioLyricsExpanded = false;
     @Nullable
     private Tracks availableTracks;
 
@@ -203,11 +204,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.resizeTextView
                 .setText(PlayerHelper.resizeTypeOf(context, binding.surfaceView.getResizeMode()));
 
-        binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(0xFF1A56DB, PorterDuff.Mode.SRC_IN));
-        binding.playbackSeekBar.getProgressDrawable()
-                .setColorFilter(new PorterDuffColorFilter(0xFF1A56DB, PorterDuff.Mode.MULTIPLY));
-
         final ContextThemeWrapper themeWrapper = new ContextThemeWrapper(context,
                 R.style.DarkPopupMenu);
 
@@ -221,6 +217,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.titleTextView.setSelected(true);
         binding.channelTextView.setSelected(true);
+        binding.audioTitleTextView.setSelected(true);
+        binding.audioChannelTextView.setSelected(true);
 
         // Prevent hiding of bottom sheet via swipe inside queue
         binding.itemsList.setNestedScrollingEnabled(false);
@@ -281,7 +279,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     public boolean isAudioFirstMode() {
         return this instanceof MainPlayerUi && !showVideoSurface;
     }
-    private void toggleVideoSurface() {
+    protected void toggleVideoSurface() {
         showVideoSurface = !showVideoSurface;
         if (this instanceof MainPlayerUi) {
             player.setMainPlayerVideoModeEnabled(showVideoSurface);
@@ -376,19 +374,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
                     binding.playerOverlays.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
                             v.getPaddingRight(), v.getPaddingBottom());
-                    final RelativeLayout.LayoutParams lyricsParams =
-                            (RelativeLayout.LayoutParams) binding.audioLyricsView.getLayoutParams();
-                    final int lyricsWidth = (int) ((right - left) * 0.85f);
-                    if (lyricsParams.width != lyricsWidth) {
-                        lyricsParams.width = lyricsWidth;
-                        lyricsParams.addRule(RelativeLayout.CENTER_HORIZONTAL);
-                        binding.audioLyricsView.setLayoutParams(lyricsParams);
-                    }
-
-                    // If we added padding to the fast seek overlay, too, it would not go under the
-                    // system ui. Instead we apply negative margins equal to the window insets of
-                    // the opposite side, so that the view covers all of the player (overflowing on
-                    // some sides) and its center coincides with the center of other controls.
                     final RelativeLayout.LayoutParams fastSeekParams = (RelativeLayout.LayoutParams)
                             binding.fastSeekOverlay.getLayoutParams();
                     fastSeekParams.leftMargin = -v.getPaddingRight();
@@ -884,11 +869,21 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         final boolean showPrev = playQueue.getIndex() != 0;
         final boolean showNext = playQueue.getIndex() + 1 != playQueue.getStreams().size();
-
-        binding.playPreviousButton.setVisibility(showPrev ? View.VISIBLE : View.INVISIBLE);
-        binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.0f);
-        binding.playNextButton.setVisibility(showNext ? View.VISIBLE : View.INVISIBLE);
-        binding.playNextButton.setAlpha(showNext ? 1.0f : 0.0f);
+        if (isMainPlayerAudioFirstMode()) {
+            binding.playPreviousButton.setVisibility(View.VISIBLE);
+            binding.playPreviousButton.setEnabled(showPrev);
+            binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.35f);
+            binding.playNextButton.setVisibility(View.VISIBLE);
+            binding.playNextButton.setEnabled(showNext);
+            binding.playNextButton.setAlpha(showNext ? 1.0f : 0.35f);
+        } else {
+            binding.playPreviousButton.setEnabled(showPrev);
+            binding.playPreviousButton.setVisibility(showPrev ? View.VISIBLE : View.INVISIBLE);
+            binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.0f);
+            binding.playNextButton.setEnabled(showNext);
+            binding.playNextButton.setVisibility(showNext ? View.VISIBLE : View.INVISIBLE);
+            binding.playNextButton.setAlpha(showNext ? 1.0f : 0.0f);
+        }
     }
 
     protected void showSystemUIPartially() {
@@ -954,8 +949,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         hideControls(DEFAULT_CONTROLS_DURATION, 0);
 
         binding.playbackSeekBar.setEnabled(false);
-        binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(0xFF1A56DB, PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setBackgroundColor(Color.BLACK);
         animate(binding.loadingPanel, true, 0);
@@ -977,8 +970,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         updateStreamRelatedViews();
 
         binding.playbackSeekBar.setEnabled(player.getDurationMillis() > 0);
-        binding.playbackSeekBar.getThumb()
-                .setColorFilter(new PorterDuffColorFilter(0xFF1A56DB, PorterDuff.Mode.SRC_IN));
 
         binding.loadingPanel.setVisibility(View.GONE);
 
@@ -1068,18 +1059,16 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
 
         if (!show || playQueue.getIndex() > 0) {
-            animate(
-                    binding.playPreviousButton,
-                    show,
-                    duration,
-                    AnimationType.SCALE_AND_ALPHA);
+            animate(binding.playPreviousButton, show, duration, AnimationType.SCALE_AND_ALPHA);
+        } else if (isMainPlayerAudioFirstMode()) {
+            binding.playPreviousButton.setVisibility(View.VISIBLE);
+            binding.playPreviousButton.setAlpha(0.35f);
         }
         if (!show || playQueue.getIndex() + 1 < playQueue.getStreams().size()) {
-            animate(
-                    binding.playNextButton,
-                    show,
-                    duration,
-                    AnimationType.SCALE_AND_ALPHA);
+            animate(binding.playNextButton, show, duration, AnimationType.SCALE_AND_ALPHA);
+        } else if (isMainPlayerAudioFirstMode()) {
+            binding.playNextButton.setVisibility(View.VISIBLE);
+            binding.playNextButton.setAlpha(0.35f);
         }
     }
     //endregion
@@ -1107,14 +1096,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void onRepeatModeChanged(@RepeatMode final int repeatMode) {
         super.onRepeatModeChanged(repeatMode);
-
-        if (repeatMode == REPEAT_MODE_ALL) {
-            binding.repeatButton.setImageResource(R.drawable.urmix_player_repeat_active);
-        } else if (repeatMode == REPEAT_MODE_ONE) {
-            binding.repeatButton.setImageResource(R.drawable.urmix_player_repeat_active);
-        } else /* repeatMode == REPEAT_MODE_OFF */ {
-            binding.repeatButton.setImageResource(R.drawable.urmix_player_repeat);
-        }
+        setRepeatButton(repeatMode);
     }
 
     @Override
@@ -1138,15 +1120,15 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.shuffleButton.setImageResource(shuffled
                 ? R.drawable.urmix_player_shuffle_active
                 : R.drawable.urmix_player_shuffle);
-        binding.shuffleButton.setImageAlpha(shuffled ? 255 : 77);
+        binding.shuffleButton.setImageAlpha(shuffled ? 255 : 150);
     }
 
     private void setRepeatButton(final int repeatMode) {
-        final int resId = switch (repeatMode) {
-            case REPEAT_MODE_ALL, REPEAT_MODE_ONE -> R.drawable.urmix_player_repeat_active;
-            default -> R.drawable.urmix_player_repeat;
-        };
+        final boolean active = repeatMode == REPEAT_MODE_ALL || repeatMode == REPEAT_MODE_ONE;
+        final int resId = active
+                ? R.drawable.urmix_player_repeat_active : R.drawable.urmix_player_repeat;
         binding.repeatButton.setImageResource(resId);
+        binding.repeatButton.setImageAlpha(active ? 255 : 150);
     }
 
     //endregion
@@ -1185,6 +1167,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         binding.titleTextView.setText(info.getName());
         binding.channelTextView.setText(info.getUploaderName());
+        binding.audioTitleTextView.setText(info.getName());
+        binding.audioChannelTextView.setText(info.getUploaderName());
         binding.albumArtFull.setContentDescription(info.getName());
 
         this.seekbarPreviewThumbnailHolder.resetFrom(player.getContext(), info.getPreviewFrames());
@@ -1232,6 +1216,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
                 case VIDEO_STREAM:
                 case POST_LIVE_STREAM:
+                    binding.endScreen.setVisibility(View.GONE);
+                    binding.playbackEndTime.setVisibility(View.VISIBLE);
                     if (player.getCurrentMetadata() != null
                             && player.getCurrentMetadata().getMaybeQuality().isEmpty()
                             || (info.getVideoStreams().isEmpty()
@@ -1248,7 +1234,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                             this instanceof MainPlayerUi && !showVideoSurface
                                     ? View.GONE : View.VISIBLE);
                     binding.surfaceView.setVisibility(View.VISIBLE);
-                    // fallthrough
+                    break;
                 default:
                     binding.endScreen.setVisibility(View.GONE);
                     binding.playbackEndTime.setVisibility(View.VISIBLE);
@@ -1702,20 +1688,29 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.audioLyricsScroll.setVisibility(View.VISIBLE);
     }
 
-    private void updateActiveAudioLyric(final int currentPositionMs) {
-        if (!isMainPlayerAudioFirstMode()) {
+    protected boolean hasAudioLyrics() {
+        return !currentAudioLyricCue.isEmpty()
+                || audioLyricCues.stream().anyMatch(cue -> !cue.text.isEmpty());
+    }
+
+    protected void onAudioLyricsStateChanged() {
+    }
+
+    protected void updateActiveAudioLyric(final int currentPositionMs) {
+        onAudioLyricsStateChanged();
+        if (!isMainPlayerAudioFirstMode() || !audioLyricsExpanded) {
             binding.audioLyricsView.setVisibility(View.GONE);
             return;
         }
-
         if (!useAudioLyricLines) {
             final boolean hasCue = !currentAudioLyricCue.isEmpty();
-            binding.audioLyricsFallback.setVisibility(hasCue ? View.VISIBLE : View.GONE);
+            binding.audioLyricsFallback.setText(hasCue
+                    ? currentAudioLyricCue : context.getString(R.string.player_lyrics_empty));
+            binding.audioLyricsFallback.setVisibility(View.VISIBLE);
             binding.audioLyricsScroll.setVisibility(View.GONE);
-            binding.audioLyricsView.setVisibility(hasCue ? View.VISIBLE : View.GONE);
+            binding.audioLyricsView.setVisibility(View.VISIBLE);
             return;
         }
-
         int activeCueIndex = -1;
         for (int i = 0; i < audioLyricCues.size(); i++) {
             if (audioLyricCues.get(i).positionMs > currentPositionMs) {
@@ -1726,11 +1721,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         final String activeCueText = activeCueIndex < 0
                 ? "" : audioLyricCues.get(activeCueIndex).text;
         if (activeCueText.isEmpty()) {
-            binding.audioLyricsView.setVisibility(View.GONE);
             activeAudioLyricLine = -1;
             return;
         }
-
         int activeLineIndex = -1;
         for (int i = 0; i <= activeCueIndex; i++) {
             if (!audioLyricCues.get(i).text.isEmpty()) {
@@ -1743,16 +1736,14 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         if (activeLineIndex == activeAudioLyricLine) {
             return;
         }
-
         activeAudioLyricLine = activeLineIndex;
         for (int i = 0; i < binding.audioLyricsLines.getChildCount(); i++) {
             final TextView line = (TextView) binding.audioLyricsLines.getChildAt(i);
             final boolean active = i == activeLineIndex;
-            line.setAlpha(active ? 1.0f : 0.4f);
-            line.setTextSize(TypedValue.COMPLEX_UNIT_SP, active ? 20 : 16);
+            line.setAlpha(active ? 1.0f : 0.42f);
+            line.setTextSize(TypedValue.COMPLEX_UNIT_SP, active ? 21 : 16);
             line.setTypeface(Typeface.DEFAULT, active ? Typeface.BOLD : Typeface.NORMAL);
         }
-
         final int postedLineIndex = activeLineIndex;
         binding.audioLyricsScroll.post(() -> {
             if (postedLineIndex >= binding.audioLyricsLines.getChildCount()) {
@@ -1773,11 +1764,13 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         currentAudioLyricCue = "";
         useAudioLyricLines = false;
         activeAudioLyricLine = -2;
+        audioLyricsExpanded = false;
         binding.audioLyricsFallback.setText("");
         binding.audioLyricsFallback.setVisibility(View.GONE);
         binding.audioLyricsLines.removeAllViews();
         binding.audioLyricsScroll.setVisibility(View.GONE);
         binding.audioLyricsView.setVisibility(View.GONE);
+        onAudioLyricsStateChanged();
     }
 
     private void setupSubtitleView() {

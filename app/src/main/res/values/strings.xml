@@ -984,4 +984,15 @@
     <string name="offline_banner_retry">Retry</string>
     <string name="offline_search_unavailable">Search needs an internet connection. Your recent searches are still available.</string>
     <string name="offline_feed_cached_note">Showing cached updates.</string>
+
+    <!-- URMIX Audio-First Player UI -->
+    <string name="player_now_playing">Now Playing</string>
+    <string name="player_minimize">Minimize player</string>
+    <string name="player_mode_audio">Audio</string>
+    <string name="player_mode_video">Video</string>
+    <string name="player_utility_queue">Queue</string>
+    <string name="player_utility_lyrics">Lyrics</string>
+    <string name="player_utility_save">Save</string>
+    <string name="player_lyrics_empty">No synced lyrics available for this track.</string>
+    <string name="player_speed_menu">Playback speed</string>
 </resources>

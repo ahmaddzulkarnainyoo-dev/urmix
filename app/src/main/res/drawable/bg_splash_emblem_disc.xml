@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer metallic sapphire-platinum rim (top-lit bezel) -->
+    <item>
+        <shape android:shape="oval" android:dither="true">
+            <gradient
+                android:angle="315"
+                android:startColor="@color/urmix_splash_rim_bright"
+                android:centerColor="@color/urmix_splash_rim_mid"
+                android:endColor="@color/urmix_splash_rim_dark"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Inner dark-glass obsidian disc -->
+    <item
+        android:bottom="1.25dp"
+        android:left="1.25dp"
+        android:right="1.25dp"
+        android:top="1.25dp">
+        <shape android:shape="oval" android:dither="true">
+            <gradient
+                android:angle="300"
+                android:startColor="@color/urmix_splash_disc_top"
+                android:endColor="@color/urmix_splash_disc_bottom"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Subtle sapphire inner ambient core -->
+    <item
+        android:bottom="1.25dp"
+        android:left="1.25dp"
+        android:right="1.25dp"
+        android:top="1.25dp">
+        <shape android:shape="oval" android:dither="true">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="65%"
+                android:centerX="50%"
+                android:centerY="28%"
+                android:startColor="@color/urmix_splash_disc_inner_glow"
+                android:endColor="#000A0F1C" />
+        </shape>
+    </item>
+</layer-list>

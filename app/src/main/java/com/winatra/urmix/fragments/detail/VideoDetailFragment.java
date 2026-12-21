@@ -151,6 +151,8 @@ public final class VideoDetailFragment
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_SHOW_MAIN_PLAYER";
     public static final String ACTION_HIDE_MAIN_PLAYER =
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_HIDE_MAIN_PLAYER";
+    public static final String ACTION_COLLAPSE_MAIN_PLAYER =
+            App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER";
     public static final String ACTION_PLAYER_STARTED =
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_PLAYER_STARTED";
     public static final String ACTION_AUDIO_FIRST_MODE_CHANGED =
@@ -1384,8 +1386,10 @@ public final class VideoDetailFragment
         requireView().getViewTreeObserver().removeOnPreDrawListener(preDrawListener);
 
         if (isAudioFirstPlayerMode()) {
-            final int height = DeviceUtils.isInMultiWindow(activity)
-                    ? requireView().getHeight() : metrics.heightPixels;
+            final int viewHeight = requireView().getHeight();
+            final int height = viewHeight > 0
+                    ? viewHeight
+                    : (DeviceUtils.isInMultiWindow(activity) ? 0 : metrics.heightPixels);
             if (height != 0) {
                 setHeightThumbnail(height, metrics);
             } else {
@@ -1532,6 +1536,9 @@ public final class VideoDetailFragment
                     case ACTION_HIDE_MAIN_PLAYER:
                         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
                         break;
+                    case ACTION_COLLAPSE_MAIN_PLAYER:
+                        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                        break;
                     case ACTION_PLAYER_STARTED:
                         // If the state is not hidden we don't need to show the mini player
                         if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_HIDDEN) {
@@ -1553,6 +1560,7 @@ public final class VideoDetailFragment
         final IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(ACTION_SHOW_MAIN_PLAYER);
         intentFilter.addAction(ACTION_HIDE_MAIN_PLAYER);
+        intentFilter.addAction(ACTION_COLLAPSE_MAIN_PLAYER);
         intentFilter.addAction(ACTION_PLAYER_STARTED);
         intentFilter.addAction(ACTION_AUDIO_FIRST_MODE_CHANGED);
         ContextCompat.registerReceiver(activity, broadcastReceiver, intentFilter,

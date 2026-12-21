@@ -31,6 +31,7 @@ import com.winatra.urmix.info_list.holder.StreamCardInfoItemHolder;
 import com.winatra.urmix.info_list.holder.StreamGridInfoItemHolder;
 import com.winatra.urmix.info_list.holder.StreamInfoItemHolder;
 import com.winatra.urmix.info_list.holder.StreamMiniInfoItemHolder;
+import com.winatra.urmix.info_list.holder.MusicStreamInfoItemHolder;
 import com.winatra.urmix.local.history.HistoryRecordManager;
 import com.winatra.urmix.util.FallbackViewHolder;
 import com.winatra.urmix.util.OnClickGesture;
@@ -70,6 +71,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private static final int STREAM_HOLDER_TYPE = 0x101;
     private static final int GRID_STREAM_HOLDER_TYPE = 0x102;
     private static final int CARD_STREAM_HOLDER_TYPE = 0x103;
+    private static final int MUSIC_STREAM_HOLDER_TYPE = 0x104;
     private static final int MINI_CHANNEL_HOLDER_TYPE = 0x200;
     private static final int CHANNEL_HOLDER_TYPE = 0x201;
     private static final int GRID_CHANNEL_HOLDER_TYPE = 0x202;
@@ -86,6 +88,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private final HistoryRecordManager recordManager;
 
     private boolean useMiniVariant = false;
+    private boolean useMusicVariant = false;
+    @Nullable
+    private String activeStreamUrl;
     private boolean showFooter = false;
 
     private ItemViewMode itemMode = ItemViewMode.LIST;
@@ -117,6 +122,15 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     public void setUseMiniVariant(final boolean useMiniVariant) {
         this.useMiniVariant = useMiniVariant;
+    }
+
+    public void setUseMusicVariant(final boolean useMusicVariant) {
+        this.useMusicVariant = useMusicVariant;
+    }
+
+    public void setActiveStreamUrl(@Nullable final String activeStreamUrl) {
+        this.activeStreamUrl = activeStreamUrl;
+        notifyDataSetChanged();
     }
 
     public void setItemViewMode(final ItemViewMode itemViewMode) {
@@ -239,7 +253,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         final InfoItem item = infoItemList.get(position);
         switch (item.getInfoType()) {
             case STREAM:
-                if (itemMode == ItemViewMode.CARD) {
+                if (useMusicVariant && itemMode == ItemViewMode.LIST) {
+                    return MUSIC_STREAM_HOLDER_TYPE;
+                } else if (itemMode == ItemViewMode.CARD) {
                     return CARD_STREAM_HOLDER_TYPE;
                 } else if (itemMode == ItemViewMode.GRID) {
                     return GRID_STREAM_HOLDER_TYPE;
@@ -298,6 +314,8 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 return new StreamMiniInfoItemHolder(infoItemBuilder, parent);
             case STREAM_HOLDER_TYPE:
                 return new StreamInfoItemHolder(infoItemBuilder, parent);
+            case MUSIC_STREAM_HOLDER_TYPE:
+                return new MusicStreamInfoItemHolder(infoItemBuilder, parent);
             case GRID_STREAM_HOLDER_TYPE:
                 return new StreamGridInfoItemHolder(infoItemBuilder, parent);
             case CARD_STREAM_HOLDER_TYPE:
@@ -337,6 +355,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             ((InfoItemHolder) holder).updateFromItem(
                     // If header is present, offset the items by -1
                     infoItemList.get(hasHeader() ? position - 1 : position), recordManager);
+            if (holder instanceof MusicStreamInfoItemHolder) {
+                ((MusicStreamInfoItemHolder) holder).setActiveStreamUrl(activeStreamUrl);
+            }
         }
     }
 
