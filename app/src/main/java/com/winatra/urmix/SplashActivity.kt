@@ -40,6 +40,7 @@ class SplashActivity : AppCompatActivity() {
     private val splashDurationMs = 1600L
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
     @Volatile
     private var proceedRunnable: Runnable? = null
 
