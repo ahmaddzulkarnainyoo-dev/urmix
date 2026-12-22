@@ -153,7 +153,8 @@ public class DrawerMenuAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     @Override
-    public void onBindViewHolder(@NonNull final RecyclerView.ViewHolder holder, final int position) {
+    public void onBindViewHolder(
+            @NonNull final RecyclerView.ViewHolder holder, final int position) {
         final DrawerEntry entry = entries.get(position);
         if (holder instanceof SectionViewHolder && entry instanceof DrawerEntry.Section) {
             ((SectionViewHolder) holder).bind((DrawerEntry.Section) entry);

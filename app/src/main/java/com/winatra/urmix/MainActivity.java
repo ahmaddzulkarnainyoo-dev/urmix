@@ -359,6 +359,7 @@ public class MainActivity extends AppCompatActivity {
     /**
      * Builds the drawer menu for the current service.
      *
+     * @param animateStagger whether to stagger the drawer item animations
      * @throws ExtractionException if the service didn't provide available kiosks
      */
     private void addDrawerMenuForCurrentService(final boolean animateStagger)
