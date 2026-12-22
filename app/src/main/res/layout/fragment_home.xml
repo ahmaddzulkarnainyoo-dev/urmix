@@ -113,13 +113,14 @@
                 android:textColor="@color/urmix_text_secondary"
                 android:textSize="14sp" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/home_trending_retry"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
+                style="@style/Widget.AppCompat.Button.Borderless"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:text="@string/home_trending_retry"
+                android:textColor="@color/urmix_accent"
                 android:visibility="gone" />
         </LinearLayout>
 

@@ -274,7 +274,7 @@ class ErrorActivity : AppCompatActivity() {
         // BUNDLE TAGS
         const val ERROR_INFO = "error_info"
 
-        private const val ERROR_EMAIL_ADDRESS = "reports@winatra.com"
+        private const val ERROR_EMAIL_ADDRESS = "winatraofficial2407@gmail.com"
         private const val ERROR_EMAIL_SUBJECT = "Exception in "
 
         private const val ERROR_GITHUB_ISSUE_URL = "https://github.com/Winatra/URMIX/issues"
