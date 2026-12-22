@@ -664,6 +664,7 @@ public final class VideoDetailFragment
                         : View.GONE
         );
         accommodateForTvAndDesktopMode();
+        updateAudioFirstDetailVisibility();
     }
 
     @Override
@@ -1435,9 +1436,14 @@ public final class VideoDetailFragment
     }
 
     private boolean isAudioFirstPlayerMode() {
-        return isPlayerAvailable() && player.UIs().get(MainPlayerUi.class)
-                .map(MainPlayerUi::isAudioFirstMode)
-                .orElse(false);
+        if (isPlayerAvailable()) {
+            final Optional<MainPlayerUi> mainPlayerUi = player.UIs().get(MainPlayerUi.class);
+            if (mainPlayerUi.isPresent()) {
+                return mainPlayerUi.get().isAudioFirstMode();
+            }
+        }
+        final Context context = getContext();
+        return context != null && !Player.isMainPlayerVideoModeEnabled(context);
     }
 
     private void animatePlayerCoverTransition() {
@@ -1471,6 +1477,11 @@ public final class VideoDetailFragment
         }
 
         final boolean audioFirst = isAudioFirstPlayerMode();
+        binding.detailThumbnailImageView.setVisibility(
+                audioFirst ? View.INVISIBLE : View.VISIBLE);
+        if (audioFirst) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        }
         binding.detailTitleRootLayout.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.detailContentRootHiding.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.viewPager.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
@@ -1594,14 +1605,25 @@ public final class VideoDetailFragment
     public void showLoading() {
 
         super.showLoading();
+        updateAudioFirstDetailVisibility();
+        if (getView() != null) {
+            setHeightThumbnail();
+        }
         binding.streamLoadingOverlay.setVisibility(View.VISIBLE);
 
+        final boolean audioFirst = isAudioFirstPlayerMode();
         //if data is already cached, transition from VISIBLE -> INVISIBLE -> VISIBLE is not required
-        if (!ExtractorHelper.isCached(serviceId, url, InfoCache.Type.STREAM)) {
+        if (audioFirst) {
+            binding.detailContentRootHiding.setVisibility(View.GONE);
+        } else if (!ExtractorHelper.isCached(serviceId, url, InfoCache.Type.STREAM)) {
             binding.detailContentRootHiding.setVisibility(View.INVISIBLE);
         }
 
-        animate(binding.detailThumbnailPlayButton, false, 50);
+        if (audioFirst) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        } else {
+            animate(binding.detailThumbnailPlayButton, false, 50);
+        }
         animate(binding.detailDurationView, false, 100);
         binding.detailPositionView.setVisibility(View.GONE);
         binding.positionView.setVisibility(View.GONE);
@@ -1642,7 +1664,11 @@ public final class VideoDetailFragment
 
         updateTabs(info);
 
-        animate(binding.detailThumbnailPlayButton, true, 200);
+        if (isAudioFirstPlayerMode()) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        } else {
+            animate(binding.detailThumbnailPlayButton, true, 200);
+        }
         binding.detailVideoTitleView.setText(title);
 
         binding.detailSubChannelThumbnailView.setVisibility(View.GONE);

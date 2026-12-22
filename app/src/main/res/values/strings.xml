@@ -1000,4 +1000,15 @@
     <string name="player_utility_save">Save</string>
     <string name="player_lyrics_empty">No synced lyrics available for this track.</string>
     <string name="player_speed_menu">Playback speed</string>
+
+    <!-- URMIX Luxury Sidebar -->
+    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
+    <string name="drawer_section_library">LIBRARY</string>
+    <string name="drawer_section_explore">EXPLORE</string>
+    <string name="drawer_section_other">OTHER</string>
+    <string name="drawer_section_services">SELECT SERVICE</string>
+
+    <!-- URMIX Search Results -->
+    <string name="search_top_result">Top Result</string>
+    <string name="search_now_playing">Now Playing</string>
 </resources>

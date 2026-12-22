@@ -424,6 +424,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioVideoToggleButton.setVisibility(
                 !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
         binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
+        final ViewGroup.LayoutParams playPauseParams = binding.playPauseButton.getLayoutParams();
+        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 72 : 64, context);
+        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 20 : 18, context);
+        playPauseParams.width = playButtonSize;
+        playPauseParams.height = playButtonSize;
+        binding.playPauseButton.setLayoutParams(playPauseParams);
+        binding.playPauseButton.setPadding(playButtonPadding, playButtonPadding,
+                playButtonPadding, playButtonPadding);
 
         final View metadataView = binding.getRoot().findViewById(R.id.metadataView);
         final View audioTrackContainer = (View) binding.audioTrackTextView.getParent();
@@ -623,8 +631,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private void toggleAudioLyrics() {
         final boolean expanding = !audioLyricsExpanded;
         if (expanding && !hasAudioLyrics()) {
-            Toast.makeText(context, R.string.player_lyrics_empty, Toast.LENGTH_SHORT).show();
-            updateAudioLyricsButtonAppearance();
             return;
         }
 
@@ -672,14 +678,34 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void updateAudioLyricsButtonAppearance() {
+        final boolean available = hasAudioLyrics();
         final boolean active = audioLyricsExpanded;
+        if (available && binding.audioLyricsButton.getVisibility() != View.VISIBLE) {
+            binding.audioLyricsButton.animate().cancel();
+            binding.audioLyricsButton.setAlpha(0f);
+            binding.audioLyricsButton.setScaleX(0.9f);
+            binding.audioLyricsButton.setScaleY(0.9f);
+            binding.audioLyricsButton.setVisibility(View.VISIBLE);
+            binding.audioLyricsButton.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(180)
+                    .start();
+        } else if (!available) {
+            binding.audioLyricsButton.animate().cancel();
+            binding.audioLyricsButton.setVisibility(View.GONE);
+            binding.audioLyricsButton.setAlpha(1f);
+            binding.audioLyricsButton.setScaleX(1f);
+            binding.audioLyricsButton.setScaleY(1f);
+        }
         binding.audioLyricsButton.setActivated(active);
         final int color = active
                 ? ContextCompat.getColor(context, R.color.urmix_accent)
-                : (hasAudioLyrics() ? Color.WHITE : 0x80FFFFFF);
+                : Color.WHITE;
         binding.audioLyricsButtonIcon.setColorFilter(color);
         binding.audioLyricsButtonLabel.setTextColor(color);
-        binding.audioLyricsButtonLabel.setAlpha(active || hasAudioLyrics() ? 1.0f : 0.7f);
+        binding.audioLyricsButtonLabel.setAlpha(1.0f);
     }
 
     private void openAddToPlaylistDialog() {

@@ -81,6 +81,26 @@
     <color name="urmix_progress_track">#535353</color>
     <color name="urmix_progress_played">#1A56DB</color>
 
+    <!-- URMIX Luxury Sidebar / Drawer tokens -->
+    <color name="urmix_drawer_bg_top">#131826</color>
+    <color name="urmix_drawer_bg_bottom">#0B0E17</color>
+    <color name="urmix_drawer_rim_border">#1EFFFFFF</color>
+    <color name="urmix_drawer_scrim">#B3060911</color>
+    <color name="urmix_drawer_header_top">#0E172E</color>
+    <color name="urmix_drawer_header_bottom">#182442</color>
+    <color name="urmix_drawer_logo_top">#1E2E52</color>
+    <color name="urmix_drawer_logo_bottom">#0F172A</color>
+    <color name="urmix_drawer_pill_bg">#80162038</color>
+    <color name="urmix_drawer_pill_border">#3D60A5FA</color>
+    <color name="urmix_drawer_item_active_start">#381A56DB</color>
+    <color name="urmix_drawer_item_active_end">#142563EB</color>
+    <color name="urmix_drawer_item_active_border">#593B82F6</color>
+    <color name="urmix_drawer_item_active_accent">#60A5FA</color>
+    <color name="urmix_drawer_section_text">#7D8AA3</color>
+    <color name="urmix_drawer_divider">#14FFFFFF</color>
+    <color name="urmix_drawer_ripple">#293B82F6</color>
+    <color name="urmix_drawer_ripple_subtle">#1FFFFFFF</color>
+
     <!-- Miscellaneous -->
     <color name="queue_background_color">@color/dark_queue_background_color</color>
     <color name="drawer_header_font_color">#F2FFFFFF</color>

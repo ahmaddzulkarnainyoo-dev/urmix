@@ -278,8 +278,10 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     private void setupMusicFilterChips() {
         final var chipGroup = searchBinding.searchMusicFilters;
+        final var container = searchBinding.searchMusicFiltersContainer;
         chipGroup.removeAllViews();
         chipGroup.setVisibility(View.GONE);
+        container.setVisibility(View.GONE);
         musicFilterChipsAvailable = false;
         if (service == null) {
             return;
@@ -316,6 +318,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         musicFilterChipsAvailable = true;
         chipGroup.setSingleSelection(true);
         chipGroup.setVisibility(View.VISIBLE);
+        container.setVisibility(View.VISIBLE);
         addMusicFilterChip("", R.string.all);
         for (final Map.Entry<String, Integer> filter : musicFilters.entrySet()) {
             addMusicFilterChip(filter.getKey(), filter.getValue());
@@ -371,7 +374,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     }
 
     private void updateMusicSearchVariant() {
-        infoListAdapter.setUseMusicVariant(isMusicSongSearch());
+        final boolean isMusic = isMusicSongSearch();
+        infoListAdapter.setUseMusicVariant(isMusic);
+        infoListAdapter.setUseTopResultHero(isMusic);
         infoListAdapter.notifyDataSetChanged();
     }
 

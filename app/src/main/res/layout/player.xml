@@ -210,6 +210,7 @@
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center"
+                            android:minHeight="48dp"
                                 android:minWidth="68dp"
                                 android:paddingStart="14dp"
                                 android:paddingTop="6dp"
@@ -228,6 +229,7 @@
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center"
+                            android:minHeight="48dp"
                                 android:minWidth="68dp"
                                 android:paddingStart="14dp"
                                 android:paddingTop="6dp"
@@ -432,8 +434,8 @@
 
                     <androidx.appcompat.widget.AppCompatImageButton
                         android:id="@+id/audioVideoToggleButton"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/show_video"
                         android:padding="10dp"
@@ -954,8 +956,8 @@
                     android:paddingBottom="6dp">
 
                     <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/urmix_player_queue"
                         app:tint="#D9FFFFFF" />
@@ -967,7 +969,7 @@
                         android:singleLine="true"
                         android:text="@string/player_utility_queue"
                         android:textColor="#CCFFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -987,8 +989,8 @@
 
                     <androidx.appcompat.widget.AppCompatImageView
                         android:id="@+id/audioLyricsButtonIcon"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_subtitles"
                         app:tint="#D9FFFFFF" />
@@ -1001,7 +1003,7 @@
                         android:singleLine="true"
                         android:text="@string/player_utility_lyrics"
                         android:textColor="#CCFFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -1020,8 +1022,8 @@
                     android:paddingBottom="6dp">
 
                     <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_playlist_add"
                         app:tint="#D9FFFFFF" />
@@ -1033,7 +1035,7 @@
                         android:singleLine="true"
                         android:text="@string/player_utility_save"
                         android:textColor="#CCFFFFFF"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 

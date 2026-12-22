@@ -2550,8 +2550,13 @@ public final class Player implements PlaybackListener, Listener {
         return prefs;
     }
 
+    public static boolean isMainPlayerVideoModeEnabled(@NonNull final Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, false);
+    }
+
     public boolean isMainPlayerVideoModeEnabled() {
-        return prefs.getBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, false);
+        return isMainPlayerVideoModeEnabled(context);
     }
 
     public void setMainPlayerVideoModeEnabled(final boolean enabled) {

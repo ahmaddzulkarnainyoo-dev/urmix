@@ -933,4 +933,15 @@
     <string name="player_utility_save">Simpan</string>
     <string name="player_lyrics_empty">Lirik belum tersedia untuk lagu ini.</string>
     <string name="player_speed_menu">Kecepatan putar</string>
+
+    <!-- URMIX Luxury Sidebar -->
+    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
+    <string name="drawer_section_library">PUSTAKA</string>
+    <string name="drawer_section_explore">JELAJAHI</string>
+    <string name="drawer_section_other">LAINNYA</string>
+    <string name="drawer_section_services">PILIH LAYANAN</string>
+
+    <!-- URMIX Search Results -->
+    <string name="search_top_result">Hasil Terbaik</string>
+    <string name="search_now_playing">Sedang Diputar</string>
 </resources>
