@@ -107,6 +107,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
@@ -390,7 +391,7 @@ public class MainActivity extends AppCompatActivity {
         // Kiosks / Explore section
         final int currentServiceId = ServiceHelper.getSelectedServiceId(this);
         final StreamingService service = NewPipe.getService(currentServiceId);
-        final List<String> kiosks = service.getKioskList().getAvailableKiosks();
+        final Set<String> kiosks = service.getKioskList().getAvailableKiosks();
         if (!kiosks.isEmpty()) {
             entries.add(new DrawerMenuAdapter.DrawerEntry.Section(
                     getString(R.string.drawer_section_explore), true));
