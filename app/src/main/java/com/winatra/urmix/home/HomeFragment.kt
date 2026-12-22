@@ -59,6 +59,9 @@ class HomeFragment : Fragment() {
         podcastAdapter = HomeCarouselAdapter(::playStream)
         setupCarousel(binding.homeMadeForYouList, madeForYouAdapter)
         setupCarousel(binding.homeTrendingList, trendingAdapter)
+        binding.homeTrendingRetry.setOnClickListener {
+            if (isOnlineNow()) HomeDataLoader(this, disposables, callbacks()).loadTrendingAudio()
+        }
         // setupCarousel(binding.homePodcastList, podcastAdapter)
         offlineBanner = OfflineBannerHelper(binding.offlineBanner.root) { reloadContent() }
         networkObserver = NetworkStateObserver(

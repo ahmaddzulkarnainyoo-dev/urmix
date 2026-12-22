@@ -44,6 +44,11 @@
     <string name="home_quick_play">Continue listening</string>
     <string name="home_made_for_you">Made for You</string>
     <string name="home_trending_audio">Trending Music</string>
+    <string name="home_trending_loading">Loading trending music…</string>
+    <string name="home_trending_offline">Trending music needs an internet connection.</string>
+    <string name="home_trending_unavailable">No trending music is available from this service right now.</string>
+    <string name="home_trending_error">Couldn’t load trending music. Check your connection and try again.</string>
+    <string name="home_trending_retry">Retry</string>
     <string name="home_video_badge">VIDEO</string>
     <string name="home_playback_error">Couldn’t start this track. Try again in a moment.</string>
     <string name="home_podcasting">Podcasts</string>

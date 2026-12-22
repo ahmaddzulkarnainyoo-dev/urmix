@@ -1,7 +1,6 @@
 package com.winatra.urmix.home
 // URMIX home data loader (blueprint v2 S3.1/S3.3) - part 1 of 4.
 import android.content.Context
-import android.util.Log
 import android.view.View
 import android.widget.GridLayout
 import android.widget.ImageView
@@ -49,6 +48,7 @@ class HomeDataLoader(
             // FASE 5 §12.2: offline — skip the network-only sections, keep the
             // Room-backed sections visible and raise the offline banner.
             fragment.showOfflineBanner()
+            showTrendingStatus(R.string.home_trending_offline, false)
             updateEmptyState()
         }
     }
@@ -196,13 +196,17 @@ class HomeDataLoader(
     }
     fun loadTrendingAudio() {
         val appContext = callbacks.appContext() ?: return
+        showTrendingStatus(R.string.home_trending_loading, false)
         disposables.add(
             Observable.fromCallable {
                 val serviceId = com.winatra.urmix.util.ServiceHelper
                     .getSelectedServiceId(appContext)
                 val service = org.schabi.newpipe.extractor.NewPipe.getService(serviceId)
                 val kioskList = service.kioskList
-                val kioskId = kioskList.defaultKioskId
+                // The default kiosk can be a general/livestream feed, not a music chart.
+                val kioskId = kioskList.availableKiosks
+                    .firstOrNull { it == MUSIC_KIOSK_ID }
+                    ?: throw IllegalStateException("Selected service has no music chart")
                 val url = kioskList.getListLinkHandlerFactoryByType(kioskId)
                     .fromId(kioskId).url
                 android.util.Pair(serviceId, url)
@@ -218,61 +222,34 @@ class HomeDataLoader(
                         .filter { isMusicCandidate(it.streamType, it.duration) }
                         .take(HOME_CAROUSEL_LIMIT)
                     if (items.isEmpty()) {
-                        loadTrendingHistoryFallback(appContext)
+                        showTrendingStatus(R.string.home_trending_unavailable, false)
                     } else {
                         showTrendingItems(items)
                     }
                     updateEmptyState()
                 }, {
-                    loadTrendingHistoryFallback(appContext)
+                    showTrendingStatus(R.string.home_trending_error, true)
                     updateEmptyState()
                 })
         )
     }
 
-    private fun loadTrendingHistoryFallback(appContext: Context) {
-        disposables.add(
-            Observable.fromCallable {
-                NewPipeDatabase.getInstance(appContext).streamHistoryDAO()
-                    .history.blockingFirst()
-            }
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ entries ->
-                    val items = entries.asSequence()
-                        .map { it.streamEntity }
-                        .filter { isMusicCandidate(it.streamType, it.duration) }
-                        .take(HOME_CAROUSEL_LIMIT)
-                        .map { stream ->
-                            StreamInfoItem(
-                                stream.serviceId,
-                                stream.url,
-                                stream.title,
-                                stream.streamType
-                            ).apply {
-                                duration = stream.duration
-                                uploaderName = stream.uploader
-                                thumbnails =
-                                    ImageStrategy.dbUrlToImageList(stream.thumbnailUrl)
-                            }
-                        }
-                        .toList()
-                    showTrendingItems(items)
-                    updateEmptyState()
-                }, { error ->
-                    Log.w(TAG, "Could not load cached history for the Trending fallback", error)
-                    showTrendingItems(emptyList())
-                    updateEmptyState()
-                })
-        )
+    private fun showTrendingStatus(message: Int, canRetry: Boolean) {
+        callbacks.binding()?.let { binding ->
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingList.visibility = View.GONE
+            binding.homeTrendingStatus.text = fragment.getString(message)
+            binding.homeTrendingStatusContainer.visibility = View.VISIBLE
+            binding.homeTrendingRetry.visibility = if (canRetry) View.VISIBLE else View.GONE
+        }
     }
 
     private fun showTrendingItems(items: List<StreamInfoItem>) {
         callbacks.trending().submitList(items)
         callbacks.binding()?.let { binding ->
-            val visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-            binding.homeTrendingTitle.visibility = visibility
-            binding.homeTrendingList.visibility = visibility
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+            binding.homeTrendingStatusContainer.visibility = View.GONE
         }
     }
 
@@ -411,9 +388,9 @@ class HomeDataLoader(
     }
 
     companion object {
+        private const val MUSIC_KIOSK_ID = "trending_music"
         private const val HOME_CAROUSEL_LIMIT = 10
         private const val MIN_MUSIC_DURATION_SECONDS = 60L
         private const val MAX_MUSIC_DURATION_SECONDS = 15 * 60L
-        private const val TAG = "HomeDataLoader"
     }
 }

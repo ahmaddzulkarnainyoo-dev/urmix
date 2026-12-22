@@ -883,6 +883,11 @@
     <string name="home_quick_play">Lanjutkan mendengarkan</string>
     <string name="home_made_for_you">Untukmu</string>
     <string name="home_trending_audio">Musik yang Lagi Ramai</string>
+    <string name="home_trending_loading">Memuat musik yang lagi ramai…</string>
+    <string name="home_trending_offline">Musik trending memerlukan koneksi internet.</string>
+    <string name="home_trending_unavailable">Musik trending belum tersedia dari layanan ini.</string>
+    <string name="home_trending_error">Musik trending gagal dimuat. Periksa koneksi lalu coba lagi.</string>
+    <string name="home_trending_retry">Coba lagi</string>
     <string name="home_video_badge">VIDEO</string>
     <string name="home_playback_error">Lagu tidak bisa diputar. Coba lagi sebentar lagi.</string>
     <string name="home_podcasting">Podcast</string>
