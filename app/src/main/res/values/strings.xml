@@ -998,6 +998,15 @@
     <string name="player_utility_queue">Queue</string>
     <string name="player_utility_lyrics">Lyrics</string>
     <string name="player_utility_save">Save</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_minutes">%1$d minutes</string>
+    <string name="sleep_timer_after_track">After this track</string>
+    <string name="sleep_timer_cancel">Cancel timer</string>
+    <string name="sleep_timer_active">Timer active — %1$s left</string>
+    <string name="sleep_timer_active_after_track">Timer active — stops after this track</string>
+    <string name="sleep_timer_started">Playback will stop in %1$s</string>
+    <string name="sleep_timer_after_track_started">Playback will stop after this track</string>
+    <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
     <string name="player_lyrics_empty">No synced lyrics available for this track.</string>
     <string name="player_speed_menu">Playback speed</string>
 

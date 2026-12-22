@@ -43,6 +43,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.ContextThemeWrapper;
@@ -112,6 +113,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int MENU_SHARE = 3;
     private static final int MENU_CHAPTERS = 4;
     private static final int MENU_OPEN_BROWSER = 5;
+    private static final int MENU_SLEEP_TIMER = 6;
 
     private boolean isFullscreen = false;
     private boolean isVerticalVideo = false;
@@ -218,6 +220,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             }
         });
         binding.audioMoreMenuButton.setOnClickListener(v -> showAudioMoreMenu());
+        binding.sleepTimerButton.setOnClickListener(v -> showSleepTimerDialog());
         binding.audioLyricsButton.setOnClickListener(v -> toggleAudioLyrics());
         binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
         binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
@@ -301,6 +304,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioModeAudioTab.setOnClickListener(null);
         binding.audioModeVideoTab.setOnClickListener(null);
         binding.audioMoreMenuButton.setOnClickListener(null);
+        binding.sleepTimerButton.setOnClickListener(null);
         binding.audioLyricsButton.setOnClickListener(null);
         binding.audioSavePlaylistButton.setOnClickListener(null);
         binding.audioLyricsView.setOnClickListener(null);
@@ -728,6 +732,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             menu.getMenu().add(Menu.NONE, MENU_CHAPTERS, 3, R.string.chapters);
         }
         menu.getMenu().add(Menu.NONE, MENU_OPEN_BROWSER, 4, R.string.open_in_browser);
+        menu.getMenu().add(Menu.NONE, MENU_SLEEP_TIMER, 5, R.string.sleep_timer);
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case MENU_ADD_TO_PLAYLIST:
@@ -750,6 +755,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                     player.getCurrentStreamInfo().ifPresent(info ->
                             ShareUtils.openUrlInBrowser(context, info.getOriginalUrl()));
                     return true;
+                case MENU_SLEEP_TIMER:
+                    showSleepTimerDialog();
+                    return true;
                 default:
                     return false;
             }
@@ -757,6 +765,46 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         menu.setOnDismissListener(m -> isSomePopupMenuVisible = false);
         isSomePopupMenuVisible = true;
         menu.show();
+    }
+
+    private void showSleepTimerDialog() {
+        getParentActivity().ifPresent(activity -> {
+            final var service = player.getService();
+            final long remaining = service.getSleepTimerRemainingMillis();
+            final String title = service.isSleepTimerAfterCurrentTrack()
+                    ? context.getString(R.string.sleep_timer_active_after_track)
+                    : remaining > 0
+                    ? context.getString(R.string.sleep_timer_active,
+                            PlayerHelper.getTimeString(remaining))
+                    : context.getString(R.string.sleep_timer);
+            final String[] options = {
+                    context.getString(R.string.sleep_timer_minutes, 15),
+                    context.getString(R.string.sleep_timer_minutes, 30),
+                    context.getString(R.string.sleep_timer_minutes, 45),
+                    context.getString(R.string.sleep_timer_minutes, 60),
+                    context.getString(R.string.sleep_timer_after_track),
+                    context.getString(R.string.sleep_timer_cancel)
+            };
+            new AlertDialog.Builder(activity)
+                    .setTitle(title)
+                    .setItems(options, (dialog, which) -> {
+                        if (which < 4) {
+                            service.setSleepTimer((which + 1L) * 15 * 60 * 1000);
+                            Toast.makeText(context, context.getString(
+                                    R.string.sleep_timer_started, options[which]),
+                                    Toast.LENGTH_SHORT).show();
+                        } else if (which == 4) {
+                            service.setSleepTimerAfterCurrentTrack();
+                            Toast.makeText(context, R.string.sleep_timer_after_track_started,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            service.cancelSleepTimer();
+                            Toast.makeText(context, R.string.sleep_timer_cancelled,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .show();
+        });
     }
 
     @Override

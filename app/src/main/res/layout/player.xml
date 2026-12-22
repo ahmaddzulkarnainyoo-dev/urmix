@@ -454,6 +454,20 @@
                     tools:visibility="visible">
 
                     <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/sleepTimerButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="35dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minWidth="50dp"
+                        android:padding="@dimen/player_main_buttons_padding"
+                        android:text="@string/sleep_timer"
+                        android:textColor="@android:color/white" />
+
+                    <com.winatra.urmix.views.NewPipeTextView
                         android:id="@+id/resizeTextView"
                         android:layout_width="wrap_content"
                         android:layout_height="35dp"

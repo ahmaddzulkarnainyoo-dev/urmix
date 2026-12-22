@@ -169,6 +169,7 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         binding.queueButton.setVisibility(View.GONE);
         binding.segmentsButton.setVisibility(View.GONE);
         binding.moreOptionsButton.setVisibility(View.GONE);
+        binding.sleepTimerButton.setVisibility(View.GONE);
         binding.topControls.setOrientation(LinearLayout.HORIZONTAL);
         binding.primaryControls.getLayoutParams().width = WRAP_CONTENT;
         binding.secondaryControls.setAlpha(1.0f);

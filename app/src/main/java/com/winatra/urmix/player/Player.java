@@ -1183,6 +1183,9 @@ public final class Player implements PlaybackListener, Listener {
                 changeState(STATE_COMPLETED);
                 saveStreamProgressStateCompleted();
                 isPrepared = false;
+                if (service.stopAfterCurrentTrack()) {
+                    break;
+                }
                 if (!autoQueueEndHandled) {
                     autoQueueEndHandled = true;
                     autoQueueRelatedStreamAtEnd();
