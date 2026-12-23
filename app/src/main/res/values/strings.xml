@@ -36,14 +36,31 @@
     <string name="tab_subscriptions">Subscriptions</string>
     <!-- URMIX Home (blueprint v2 §3.1 + §3.3) -->
     <string name="tab_urmix_home">Home</string>
+    <string name="home_eyebrow">URMIX  •  YOUR MUSIC</string>
     <string name="home_greeting_morning">Good Morning</string>
     <string name="home_greeting_afternoon">Good Afternoon</string>
     <string name="home_greeting_evening">Good Evening</string>
-    <string name="home_subtitle">Your audio-first stream, powered by the NewPipe engine</string>
+    <string name="home_subtitle">Your music, your way. Listen or watch.</string>
+    <string name="home_quick_play">Continue listening</string>
     <string name="home_made_for_you">Made for You</string>
-    <string name="home_trending_audio">Trending Audio</string>
+    <string name="home_trending_audio">Trending Music</string>
+    <string name="home_trending_loading">Loading trending music…</string>
+    <string name="home_trending_offline">Trending music needs an internet connection.</string>
+    <string name="home_trending_unavailable">No trending music is available from this service right now.</string>
+    <string name="home_trending_error">Couldn’t load trending music. Check your connection and try again.</string>
+    <string name="home_trending_retry">Retry</string>
+    <string name="home_video_badge">VIDEO</string>
+    <string name="home_playback_error">Couldn’t start this track. Try again in a moment.</string>
     <string name="home_podcasting">Podcasts</string>
     <string name="home_empty">Nothing here yet — explore your collection or see what’s trending.</string>
+    <string name="home_chip_search">Search music</string>
+    <string name="home_chip_library">Bookmarks</string>
+    <string name="home_chip_refresh">Refresh</string>
+    <string name="home_discovery_title">Your music stage is ready</string>
+    <string name="home_discovery_subtitle">Search for an artist or track, or open your saved bookmarks to fill your home feed.</string>
+    <string name="home_discovery_cta_search">Explore Music</string>
+    <string name="home_discovery_cta_library">Open Bookmarks</string>
+    <string name="home_service_pill_format">%1$s  •  Active</string>
     <!-- URMIX attribution (blueprint v2 §8) -->
     <string name="urmix_attribution">URMIX is built on the open-source code and engine of NewPipe. URMIX is an independent fork developed entirely by WINATRA, not an official NewPipe app. NewPipe components are licensed under GPL-3.0-or-later.</string>
     <string name="tab_bookmarks">Bookmarked Playlists</string>
@@ -201,7 +218,7 @@
     <string name="downloads">Downloads</string>
     <string name="downloads_title">Downloads</string>
     <string name="loading_metadata_title">Loading Metadata…</string>
-    <string name="error_report_title">Error report</string>
+    <string name="error_report_title">Problem report</string>
     <string name="all">All</string>
     <string name="channels">Channels</string>
     <string name="playlists">Playlists</string>
@@ -291,6 +308,9 @@
     <string name="error_report_notification_title">URMIX encountered an error, tap to report</string>
     <string name="error_report_notification_toast">An error occurred, see the notification</string>
     <string name="sorry_string">Sorry, that should not have happened.</string>
+    <string name="error_report_intro">You can review the technical details or send a report to help us investigate.</string>
+    <string name="error_show_technical_details">Show technical details</string>
+    <string name="error_hide_technical_details">Hide technical details</string>
     <string name="error_report_button_text">Report via e-mail</string>
     <string name="copy_for_github">Copy formatted report</string>
     <string name="error_report_open_issue_button_text">Report on GitHub</string>
@@ -947,9 +967,9 @@
     <string name="trending_movies">Trending movies and shows</string>
     <string name="trending_music">Trending music</string>
     <string name="entry_deleted">Entry deleted</string>
-    <string name="player_http_403">HTTP error 403 received from server while playing, likely caused by streaming URL expiration or an IP ban</string>
-    <string name="player_http_invalid_status">HTTP error %1$s received from server while playing</string>
-    <string name="youtube_player_http_403">HTTP error 403 received from server while playing, likely caused by an IP ban or streaming URL deobfuscation issues</string>
+    <string name="player_http_403">The server did not allow this stream to play. Try again later, or send a report if it keeps happening.</string>
+    <string name="player_http_invalid_status">The server could not play this stream (HTTP %1$s). Try again later or send a report if it keeps happening.</string>
+    <string name="youtube_player_http_403">YouTube did not allow this stream to play. Try again later, or send a report if it keeps happening.</string>
     <string name="sign_in_confirm_not_bot_error">%1$s refused to provide data, asking for a login to confirm the requester is not a bot.\n\nYour IP might have been temporarily banned by %1$s, you can wait some time or switch to a different IP (for example by turning on/off a VPN, or by switching from WiFi to mobile data).\n\nPlease see <a href="%2$s">this FAQ entry</a> for more information.</string>
     <string name="unsupported_content_in_country">This content is not available for the currently selected content country.\n\nChange your selection from \"Settings > Content > Default content country\".</string>
     <string name="kao_dialog_warning">In August 2025, Google announced that as of September 2026, installing apps will require developer verification for all Android apps on certified devices, including those installed outside of the Play Store. Since the developers of URMIX do not agree to this requirement, URMIX will no longer work on certified Android devices after that time.</string>
@@ -980,4 +1000,35 @@
     <string name="offline_banner_retry">Retry</string>
     <string name="offline_search_unavailable">Search needs an internet connection. Your recent searches are still available.</string>
     <string name="offline_feed_cached_note">Showing cached updates.</string>
+
+    <!-- URMIX Audio-First Player UI -->
+    <string name="player_now_playing">Now Playing</string>
+    <string name="player_minimize">Minimize player</string>
+    <string name="player_mode_audio">Audio</string>
+    <string name="player_mode_video">Video</string>
+    <string name="player_utility_queue">Queue</string>
+    <string name="player_utility_lyrics">Lyrics</string>
+    <string name="player_utility_save">Save</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_minutes">%1$d minutes</string>
+    <string name="sleep_timer_after_track">After this track</string>
+    <string name="sleep_timer_cancel">Cancel timer</string>
+    <string name="sleep_timer_active">Timer active — %1$s left</string>
+    <string name="sleep_timer_active_after_track">Timer active — stops after this track</string>
+    <string name="sleep_timer_started">Playback will stop in %1$s</string>
+    <string name="sleep_timer_after_track_started">Playback will stop after this track</string>
+    <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
+    <string name="player_lyrics_empty">No synced lyrics available for this track.</string>
+    <string name="player_speed_menu">Playback speed</string>
+
+    <!-- URMIX Luxury Sidebar -->
+    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
+    <string name="drawer_section_library">LIBRARY</string>
+    <string name="drawer_section_explore">EXPLORE</string>
+    <string name="drawer_section_other">OTHER</string>
+    <string name="drawer_section_services">SELECT SERVICE</string>
+
+    <!-- URMIX Search Results -->
+    <string name="search_top_result">Top Result</string>
+    <string name="search_now_playing">Now Playing</string>
 </resources>

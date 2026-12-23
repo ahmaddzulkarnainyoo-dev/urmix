@@ -22,6 +22,7 @@ import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -29,6 +30,7 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -41,8 +43,16 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.view.ContextThemeWrapper;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
@@ -50,6 +60,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.exoplayer2.ui.SubtitleView;
 import com.google.android.exoplayer2.video.VideoSize;
 
+import com.winatra.urmix.App;
 import com.winatra.urmix.R;
 import com.winatra.urmix.databinding.PlayerBinding;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
@@ -83,7 +94,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -98,12 +108,22 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_TITLE_TEXT_SIZE_TV = 16; // sp
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
     private static final float QUEUE_PANEL_HEIGHT_FRACTION = 0.35f;
+    private static final int MENU_ADD_TO_PLAYLIST = 1;
+    private static final int MENU_PLAYBACK_SPEED = 2;
+    private static final int MENU_SHARE = 3;
+    private static final int MENU_CHAPTERS = 4;
+    private static final int MENU_OPEN_BROWSER = 5;
+    private static final int MENU_SLEEP_TIMER = 6;
 
     private boolean isFullscreen = false;
     private boolean isVerticalVideo = false;
     private boolean fragmentIsVisible = false;
+    private boolean lastHasAudioLyrics = false;
+    private boolean lastAudioLyricsExpanded = false;
 
     private ContentObserver settingsContentObserver;
+    @Nullable
+    private View.OnLayoutChangeListener audioBoundsLayoutListener;
 
     private PlayQueueAdapter playQueueAdapter;
     private StreamSegmentAdapter segmentAdapter;
@@ -133,7 +153,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
      * enough for phones, but not for tablets since the mini player can be also shown in landscape.
      */
     private void directlyOpenFullscreenIfNeeded() {
-        if (PlayerHelper.isStartMainPlayerFullscreenEnabled(player.getService())
+        if (!isAudioFirstMode()
+                && PlayerHelper.isStartMainPlayerFullscreenEnabled(player.getService())
                 && DeviceUtils.isTablet(player.getService())
                 && PlayerHelper.globalScreenOrientationLocked(player.getService())) {
             player.getFragmentListener().ifPresent(
@@ -143,6 +164,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     @Override
     public void setupAfterIntent() {
+        restoreMainPlayerPresentationMode();
+
         // needed for tablets, check the function for a better explanation
         directlyOpenFullscreenIfNeeded();
 
@@ -182,8 +205,42 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.queueButton.setOnClickListener(v -> onQueueClicked());
         binding.segmentsButton.setOnClickListener(v -> onSegmentsClicked());
         binding.playerLikeButton.setOnClickListener(v -> toggleLikedSong());
-        binding.audioVideoToggleButton.setOnClickListener(
-                v -> binding.fullScreenButton.performClick());
+        binding.audioVideoToggleButton.setOnClickListener(v -> toggleVideoSurface());
+        binding.audioMinimizeButton.setOnClickListener(v -> context.sendBroadcast(
+                new Intent(VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER)
+                        .setPackage(App.PACKAGE_NAME)));
+        binding.audioModeAudioTab.setOnClickListener(v -> {
+            if (!isAudioFirstMode()) {
+                toggleVideoSurface();
+            }
+        });
+        binding.audioModeVideoTab.setOnClickListener(v -> {
+            if (isAudioFirstMode() && hasVideoContent) {
+                toggleVideoSurface();
+            }
+        });
+        binding.audioMoreMenuButton.setOnClickListener(v -> showAudioMoreMenu());
+        binding.sleepTimerButton.setOnClickListener(v -> showSleepTimerDialog());
+        binding.audioLyricsButton.setOnClickListener(v -> toggleAudioLyrics());
+        binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
+        binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot,
+                (view, windowInsets) -> {
+                    final Insets bars = windowInsets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                                    | WindowInsetsCompat.Type.displayCutout());
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                    view.post(this::updateAudioArtworkBounds);
+                    return windowInsets;
+                });
+        audioBoundsLayoutListener = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (isAudioFirstMode()) {
+                updateAudioArtworkBounds();
+            }
+        };
+        binding.topControls.addOnLayoutChangeListener(audioBoundsLayoutListener);
+        binding.audioMetadataRow.addOnLayoutChangeListener(audioBoundsLayoutListener);
         binding.itemsListControl.setOnTouchListener((view, event) -> {
             if (!isQueueVisible) {
                 return false;
@@ -243,6 +300,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.addToPlaylistButton.setOnClickListener(null);
         binding.playerLikeButton.setOnClickListener(null);
         binding.audioVideoToggleButton.setOnClickListener(null);
+        binding.audioMinimizeButton.setOnClickListener(null);
+        binding.audioModeAudioTab.setOnClickListener(null);
+        binding.audioModeVideoTab.setOnClickListener(null);
+        binding.audioMoreMenuButton.setOnClickListener(null);
+        binding.sleepTimerButton.setOnClickListener(null);
+        binding.audioLyricsButton.setOnClickListener(null);
+        binding.audioSavePlaylistButton.setOnClickListener(null);
+        binding.audioLyricsView.setOnClickListener(null);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot, null);
+        if (audioBoundsLayoutListener != null) {
+            binding.topControls.removeOnLayoutChangeListener(audioBoundsLayoutListener);
+            binding.audioMetadataRow.removeOnLayoutChangeListener(audioBoundsLayoutListener);
+            audioBoundsLayoutListener = null;
+        }
         binding.itemsListControl.setOnTouchListener(null);
         likedSongsDisposables.clear();
 
@@ -260,11 +331,13 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
         playQueueAdapter = new PlayQueueAdapter(context,
                 Objects.requireNonNull(player.getPlayQueue()));
+        playQueueAdapter.setAudioVariant(isAudioFirstMode());
         segmentAdapter = new StreamSegmentAdapter(getStreamSegmentListener());
 
         // Make sure video and text tracks are enabled if the user is in the app, in the case user
         // switched from background player to main player
-        player.useVideoAndSubtitles(fragmentIsVisible);
+        player.useVideoAndSubtitles(
+                fragmentIsVisible && player.isMainPlayerVideoModeEnabled());
     }
 
     @Override
@@ -316,10 +389,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     @Override
     protected void applyAudioFirstVisibility() {
         super.applyAudioFirstVisibility();
-        setupScreenRotationButton();
-        if (isAudioFirstMode()) {
-            binding.screenRotationButton.setVisibility(View.GONE);
-        }
+        applyMainPlayerLayoutMode(isAudioFirstMode());
     }
 
     @Override
@@ -328,63 +398,413 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         closeItemsList();
         showHideKodiButton();
-        final boolean audioFirst = isAudioFirstMode();
+        binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
+                R.drawable.ic_expand_more));
+        binding.playerCloseButton.setVisibility(View.GONE);
+        binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
+        applyMainPlayerLayoutMode(isAudioFirstMode());
+    }
+
+    private void applyMainPlayerLayoutMode(final boolean audioFirst) {
         binding.fullScreenButton.setVisibility(View.GONE);
-        binding.audioVideoToggleButton.setVisibility(View.VISIBLE);
-        setupScreenRotationButton();
-        binding.screenRotationButton.setVisibility(
-                audioFirst ? View.GONE : binding.screenRotationButton.getVisibility());
-        binding.resizeTextView.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
+        binding.audioAmbientBackdrop.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        binding.audioHeaderRow.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        binding.audioMetadataRow.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        binding.audioUtilityBar.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        if (playQueueAdapter != null) {
+            playQueueAdapter.setAudioVariant(audioFirst);
+        }
+
+        final boolean showModePill = hasVideoContent;
+        binding.audioModePill.setVisibility(
+                audioFirst && showModePill ? View.VISIBLE : View.GONE);
+        binding.audioNowPlayingLabel.setVisibility(
+                audioFirst && !showModePill ? View.VISIBLE : View.GONE);
+        updateAudioModePillState(audioFirst);
+
+        binding.primaryControls.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
+        binding.audioSecondaryControls.setVisibility(
+                !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
+        binding.audioVideoToggleButton.setVisibility(
+                !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
+        binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
+        final ViewGroup.LayoutParams playPauseParams = binding.playPauseButton.getLayoutParams();
+        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 72 : 64, context);
+        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 20 : 18, context);
+        playPauseParams.width = playButtonSize;
+        playPauseParams.height = playButtonSize;
+        binding.playPauseButton.setLayoutParams(playPauseParams);
+        binding.playPauseButton.setPadding(playButtonPadding, playButtonPadding,
+                playButtonPadding, playButtonPadding);
+
         final View metadataView = binding.getRoot().findViewById(R.id.metadataView);
         final View audioTrackContainer = (View) binding.audioTrackTextView.getParent();
         metadataView.setVisibility(View.VISIBLE);
         audioTrackContainer.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
-        final int titleGravity = audioFirst ? Gravity.CENTER : Gravity.START;
-        binding.titleTextView.setGravity(titleGravity);
-        binding.channelTextView.setGravity(titleGravity);
-        binding.titleTextView.setTextSize(
-                TypedValue.COMPLEX_UNIT_SP, audioFirst ? 20 : 15);
-        binding.channelTextView.setTextSize(
-                TypedValue.COMPLEX_UNIT_SP, audioFirst ? 14 : 12);
+        binding.titleTextView.setGravity(Gravity.START);
+        binding.channelTextView.setGravity(Gravity.START);
+        binding.titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        binding.channelTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         if (metadataView instanceof LinearLayout) {
-            ((LinearLayout) metadataView).setGravity(
-                    audioFirst ? Gravity.CENTER : Gravity.START);
+            ((LinearLayout) metadataView).setGravity(Gravity.START);
         }
+
         binding.moreOptionsButton.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
-        binding.audioSecondaryControls.setVisibility(View.VISIBLE);
-        binding.topControls.setOrientation(LinearLayout.VERTICAL);
-        final RelativeLayout.LayoutParams topControlsLayoutParams =
-                (RelativeLayout.LayoutParams) binding.topControls.getLayoutParams();
-        topControlsLayoutParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
-        topControlsLayoutParams.addRule(RelativeLayout.ABOVE, R.id.bottomControls);
-        binding.topControls.setLayoutParams(topControlsLayoutParams);
-        final RelativeLayout.LayoutParams bottomControlsLayoutParams =
-                (RelativeLayout.LayoutParams) binding.bottomControls.getLayoutParams();
-        bottomControlsLayoutParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-        bottomControlsLayoutParams.addRule(RelativeLayout.ABOVE, R.id.mainPlaybackControls);
-        binding.bottomControls.setLayoutParams(bottomControlsLayoutParams);
-        final RelativeLayout.LayoutParams mainControlsLayoutParams =
-                (RelativeLayout.LayoutParams) binding.mainPlaybackControls.getLayoutParams();
-        mainControlsLayoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-        mainControlsLayoutParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-        binding.mainPlaybackControls.setLayoutParams(mainControlsLayoutParams);
-        binding.primaryControls.getLayoutParams().width = MATCH_PARENT;
-        binding.shuffleButton.setVisibility(View.VISIBLE);
-        binding.repeatButton.setVisibility(View.VISIBLE);
-        binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
-        binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
-                R.drawable.ic_expand_more));
+        binding.resizeTextView.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.share.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.openInBrowser.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.switchMute.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
-        binding.playerCloseButton.setVisibility(View.GONE);
-        // Top controls have a large minHeight which is allows to drag the player
-        // down in fullscreen mode (just larger area to make easy to locate by finger)
-        binding.topControls.setClickable(true);
-        binding.topControls.setFocusable(true);
+        binding.shuffleButton.setVisibility(View.VISIBLE);
+        binding.repeatButton.setVisibility(View.VISIBLE);
+        binding.primaryControls.getLayoutParams().width = MATCH_PARENT;
+        binding.topControls.setOrientation(LinearLayout.VERTICAL);
+        binding.topControls.setClickable(!audioFirst);
+        binding.topControls.setFocusable(!audioFirst);
 
-        // Reset workaround changes from popup player
-        binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
+        final RelativeLayout.LayoutParams topParams =
+                (RelativeLayout.LayoutParams) binding.topControls.getLayoutParams();
+        topParams.removeRule(RelativeLayout.ABOVE);
+        topParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        binding.topControls.setLayoutParams(topParams);
+
+        final RelativeLayout.LayoutParams mainParams =
+                (RelativeLayout.LayoutParams) binding.mainPlaybackControls.getLayoutParams();
+        final RelativeLayout.LayoutParams bottomParams =
+                (RelativeLayout.LayoutParams) binding.bottomControls.getLayoutParams();
+        final RelativeLayout.LayoutParams previewParams = (RelativeLayout.LayoutParams)
+                binding.bottomSeekbarPreviewLayout.getLayoutParams();
+
+        if (audioFirst) {
+            mainParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            mainParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            mainParams.addRule(RelativeLayout.ABOVE, R.id.audioUtilityBar);
+            binding.mainPlaybackControls.setPadding(
+                    DeviceUtils.dpToPx(20, context),
+                    DeviceUtils.dpToPx(10, context),
+                    DeviceUtils.dpToPx(20, context),
+                    DeviceUtils.dpToPx(6, context));
+
+            bottomParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            bottomParams.addRule(RelativeLayout.ABOVE, R.id.mainPlaybackControls);
+            previewParams.addRule(RelativeLayout.ABOVE, R.id.audioMetadataRow);
+            binding.screenRotationButton.setVisibility(View.GONE);
+            applyStackedSeekbarLayout(true);
+            binding.albumArtContainer.setVisibility(
+                    audioLyricsExpanded ? View.INVISIBLE : View.VISIBLE);
+            binding.audioLyricsView.setVisibility(
+                    audioLyricsExpanded ? View.VISIBLE : View.GONE);
+            binding.playbackControlRoot.post(this::updateAudioArtworkBounds);
+        } else {
+            mainParams.height = MATCH_PARENT;
+            mainParams.removeRule(RelativeLayout.ABOVE);
+            mainParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            binding.mainPlaybackControls.setPadding(
+                    DeviceUtils.dpToPx(16, context), 0,
+                    DeviceUtils.dpToPx(16, context), 0);
+
+            bottomParams.removeRule(RelativeLayout.ABOVE);
+            bottomParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            previewParams.addRule(RelativeLayout.ABOVE, R.id.bottomControls);
+            applyStackedSeekbarLayout(false);
+            binding.albumArtContainer.setVisibility(View.GONE);
+            binding.audioLyricsView.setVisibility(View.GONE);
+            setupScreenRotationButton();
+        }
+        binding.mainPlaybackControls.setLayoutParams(mainParams);
+        binding.bottomControls.setLayoutParams(bottomParams);
+        binding.bottomSeekbarPreviewLayout.setLayoutParams(previewParams);
+        updateAudioLyricsButtonAppearance();
+        showOrHideButtons();
+    }
+
+    private void applyStackedSeekbarLayout(final boolean stacked) {
+        final RelativeLayout.LayoutParams seekParams =
+                (RelativeLayout.LayoutParams) binding.playbackSeekBar.getLayoutParams();
+        final RelativeLayout.LayoutParams curParams =
+                (RelativeLayout.LayoutParams) binding.playbackCurrentTime.getLayoutParams();
+        final RelativeLayout.LayoutParams endParams =
+                (RelativeLayout.LayoutParams) binding.playbackEndTime.getLayoutParams();
+        final RelativeLayout.LayoutParams liveParams =
+                (RelativeLayout.LayoutParams) binding.playbackLiveSync.getLayoutParams();
+        final int padH = DeviceUtils.dpToPx(stacked ? 20 : 16, context);
+        binding.bottomControls.setPaddingRelative(padH, 0, padH,
+                DeviceUtils.dpToPx(stacked ? 6 : 0, context));
+
+        seekParams.removeRule(RelativeLayout.CENTER_VERTICAL);
+        seekParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
+        seekParams.removeRule(RelativeLayout.ALIGN_PARENT_START);
+        seekParams.removeRule(RelativeLayout.ALIGN_PARENT_END);
+        seekParams.removeRule(RelativeLayout.END_OF);
+        seekParams.removeRule(RelativeLayout.START_OF);
+
+        curParams.removeRule(RelativeLayout.CENTER_VERTICAL);
+        curParams.removeRule(RelativeLayout.BELOW);
+        endParams.removeRule(RelativeLayout.CENTER_VERTICAL);
+        endParams.removeRule(RelativeLayout.BELOW);
+        endParams.removeRule(RelativeLayout.START_OF);
+        endParams.removeRule(RelativeLayout.ALIGN_PARENT_END);
+        liveParams.removeRule(RelativeLayout.CENTER_VERTICAL);
+        liveParams.removeRule(RelativeLayout.BELOW);
+        liveParams.removeRule(RelativeLayout.START_OF);
+        liveParams.removeRule(RelativeLayout.ALIGN_PARENT_END);
+
+        if (stacked) {
+            seekParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+            seekParams.addRule(RelativeLayout.ALIGN_PARENT_START);
+            seekParams.addRule(RelativeLayout.ALIGN_PARENT_END);
+            binding.playbackSeekBar.setPadding(
+                    DeviceUtils.dpToPx(4, context), 0,
+                    DeviceUtils.dpToPx(4, context), 0);
+
+            curParams.addRule(RelativeLayout.BELOW, R.id.playbackSeekBar);
+            curParams.topMargin = DeviceUtils.dpToPx(2, context);
+            curParams.setMarginStart(DeviceUtils.dpToPx(4, context));
+
+            endParams.addRule(RelativeLayout.BELOW, R.id.playbackSeekBar);
+            endParams.addRule(RelativeLayout.ALIGN_PARENT_END);
+            endParams.topMargin = DeviceUtils.dpToPx(2, context);
+            endParams.setMarginEnd(DeviceUtils.dpToPx(4, context));
+
+            liveParams.addRule(RelativeLayout.BELOW, R.id.playbackSeekBar);
+            liveParams.addRule(RelativeLayout.ALIGN_PARENT_END);
+            liveParams.topMargin = DeviceUtils.dpToPx(2, context);
+            liveParams.setMarginEnd(DeviceUtils.dpToPx(4, context));
+        } else {
+            seekParams.addRule(RelativeLayout.CENTER_VERTICAL);
+            seekParams.addRule(RelativeLayout.END_OF, R.id.playbackCurrentTime);
+            seekParams.addRule(RelativeLayout.START_OF, R.id.playbackEndTime);
+            binding.playbackSeekBar.setPadding(
+                    DeviceUtils.dpToPx(10, context), 0,
+                    DeviceUtils.dpToPx(10, context), 0);
+
+            curParams.addRule(RelativeLayout.CENTER_VERTICAL);
+            curParams.topMargin = 0;
+            curParams.setMarginStart(0);
+
+            endParams.addRule(RelativeLayout.CENTER_VERTICAL);
+            endParams.addRule(RelativeLayout.START_OF, R.id.playbackLiveSync);
+            endParams.topMargin = 0;
+            endParams.setMarginEnd(0);
+
+            liveParams.addRule(RelativeLayout.CENTER_VERTICAL);
+            liveParams.addRule(RelativeLayout.START_OF, R.id.screenRotationButton);
+            liveParams.topMargin = 0;
+            liveParams.setMarginEnd(0);
+        }
+        binding.playbackSeekBar.setLayoutParams(seekParams);
+        binding.playbackCurrentTime.setLayoutParams(curParams);
+        binding.playbackEndTime.setLayoutParams(endParams);
+        binding.playbackLiveSync.setLayoutParams(liveParams);
+    }
+
+    private void updateAudioModePillState(final boolean audioFirst) {
+        final int activeText = ContextCompat.getColor(context, R.color.white);
+        final int inactiveText = 0xCCFFFFFF;
+        binding.audioModeAudioTab.setBackgroundResource(
+                audioFirst ? R.drawable.bg_player_mode_tab_active : 0);
+        binding.audioModeAudioTab.setTextColor(audioFirst ? activeText : inactiveText);
+        binding.audioModeVideoTab.setBackgroundResource(
+                audioFirst ? 0 : R.drawable.bg_player_mode_tab_active);
+        binding.audioModeVideoTab.setTextColor(audioFirst ? inactiveText : activeText);
+    }
+
+    private void updateAudioArtworkBounds() {
+        if (!isAudioFirstMode() || binding.albumArtContainer.getHeight() <= 0) {
+            return;
+        }
+        final int padTop = binding.playbackControlRoot.getPaddingTop();
+        final int topY = padTop + binding.topControls.getBottom();
+        final int bottomY = padTop + binding.audioMetadataRow.getTop();
+        if (bottomY <= topY) {
+            return;
+        }
+        final ConstraintLayout.LayoutParams topGuide =
+                (ConstraintLayout.LayoutParams) binding.albumArtTopGuide.getLayoutParams();
+        final ConstraintLayout.LayoutParams bottomGuide =
+                (ConstraintLayout.LayoutParams) binding.albumArtBottomGuide.getLayoutParams();
+        if (topGuide.guideBegin != topY || bottomGuide.guideBegin != bottomY) {
+            topGuide.guidePercent = ConstraintLayout.LayoutParams.UNSET;
+            topGuide.guideBegin = topY;
+            bottomGuide.guidePercent = ConstraintLayout.LayoutParams.UNSET;
+            bottomGuide.guideBegin = bottomY;
+            binding.albumArtTopGuide.setLayoutParams(topGuide);
+            binding.albumArtBottomGuide.setLayoutParams(bottomGuide);
+        }
+    }
+
+    private void toggleAudioLyrics() {
+        final boolean expanding = !audioLyricsExpanded;
+        if (expanding && !hasAudioLyrics()) {
+            return;
+        }
+
+        audioLyricsExpanded = expanding;
+        binding.albumArtContainer.animate().cancel();
+        binding.audioLyricsView.animate().cancel();
+        if (expanding) {
+            binding.audioLyricsView.setAlpha(0f);
+            binding.audioLyricsView.setVisibility(View.VISIBLE);
+            binding.albumArtContainer.animate()
+                    .alpha(0f)
+                    .setDuration(180)
+                    .withEndAction(() -> binding.albumArtContainer.setVisibility(View.INVISIBLE))
+                    .start();
+            binding.audioLyricsView.animate()
+                    .alpha(1f)
+                    .setDuration(220)
+                    .start();
+        } else {
+            binding.albumArtContainer.setAlpha(0f);
+            binding.albumArtContainer.setVisibility(View.VISIBLE);
+            binding.albumArtContainer.animate()
+                    .alpha(1f)
+                    .setDuration(220)
+                    .start();
+            binding.audioLyricsView.animate()
+                    .alpha(0f)
+                    .setDuration(180)
+                    .withEndAction(() -> binding.audioLyricsView.setVisibility(View.GONE))
+                    .start();
+        }
+        updateActiveAudioLyric(player.exoPlayerIsNull()
+                ? 0 : (int) player.getExoPlayer().getCurrentPosition());
+        updateAudioLyricsButtonAppearance();
+    }
+
+    @Override
+    protected void onAudioLyricsStateChanged() {
+        final boolean hasLyrics = hasAudioLyrics();
+        if (hasLyrics != lastHasAudioLyrics || audioLyricsExpanded != lastAudioLyricsExpanded) {
+            lastHasAudioLyrics = hasLyrics;
+            lastAudioLyricsExpanded = audioLyricsExpanded;
+            updateAudioLyricsButtonAppearance();
+        }
+    }
+
+    private void updateAudioLyricsButtonAppearance() {
+        final boolean available = hasAudioLyrics();
+        final boolean active = audioLyricsExpanded;
+        if (available && binding.audioLyricsButton.getVisibility() != View.VISIBLE) {
+            binding.audioLyricsButton.animate().cancel();
+            binding.audioLyricsButton.setAlpha(0f);
+            binding.audioLyricsButton.setScaleX(0.9f);
+            binding.audioLyricsButton.setScaleY(0.9f);
+            binding.audioLyricsButton.setVisibility(View.VISIBLE);
+            binding.audioLyricsButton.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(180)
+                    .start();
+        } else if (!available) {
+            binding.audioLyricsButton.animate().cancel();
+            binding.audioLyricsButton.setVisibility(View.GONE);
+            binding.audioLyricsButton.setAlpha(1f);
+            binding.audioLyricsButton.setScaleX(1f);
+            binding.audioLyricsButton.setScaleY(1f);
+        }
+        binding.audioLyricsButton.setActivated(active);
+        final int color = active
+                ? ContextCompat.getColor(context, R.color.urmix_accent)
+                : Color.WHITE;
+        binding.audioLyricsButtonIcon.setColorFilter(color);
+        binding.audioLyricsButtonLabel.setTextColor(color);
+        binding.audioLyricsButtonLabel.setAlpha(1.0f);
+    }
+
+    private void openAddToPlaylistDialog() {
+        getParentActivity().map(FragmentActivity::getSupportFragmentManager)
+                .ifPresent(fm -> PlaylistDialog.showForPlayQueue(player, fm));
+    }
+
+    private void showAudioMoreMenu() {
+        final ContextThemeWrapper themeWrapper = new ContextThemeWrapper(context,
+                R.style.DarkPopupMenu);
+        final PopupMenu menu = new PopupMenu(themeWrapper, binding.audioMoreMenuButton);
+        menu.getMenu().add(Menu.NONE, MENU_ADD_TO_PLAYLIST, 0, R.string.add_to_playlist);
+        menu.getMenu().add(Menu.NONE, MENU_PLAYBACK_SPEED, 1, R.string.player_speed_menu);
+        menu.getMenu().add(Menu.NONE, MENU_SHARE, 2, R.string.share);
+        final boolean hasChapters = !player.getCurrentStreamInfo()
+                .map(StreamInfo::getStreamSegments)
+                .map(List::isEmpty)
+                .orElse(true);
+        if (hasChapters) {
+            menu.getMenu().add(Menu.NONE, MENU_CHAPTERS, 3, R.string.chapters);
+        }
+        menu.getMenu().add(Menu.NONE, MENU_OPEN_BROWSER, 4, R.string.open_in_browser);
+        menu.getMenu().add(Menu.NONE, MENU_SLEEP_TIMER, 5, R.string.sleep_timer);
+        menu.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case MENU_ADD_TO_PLAYLIST:
+                    openAddToPlaylistDialog();
+                    return true;
+                case MENU_PLAYBACK_SPEED:
+                    onPlaybackSpeedClicked();
+                    return true;
+                case MENU_SHARE:
+                    final PlayQueueItem current = player.getCurrentItem();
+                    if (current != null) {
+                        ShareUtils.shareText(context, current.getTitle(),
+                                player.getVideoUrlAtCurrentTime(), current.getThumbnails());
+                    }
+                    return true;
+                case MENU_CHAPTERS:
+                    onSegmentsClicked();
+                    return true;
+                case MENU_OPEN_BROWSER:
+                    player.getCurrentStreamInfo().ifPresent(info ->
+                            ShareUtils.openUrlInBrowser(context, info.getOriginalUrl()));
+                    return true;
+                case MENU_SLEEP_TIMER:
+                    showSleepTimerDialog();
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        menu.setOnDismissListener(m -> isSomePopupMenuVisible = false);
+        isSomePopupMenuVisible = true;
+        menu.show();
+    }
+
+    private void showSleepTimerDialog() {
+        getParentActivity().ifPresent(activity -> {
+            final var service = player.getService();
+            final long remaining = service.getSleepTimerRemainingMillis();
+            final String title = service.isSleepTimerAfterCurrentTrack()
+                    ? context.getString(R.string.sleep_timer_active_after_track)
+                    : remaining > 0
+                    ? context.getString(R.string.sleep_timer_active,
+                            PlayerHelper.getTimeString(remaining))
+                    : context.getString(R.string.sleep_timer);
+            final String[] options = {
+                    context.getString(R.string.sleep_timer_minutes, 15),
+                    context.getString(R.string.sleep_timer_minutes, 30),
+                    context.getString(R.string.sleep_timer_minutes, 45),
+                    context.getString(R.string.sleep_timer_minutes, 60),
+                    context.getString(R.string.sleep_timer_after_track),
+                    context.getString(R.string.sleep_timer_cancel)
+            };
+            new AlertDialog.Builder(activity)
+                    .setTitle(title)
+                    .setItems(options, (dialog, which) -> {
+                        if (which < 4) {
+                            service.setSleepTimer((which + 1L) * 15 * 60 * 1000);
+                            Toast.makeText(context, context.getString(
+                                    R.string.sleep_timer_started, options[which]),
+                                    Toast.LENGTH_SHORT).show();
+                        } else if (which == 4) {
+                            service.setSleepTimerAfterCurrentTrack();
+                            Toast.makeText(context, R.string.sleep_timer_after_track_started,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            service.cancelSleepTimer();
+                            Toast.makeText(context, R.string.sleep_timer_cancelled,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .show();
+        });
     }
 
     @Override
@@ -395,6 +815,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 resources.getDimensionPixelSize(R.dimen.player_main_controls_padding),
                 resources.getDimensionPixelSize(R.dimen.player_main_buttons_padding)
         );
+        if (isAudioFirstMode()) {
+            applyStackedSeekbarLayout(true);
+        }
     }
     //endregion
 
@@ -423,7 +846,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         } else if (VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED.equals(intent.getAction())) {
             // Restore video source when user returns to the fragment
             fragmentIsVisible = true;
-            player.useVideoAndSubtitles(true);
+            player.useVideoAndSubtitles(player.isMainPlayerVideoModeEnabled());
 
             // When a user returns from background, the system UI will always be shown even if
             // controls are invisible: hide it in that case
@@ -444,10 +867,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public void onFragmentListenerSet() {
         super.onFragmentListenerSet();
         fragmentIsVisible = true;
-        // Apply window insets because Android will not do it when orientation changes
-        // from landscape to portrait
+        // Request fresh insets so Audio Mode stays safely inside status & navigation bars
         if (!isFullscreen) {
-            binding.playbackControlRoot.setPadding(0, 0, 0, 0);
+            ViewCompat.requestApplyInsets(binding.playbackControlRoot);
         }
         binding.itemsListPanel.setPadding(0, 0, 0, 0);
         player.getFragmentListener().ifPresent(PlayerServiceEventListener::onViewCreated);
@@ -534,7 +956,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 .orElse(/*no stream info=*/true);
 
         binding.queueButton.setVisibility(showQueue ? View.VISIBLE : View.GONE);
-        binding.queueButton.setAlpha(showQueue ? 1.0f : 0.0f);
+        binding.queueButton.setAlpha(showQueue ? 1.0f : 0.4f);
+        binding.queueButton.setEnabled(showQueue);
         binding.segmentsButton.setVisibility(showSegment ? View.VISIBLE : View.GONE);
         binding.segmentsButton.setAlpha(showSegment ? 1.0f : 0.0f);
     }
@@ -673,9 +1096,73 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     //region Play queue, segments and streams
 
     @Override
+    public void onThumbnailLoaded(@Nullable final Bitmap bitmap) {
+        super.onThumbnailLoaded(bitmap);
+        applyAmbientBackdrop(bitmap);
+    }
+
+    private void applyAmbientBackdrop(@Nullable final Bitmap bitmap) {
+        if (bitmap == null || bitmap.isRecycled()) {
+            binding.audioAmbientBackdrop.setBackgroundResource(
+                    R.drawable.bg_player_ambient_gradient);
+            return;
+        }
+        try {
+            final Bitmap sample = Bitmap.createScaledBitmap(bitmap, 12, 12, true);
+            long rSum = 0;
+            long gSum = 0;
+            long bSum = 0;
+            int count = 0;
+            for (int y = 0; y < 12; y++) {
+                for (int x = 0; x < 12; x++) {
+                    final int px = sample.getPixel(x, y);
+                    final int r = Color.red(px);
+                    final int g = Color.green(px);
+                    final int b = Color.blue(px);
+                    final int max = Math.max(r, Math.max(g, b));
+                    final int min = Math.min(r, Math.min(g, b));
+                    if (max < 25 || min > 235) {
+                        continue;
+                    }
+                    rSum += r;
+                    gSum += g;
+                    bSum += b;
+                    count++;
+                }
+            }
+            if (sample != bitmap) {
+                sample.recycle();
+            }
+            if (count == 0) {
+                binding.audioAmbientBackdrop.setBackgroundResource(
+                        R.drawable.bg_player_ambient_gradient);
+                return;
+            }
+            final int avg = Color.rgb((int) (rSum / count), (int) (gSum / count),
+                    (int) (bSum / count));
+            final float[] hsv = new float[3];
+            Color.colorToHSV(avg, hsv);
+            hsv[1] = Math.min(hsv[1] * 1.15f, 0.55f);
+            hsv[2] = 0.28f;
+            final int topColor = Color.HSVToColor(hsv);
+            hsv[2] = 0.14f;
+            final int midColor = Color.HSVToColor(hsv);
+            final GradientDrawable gradient = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{topColor, midColor, 0xFF0A0D14});
+            binding.audioAmbientBackdrop.setBackground(gradient);
+        } catch (final Exception ex) {
+            Log.w(TAG, "Failed to build ambient backdrop gradient", ex);
+            binding.audioAmbientBackdrop.setBackgroundResource(
+                    R.drawable.bg_player_ambient_gradient);
+        }
+    }
+
+    @Override
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
         refreshLikedSongState(info);
+        animateAudioArtworkEntry();
         showHideKodiButton();
         if (areSegmentsVisible) {
             if (segmentAdapter.setItems(info)) {
@@ -687,6 +1174,23 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 closeItemsList();
             }
         }
+    }
+
+    private void animateAudioArtworkEntry() {
+        if (!isAudioFirstMode()) {
+            return;
+        }
+
+        binding.albumArtFull.animate().cancel();
+        binding.albumArtFull.setAlpha(0.72f);
+        binding.albumArtFull.setScaleX(0.96f);
+        binding.albumArtFull.setScaleY(0.96f);
+        binding.albumArtFull.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(320)
+                .start();
     }
 
     private void refreshLikedSongState(@NonNull final StreamInfo info) {
@@ -756,6 +1260,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     private void onQueueClicked() {
         isQueueVisible = true;
+        binding.queueButton.setActivated(true);
 
         hideSystemUIIfNeeded();
         buildQueue();
@@ -799,6 +1304,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     private void onSegmentsClicked() {
         areSegmentsVisible = true;
+        binding.queueButton.setActivated(false);
 
         hideSystemUIIfNeeded();
         buildSegments();
@@ -843,6 +1349,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             final boolean closingQueue = isQueueVisible;
             isQueueVisible = false;
             areSegmentsVisible = false;
+            binding.queueButton.setActivated(false);
 
             if (itemTouchHelper != null) {
                 itemTouchHelper.attachToRecyclerView(null);
@@ -895,6 +1402,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         windowParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         binding.playbackWindowRoot.setLayoutParams(windowParams);
 
+        final RelativeLayout.LayoutParams ambientParams =
+                (RelativeLayout.LayoutParams) binding.audioAmbientBackdrop.getLayoutParams();
+        ambientParams.height = MATCH_PARENT;
+        binding.audioAmbientBackdrop.setLayoutParams(ambientParams);
         setPlayerContentHeight(binding.albumArtContainer, contentHeight,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
         setPlayerContentHeight(binding.surfaceView, contentHeight,
@@ -910,8 +1421,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         foregroundParams.removeRule(RelativeLayout.ALIGN_BOTTOM);
         foregroundParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         binding.surfaceForeground.setLayoutParams(foregroundParams);
-        binding.audioLyricsView.setTranslationY(
-                queueVisible ? -queueHeight : 0);
+        binding.playbackControlRoot.post(this::updateAudioArtworkBounds);
     }
 
     private void setPlayerContentHeight(final View view, final int height,
@@ -1035,12 +1545,19 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         final int currentStream = playQueue.getIndex();
         final List<PlayQueueItem> streams = playQueue.getStreams();
+        if (streams.isEmpty() || currentStream < 0 || currentStream >= streams.size()) {
+            binding.itemsListHeaderDuration.setText(
+                    String.format("%s/%s", getTimeString(0), getTimeString(0)));
+            return;
+        }
 
         final long before = streams.subList(0, currentStream).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
+                .mapToLong(item -> Math.max(item.getDuration(), 0L))
+                .sum() * 1000;
 
         final long after = streams.subList(currentStream, streams.size()).stream()
-                .collect(Collectors.summingLong(PlayQueueItem::getDuration)) * 1000;
+                .mapToLong(item -> Math.max(item.getDuration(), 0L))
+                .sum() * 1000;
 
         binding.itemsListHeaderDuration.setText(
                 String.format("%s/%s",
@@ -1100,9 +1617,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     //region Video size, orientation, fullscreen
 
     private void setupScreenRotationButton() {
-        binding.screenRotationButton.setVisibility(globalScreenOrientationLocked(context)
+        binding.screenRotationButton.setVisibility(!isAudioFirstMode()
+                && (globalScreenOrientationLocked(context)
                 || isVerticalVideo || DeviceUtils.isTablet(context)
-                ? View.VISIBLE : View.GONE);
+                ) ? View.VISIBLE : View.GONE);
         binding.screenRotationButton.setImageDrawable(AppCompatResources.getDrawable(context,
                 isFullscreen ? R.drawable.ic_fullscreen_exit
                         : R.drawable.ic_fullscreen));
@@ -1143,9 +1661,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             // So just hide the controls to hide this visual inconsistency
             hideControls(0, 0);
         } else {
-            // Apply window insets because Android will not do it when orientation changes
-            // from landscape to portrait (open vertical video to reproduce)
-            binding.playbackControlRoot.setPadding(0, 0, 0, 0);
+            ViewCompat.requestApplyInsets(binding.playbackControlRoot);
         }
         fragmentListener.onFullscreenStateChanged(isFullscreen);
 
@@ -1158,6 +1674,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         // check if landscape is correct
         final boolean videoInLandscapeButNotInFullscreen = isLandscape()
                 && !isFullscreen
+                && !isAudioFirstMode()
                 && !player.isAudioOnly();
         final boolean notPaused = player.getCurrentState() != STATE_COMPLETED
                 && player.getCurrentState() != STATE_PAUSED;

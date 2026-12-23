@@ -34,6 +34,13 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_auto_queue"
+        android:checkable="true"
+        android:orderInCategory="0"
+        android:title="@string/auto_queue_title"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_settings"
         android:orderInCategory="1"
         android:title="@string/settings"

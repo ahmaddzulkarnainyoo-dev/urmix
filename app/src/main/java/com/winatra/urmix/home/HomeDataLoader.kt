@@ -1,12 +1,12 @@
 package com.winatra.urmix.home
 // URMIX home data loader (blueprint v2 S3.1/S3.3) - part 1 of 4.
 import android.content.Context
-import android.util.Log
 import android.view.View
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.fragment.app.FragmentActivity
+import com.google.android.material.snackbar.Snackbar
 import com.winatra.urmix.NewPipeDatabase
 import com.winatra.urmix.R
 import com.winatra.urmix.database.feed.model.FeedGroupEntity
@@ -48,6 +48,7 @@ class HomeDataLoader(
             // FASE 5 §12.2: offline — skip the network-only sections, keep the
             // Room-backed sections visible and raise the offline banner.
             fragment.showOfflineBanner()
+            showTrendingStatus(R.string.home_trending_offline, false)
             updateEmptyState()
         }
     }
@@ -63,19 +64,16 @@ class HomeDataLoader(
                 .subscribe({ entries ->
                     val tiles = entries.take(4).map { entry ->
                         val stream = entry.streamEntity
-                        val title = if (stream.uploader.isBlank()) {
-                            stream.title
-                        } else {
-                            "${stream.title}\n${stream.uploader}"
-                        }
                         QuickPlayTile(
-                            title = title,
+                            title = stream.title,
                             artworkUrl = stream.thumbnailUrl,
                             streamUrl = stream.url,
-                            serviceId = stream.serviceId
+                            serviceId = stream.serviceId,
+                            artist = stream.uploader
                         )
                     }
                     renderQuickPlay(tiles)
+                    fragment.updateDynamicAura(tiles.firstOrNull()?.artworkUrl)
                     updateEmptyState()
                 }, { updateEmptyState() })
         )
@@ -83,6 +81,7 @@ class HomeDataLoader(
     fun renderQuickPlay(tiles: List<QuickPlayTile>) {
         val binding = callbacks.binding() ?: return
         val grid = binding.homeQuickPlayGrid
+        fragment.clearEqAnimators()
         // FASE 5 §12.3: cancel pending artwork requests of the old tiles
         // before dropping them so detached views stop doing work.
         for (i in 0 until grid.childCount) {
@@ -91,15 +90,37 @@ class HomeDataLoader(
         grid.removeAllViews()
         if (tiles.isEmpty()) {
             grid.visibility = View.GONE
+            binding.homeQuickPlayTitle.visibility = View.GONE
             return
         }
         grid.visibility = View.VISIBLE
+        binding.homeQuickPlayTitle.visibility = View.VISIBLE
         val context = fragment.requireContext()
         val margin = (8 * context.resources.displayMetrics.density).toInt()
-        tiles.forEach { tile ->
+        val playerHolder = com.winatra.urmix.player.helper.PlayerHolder.getInstance()
+        val playingUrl = playerHolder.currentStreamUrl
+        val isPlayingNow = playerHolder.isPlaying
+        tiles.forEachIndexed { index, tile ->
             val itemBinding =
                 ItemHomeQuickPlayBinding.inflate(fragment.layoutInflater, grid, false)
             itemBinding.quickPlayTitle.text = tile.title
+            itemBinding.quickPlayArtist.text = tile.artist
+            itemBinding.quickPlayArtist.visibility =
+                if (tile.artist.isBlank()) View.GONE else View.VISIBLE
+            val isActiveTile = !playingUrl.isNullOrEmpty() && playingUrl == tile.streamUrl
+            if (isActiveTile) {
+                itemBinding.root.setBackgroundResource(R.drawable.bg_home_glass_tile_active)
+                itemBinding.quickPlayEq.visibility = View.VISIBLE
+                if (isPlayingNow) {
+                    UrmixMotion.startEqualizerBars(
+                        itemBinding.quickPlayEqBar1,
+                        itemBinding.quickPlayEqBar2,
+                        itemBinding.quickPlayEqBar3
+                    )?.let(fragment::registerEqAnimator)
+                }
+            } else {
+                itemBinding.quickPlayEq.visibility = View.GONE
+            }
             val art = tile.artworkUrl
             if (art.isNullOrEmpty()) {
                 itemBinding.quickPlayThumbnail.setImageDrawable(null)
@@ -110,6 +131,7 @@ class HomeDataLoader(
                 )
             }
             itemBinding.quickPlayThumbnail.scaleType = ImageView.ScaleType.CENTER_CROP
+            UrmixMotion.attachSpringPress(itemBinding.root, 0.96f)
             itemBinding.root.setOnClickListener { playQuickTile(tile) }
             val params = GridLayout.LayoutParams().apply {
                 width = 0
@@ -126,6 +148,7 @@ class HomeDataLoader(
                 LinearLayout.LayoutParams(-1, -2)
             )
             grid.addView(wrapper)
+            UrmixMotion.animateCardEntrance(wrapper, index)
         }
     }
     fun playQuickTile(tile: QuickPlayTile) {
@@ -137,7 +160,15 @@ class HomeDataLoader(
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ info ->
                     NavigationHelper.playOnMainPlayer(activity, SinglePlayQueue(info), false)
-                }, { })
+                }, {
+                    callbacks.binding()?.let { binding ->
+                        Snackbar.make(
+                            binding.root,
+                            R.string.home_playback_error,
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                })
         )
     }
     fun loadMadeForYou() {
@@ -176,7 +207,7 @@ class HomeDataLoader(
                     callbacks.madeForYou().submitList(items)
                     callbacks.binding()?.let { binding ->
                         val visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-                        binding.homeMadeForYouTitle.visibility = visibility
+                        binding.homeMadeForYouHeader.visibility = visibility
                         binding.homeMadeForYouList.visibility = visibility
                     }
                     updateEmptyState()
@@ -185,13 +216,17 @@ class HomeDataLoader(
     }
     fun loadTrendingAudio() {
         val appContext = callbacks.appContext() ?: return
+        showTrendingLoading()
         disposables.add(
             Observable.fromCallable {
                 val serviceId = com.winatra.urmix.util.ServiceHelper
                     .getSelectedServiceId(appContext)
                 val service = org.schabi.newpipe.extractor.NewPipe.getService(serviceId)
                 val kioskList = service.kioskList
-                val kioskId = kioskList.defaultKioskId
+                // The default kiosk can be a general/livestream feed, not a music chart.
+                val kioskId = kioskList.availableKiosks
+                    .firstOrNull { it == MUSIC_KIOSK_ID }
+                    ?: throw IllegalStateException("Selected service has no music chart")
                 val url = kioskList.getListLinkHandlerFactoryByType(kioskId)
                     .fromId(kioskId).url
                 android.util.Pair(serviceId, url)
@@ -205,69 +240,62 @@ class HomeDataLoader(
                     val items = kiosk.relatedItems
                         .filterIsInstance<StreamInfoItem>()
                         .filter { isMusicCandidate(it.streamType, it.duration) }
-                        .sortedBy { it.name.lowercase() }
                         .take(HOME_CAROUSEL_LIMIT)
                     if (items.isEmpty()) {
-                        loadTrendingHistoryFallback(appContext)
+                        showTrendingStatus(R.string.home_trending_unavailable, false)
                     } else {
                         showTrendingItems(items)
                     }
                     updateEmptyState()
                 }, {
-                    loadTrendingHistoryFallback(appContext)
+                    showTrendingStatus(R.string.home_trending_error, true)
                     updateEmptyState()
                 })
         )
     }
 
-    private fun loadTrendingHistoryFallback(appContext: Context) {
-        disposables.add(
-            Observable.fromCallable {
-                NewPipeDatabase.getInstance(appContext).streamHistoryDAO()
-                    .history.blockingFirst()
-            }
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ entries ->
-                    val items = entries.asSequence()
-                        .map { it.streamEntity }
-                        .filter { isMusicCandidate(it.streamType, it.duration) }
-                        .take(HOME_CAROUSEL_LIMIT)
-                        .map { stream ->
-                            StreamInfoItem(
-                                stream.serviceId,
-                                stream.url,
-                                stream.title,
-                                stream.streamType
-                            ).apply {
-                                duration = stream.duration
-                                uploaderName = stream.uploader
-                                thumbnails =
-                                    ImageStrategy.dbUrlToImageList(stream.thumbnailUrl)
-                            }
-                        }
-                        .toList()
-                    showTrendingItems(items)
-                    updateEmptyState()
-                }, { error ->
-                    Log.w(TAG, "Could not load cached history for the Trending fallback", error)
-                    showTrendingItems(emptyList())
-                    updateEmptyState()
-                })
-        )
+    private fun showTrendingLoading() {
+        callbacks.binding()?.let { binding ->
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingList.visibility = View.GONE
+            binding.homeTrendingStatusContainer.visibility = View.GONE
+            binding.homeTrendingSkeleton.visibility = View.VISIBLE
+            fragment.startTrendingShimmer()
+        }
+    }
+
+    private fun showTrendingStatus(message: Int, canRetry: Boolean) {
+        fragment.stopTrendingShimmer()
+        callbacks.binding()?.let { binding ->
+            UrmixMotion.crossfadeTransition(binding.homeContentRoot)
+            binding.homeSwipeRefresh.isRefreshing = false
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingSkeleton.visibility = View.GONE
+            binding.homeTrendingList.visibility = View.GONE
+            binding.homeTrendingStatus.text = fragment.getString(message)
+            binding.homeTrendingStatusContainer.visibility = View.VISIBLE
+            binding.homeTrendingRetry.visibility = if (canRetry) View.VISIBLE else View.GONE
+            binding.homeTrendingExplore.visibility = if (canRetry) View.GONE else View.VISIBLE
+        }
     }
 
     private fun showTrendingItems(items: List<StreamInfoItem>) {
+        fragment.stopTrendingShimmer()
         callbacks.trending().submitList(items)
         callbacks.binding()?.let { binding ->
-            val visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-            binding.homeTrendingTitle.visibility = visibility
-            binding.homeTrendingList.visibility = visibility
+            UrmixMotion.crossfadeTransition(binding.homeContentRoot)
+            binding.homeSwipeRefresh.isRefreshing = false
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingSkeleton.visibility = View.GONE
+            binding.homeTrendingList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+            binding.homeTrendingStatusContainer.visibility = View.GONE
         }
     }
 
     private fun isMusicCandidate(streamType: StreamType, duration: Long): Boolean {
-        return streamType == StreamType.AUDIO_STREAM &&
+        val audio = HomeFragment.isAudioLeaning(streamType)
+        val musicVideo = streamType == StreamType.VIDEO_STREAM
+        return (audio || musicVideo) &&
             duration in MIN_MUSIC_DURATION_SECONDS..MAX_MUSIC_DURATION_SECONDS
     }
     /*
@@ -391,6 +419,7 @@ class HomeDataLoader(
     fun updateEmptyState() {
         val binding = callbacks.binding() ?: return
         binding.homeLoading.visibility = View.GONE
+        binding.homeSwipeRefresh.isRefreshing = false
         val hasContent = callbacks.madeForYou().itemCount > 0 ||
             callbacks.trending().itemCount > 0 ||
             // callbacks.podcast().itemCount > 0 ||
@@ -399,9 +428,9 @@ class HomeDataLoader(
     }
 
     companion object {
+        private const val MUSIC_KIOSK_ID = "trending_music"
         private const val HOME_CAROUSEL_LIMIT = 10
         private const val MIN_MUSIC_DURATION_SECONDS = 60L
         private const val MAX_MUSIC_DURATION_SECONDS = 15 * 60L
-        private const val TAG = "HomeDataLoader"
     }
 }

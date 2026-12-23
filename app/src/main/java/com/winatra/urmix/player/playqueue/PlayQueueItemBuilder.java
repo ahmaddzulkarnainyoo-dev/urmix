@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 
+import com.winatra.urmix.R;
 import com.winatra.urmix.util.Localization;
 import com.winatra.urmix.util.ServiceHelper;
 import com.winatra.urmix.util.image.CoilHelper;
@@ -24,8 +25,15 @@ public class PlayQueueItemBuilder {
         if (!TextUtils.isEmpty(item.getTitle())) {
             holder.itemVideoTitleView.setText(item.getTitle());
         }
-        holder.itemAdditionalDetailsView.setText(Localization.concatenateStrings(item.getUploader(),
-                ServiceHelper.getNameOfServiceById(item.getServiceId())));
+        final String baseDetails = Localization.concatenateStrings(item.getUploader(),
+                ServiceHelper.getNameOfServiceById(item.getServiceId()));
+        if (item.isAutoQueued()) {
+            holder.itemAdditionalDetailsView.setText(Localization.concatenateStrings(
+                    baseDetails,
+                    holder.itemRoot.getContext().getString(R.string.autoplay_title)));
+        } else {
+            holder.itemAdditionalDetailsView.setText(baseDetails);
+        }
 
         if (item.getDuration() > 0) {
             holder.itemDurationView.setText(Localization.getDurationString(item.getDuration()));

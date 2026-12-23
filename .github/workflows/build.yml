@@ -1,9 +1,11 @@
 name: Build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
+      - ux/premium-audio-video-experience
   pull_request:
     branches:
       - main

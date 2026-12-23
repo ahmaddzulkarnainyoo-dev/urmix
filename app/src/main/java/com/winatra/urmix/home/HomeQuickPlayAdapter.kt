@@ -9,6 +9,7 @@ package com.winatra.urmix.home
  */
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.winatra.urmix.databinding.ItemHomeQuickPlayBinding
@@ -20,7 +21,8 @@ data class QuickPlayTile(
     val artworkUrl: String?,
     val streamUrl: String?,
     val serviceId: Int,
-    val payload: Any? = null
+    val payload: Any? = null,
+    val artist: String = ""
 )
 
 class HomeQuickPlayAdapter(
@@ -71,6 +73,9 @@ class HomeQuickPlayAdapter(
         fun bind(tile: QuickPlayTile) {
             current = tile
             binding.quickPlayTitle.text = tile.title
+            binding.quickPlayArtist.text = tile.artist
+            binding.quickPlayArtist.visibility =
+                if (tile.artist.isBlank()) View.GONE else View.VISIBLE
             val url = tile.artworkUrl
             if (url.isNullOrEmpty()) {
                 binding.quickPlayThumbnail.setImageDrawable(null)

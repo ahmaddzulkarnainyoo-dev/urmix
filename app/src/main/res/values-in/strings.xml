@@ -42,13 +42,16 @@
     <string name="duration_live">Langsung</string>
     <string name="downloads">Unduhan</string>
     <string name="downloads_title">Unduhan</string>
-    <string name="error_report_title">Laporan galat</string>
+    <string name="error_report_title">Laporan masalah</string>
     <string name="general_error">Galat</string>
     <string name="parsing_error">Tidak bisa mengurai situs web</string>
     <string name="content_not_available">Konten tidak tersedia</string>
     <string name="could_not_setup_download_menu">Tidak bisa menyiapkan menu unduh</string>
     <string name="sorry_string">Maaf, hal tersebut seharusnya tidak terjadi.</string>
-    <string name="error_report_button_text">Laporkan via surel</string>
+    <string name="error_report_intro">Lihat detail teknis atau kirim laporan agar kami bisa menyelidiki masalah ini.</string>
+    <string name="error_show_technical_details">Lihat detail teknis</string>
+    <string name="error_hide_technical_details">Sembunyikan detail teknis</string>
+    <string name="error_report_button_text">Kirim laporan via surel</string>
     <string name="error_snackbar_message">Maaf, telah terjadi kesalahan.</string>
     <string name="error_snackbar_action">Lapor</string>
     <string name="what_device_headline">Info:</string>
@@ -508,7 +511,7 @@
     <string name="detail_sub_channel_thumbnail_view_description">Thumbnail avatar channel</string>
     <string name="error_report_open_github_notice">Harap periksa apakah masalah yang sama sudah ada atau belum. Ketika laporan Anda ternyata sudah ada, Anda membuat kami menghabiskan waktu yang seharusnya bisa kami gunakan untuk meningkatkan aplikasi menjadi lebih baik.</string>
     <string name="error_report_open_issue_button_text">Laporkan di GitHub</string>
-    <string name="copy_for_github">Salin laporan dengan format</string>
+    <string name="copy_for_github">Salin detail teknis</string>
     <string name="search_showing_result_for">Menampilkan hasil: %s</string>
     <string name="playlist_page_summary">Halaman daftar putar</string>
     <string name="feed_group_show_only_ungrouped_subscriptions">Hanya tampilkan langganan tanpa grup</string>
@@ -839,9 +842,9 @@
     <string name="trending_movies">Tren film dan acara</string>
     <string name="trending_music">Tren musik</string>
     <string name="entry_deleted">Entri dihapus</string>
-    <string name="player_http_403">Kesalahan HTTP 403 diterima dari server saat memutar, dapat disebabkan oleh URL streaming kedaluwarsa atau pemblokiran IP</string>
-    <string name="player_http_invalid_status">Kesalahan HTTP %1$s diterima dari server saat memutar</string>
-    <string name="youtube_player_http_403">Kesalahan HTTP 403 diterima dari server saat memutar, dapat disebabkan oleh pemblokiran IP atau masalah deobfuskasi URL streaming</string>
+    <string name="player_http_403">Server tidak mengizinkan stream ini diputar. Coba lagi nanti, atau kirim laporan jika masalah terus terjadi.</string>
+    <string name="player_http_invalid_status">Server tidak dapat memutar stream ini (HTTP %1$s). Coba lagi nanti atau kirim laporan jika masalah terus terjadi.</string>
+    <string name="youtube_player_http_403">YouTube tidak mengizinkan stream ini diputar. Coba lagi nanti, atau kirim laporan jika masalah terus terjadi.</string>
     <string name="sign_in_confirm_not_bot_error">%1$s menolak memberikan data, meminta login untuk memastikan peminta bukan bot.\n\nAlamat IP Anda mungkin telah diblokir sementara oleh %1$s, Anda dapat menunggu beberapa saat atau beralih ke alamat IP yang berbeda (misalnya dengan mengaktifkan/menonaktifkan VPN, atau beralih dari WiFi ke data seluler).\n\nHarap lihat &lt;a href=\"%2$s\"&gt;&lt;/a&gt;entri Pertanyaan ini&lt;/a&gt; untuk informasi lebih lanjut.</string>
     <string name="unsupported_content_in_country">Konten ini tidak tersedia untuk negara konten yang saat ini dipilih.\n\nUbah pilihan Anda dari “Pengaturan &gt; Konten &gt; Negara konten bawaan”.</string>
     <string name="short_thousand">%sK</string>
@@ -875,14 +878,31 @@
     <string name="offline_feed_cached_note">Menampilkan pembaruan tersimpan.</string>
     <!-- URMIX v1.0.2 Bahasa Indonesia (blueprint v1.0.2 §12) -->
     <string name="tab_urmix_home">Beranda</string>
+    <string name="home_eyebrow">URMIX  •  MUSIK UNTUKMU</string>
     <string name="home_greeting_morning">Selamat Pagi</string>
     <string name="home_greeting_afternoon">Selamat Siang</string>
     <string name="home_greeting_evening">Selamat Malam</string>
-    <string name="home_subtitle">Dengar musik favoritmu, didukung mesin NewPipe</string>
+    <string name="home_subtitle">Musik favoritmu, bebas didengar atau ditonton.</string>
+    <string name="home_quick_play">Lanjutkan mendengarkan</string>
     <string name="home_made_for_you">Untukmu</string>
-    <string name="home_trending_audio">Sedang Trending</string>
+    <string name="home_trending_audio">Musik yang Lagi Ramai</string>
+    <string name="home_trending_loading">Memuat musik yang lagi ramai…</string>
+    <string name="home_trending_offline">Musik trending memerlukan koneksi internet.</string>
+    <string name="home_trending_unavailable">Musik trending belum tersedia dari layanan ini.</string>
+    <string name="home_trending_error">Musik trending gagal dimuat. Periksa koneksi lalu coba lagi.</string>
+    <string name="home_trending_retry">Coba lagi</string>
+    <string name="home_video_badge">VIDEO</string>
+    <string name="home_playback_error">Lagu tidak bisa diputar. Coba lagi sebentar lagi.</string>
     <string name="home_podcasting">Podcast</string>
     <string name="home_empty">Belum ada apa-apa di sini. Coba lihat koleksi atau yang sedang trending.</string>
+    <string name="home_chip_search">Cari musik</string>
+    <string name="home_chip_library">Koleksi</string>
+    <string name="home_chip_refresh">Muat ulang</string>
+    <string name="home_discovery_title">Ruang musikmu sudah siap</string>
+    <string name="home_discovery_subtitle">Cari lagu atau musisi favoritmu, atau buka koleksi tersimpan untuk mulai mengisi beranda ini.</string>
+    <string name="home_discovery_cta_search">Cari Lagu</string>
+    <string name="home_discovery_cta_library">Lihat Koleksi</string>
+    <string name="home_service_pill_format">%1$s  •  Aktif</string>
     <string name="urmix_attribution">URMIX dibangun di atas kode dan engine open-source NewPipe. URMIX merupakan fork independen yang dikembangkan sepenuhnya oleh WINATRA, bukan aplikasi resmi NewPipe. Komponen NewPipe mengikuti lisensi GPL-3.0-or-later.</string>
     <string name="liked_songs_playlist_name">Lagu Disukai</string>
     <string name="liked_songs_playlist_summary">Playlist khusus untuk trek yang kamu sukai</string>
@@ -915,4 +935,24 @@
     <string name="winatra_team_title">Tim WINATRA</string>
     <string name="winatra_team_members">@ahmddzlkrn dan @imamyahyaaaaa</string>
     <string name="winatra_team_instagram">Instagram resmi WINATRA</string>
+    <string name="player_now_playing">Sedang Diputar</string>
+    <string name="player_minimize">Ciutkan pemutar</string>
+    <string name="player_mode_audio">Audio</string>
+    <string name="player_mode_video">Video</string>
+    <string name="player_utility_queue">Antrean</string>
+    <string name="player_utility_lyrics">Lirik</string>
+    <string name="player_utility_save">Simpan</string>
+    <string name="player_lyrics_empty">Lirik belum tersedia untuk lagu ini.</string>
+    <string name="player_speed_menu">Kecepatan putar</string>
+
+    <!-- URMIX Luxury Sidebar -->
+    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
+    <string name="drawer_section_library">PUSTAKA</string>
+    <string name="drawer_section_explore">JELAJAHI</string>
+    <string name="drawer_section_other">LAINNYA</string>
+    <string name="drawer_section_services">PILIH LAYANAN</string>
+
+    <!-- URMIX Search Results -->
+    <string name="search_top_result">Hasil Terbaik</string>
+    <string name="search_now_playing">Sedang Diputar</string>
 </resources>

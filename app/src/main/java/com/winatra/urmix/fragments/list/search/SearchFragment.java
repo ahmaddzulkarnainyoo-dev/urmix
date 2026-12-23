@@ -68,6 +68,7 @@ import com.winatra.urmix.fragments.list.BaseListFragment;
 import com.winatra.urmix.ktx.AnimationType;
 import com.winatra.urmix.ktx.ExceptionUtils;
 import com.winatra.urmix.local.history.HistoryRecordManager;
+import com.winatra.urmix.player.helper.PlayerHolder;
 import com.winatra.urmix.settings.NewPipeSettings;
 import com.winatra.urmix.util.Constants;
 import com.winatra.urmix.util.DeviceUtils;
@@ -241,6 +242,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         updateService();
         applyDefaultMusicFilter();
         setupMusicFilterChips();
+        updateMusicSearchVariant();
         // Add the service name to search string hint
         // to make it more obvious which platform is being searched.
         if (service != null) {
@@ -276,8 +278,10 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     private void setupMusicFilterChips() {
         final var chipGroup = searchBinding.searchMusicFilters;
+        final var container = searchBinding.searchMusicFiltersContainer;
         chipGroup.removeAllViews();
         chipGroup.setVisibility(View.GONE);
+        container.setVisibility(View.GONE);
         musicFilterChipsAvailable = false;
         if (service == null) {
             return;
@@ -314,6 +318,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         musicFilterChipsAvailable = true;
         chipGroup.setSingleSelection(true);
         chipGroup.setVisibility(View.VISIBLE);
+        container.setVisibility(View.VISIBLE);
         addMusicFilterChip("", R.string.all);
         for (final Map.Entry<String, Integer> filter : musicFilters.entrySet()) {
             addMusicFilterChip(filter.getKey(), filter.getValue());
@@ -344,6 +349,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         contentFilter = filter.isEmpty() ? new String[0] : new String[]{filter};
         filterItemCheckedId = -1;
         chip.setChecked(true);
+        updateMusicSearchVariant();
         updateMusicFilterChipSelection();
         if (service != null) {
             if (filter.isEmpty()) {
@@ -365,6 +371,17 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             final Chip chip = (Chip) searchBinding.searchMusicFilters.getChildAt(i);
             chip.setChecked(selectedFilter.equals(chip.getTag()));
         }
+    }
+
+    private void updateMusicSearchVariant() {
+        final boolean isMusic = isMusicSongSearch();
+        infoListAdapter.setUseMusicVariant(isMusic);
+        infoListAdapter.setUseTopResultHero(isMusic);
+        infoListAdapter.notifyDataSetChanged();
+    }
+
+    private void refreshActiveMusicTrack() {
+        infoListAdapter.setActiveStreamUrl(PlayerHolder.getInstance().getCurrentStreamUrl());
     }
 
     private boolean isMusicSongSearch() {
@@ -408,6 +425,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             Log.d(TAG, "onResume() called");
         }
         super.onResume();
+        refreshActiveMusicTrack();
 
         if (suggestionDisposable == null || suggestionDisposable.isDisposed()) {
             initSuggestionObserver();
@@ -1151,6 +1169,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
 
         contentFilter = theContentFilter.toArray(new String[0]);
+        updateMusicSearchVariant();
         updateMusicFilterChipSelection();
 
         if (!TextUtils.isEmpty(searchString)) {
@@ -1212,6 +1231,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     @Override
     public void handleResult(@NonNull final SearchInfo result) {
+        refreshActiveMusicTrack();
         final List<Throwable> exceptions = result.getErrors();
         if (!exceptions.isEmpty()
                 && !(exceptions.size() == 1
@@ -1287,6 +1307,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void handleNextItems(final ListExtractor.InfoItemsPage<?> result) {
         showListFooter(false);
+        refreshActiveMusicTrack();
         infoListAdapter.addInfoItemList(filterSearchItems(result.getItems()));
 
         if (!result.getErrors().isEmpty()) {

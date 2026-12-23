@@ -36,6 +36,7 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     private final PlayQueueItemBuilder playQueueItemBuilder;
     private final PlayQueue playQueue;
     private boolean showFooter = false;
+    private boolean audioVariant = false;
     private View footer = null;
 
     private Disposable playQueueReactor;
@@ -126,6 +127,14 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         playQueueItemBuilder.setOnSelectedListener(listener);
     }
 
+    public void setAudioVariant(final boolean audioVariant) {
+        if (this.audioVariant == audioVariant) {
+            return;
+        }
+        this.audioVariant = audioVariant;
+        notifyDataSetChanged();
+    }
+
     public void unsetSelectedListener() {
         playQueueItemBuilder.setOnSelectedListener(null);
     }
@@ -171,7 +180,8 @@ public class PlayQueueAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 return new HFHolder(footer);
             case ITEM_VIEW_TYPE_ID:
                 return new PlayQueueItemHolder(LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.play_queue_item, parent, false));
+                        .inflate(audioVariant ? R.layout.play_queue_audio_item
+                                : R.layout.play_queue_item, parent, false));
             default:
                 Log.e(TAG, "Attempting to create view holder with undefined type: " + type);
                 return new FallbackViewHolder(new View(parent.getContext()));

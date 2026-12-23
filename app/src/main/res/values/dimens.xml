@@ -7,6 +7,18 @@
     <dimen name="spacing_micro">4dp</dimen>
     <dimen name="spacing_nano">2dp</dimen>
 
+    <!-- URMIX premium surface rhythm -->
+    <dimen name="urmix_surface_radius">16dp</dimen>
+    <dimen name="urmix_thumbnail_radius">12dp</dimen>
+    <dimen name="urmix_card_elevation">2dp</dimen>
+    <dimen name="urmix_home_gutter">16dp</dimen>
+
+    <!-- URMIX Luxury Sidebar Dimensions -->
+    <dimen name="urmix_drawer_width">304dp</dimen>
+    <dimen name="urmix_drawer_corner_radius">24dp</dimen>
+    <dimen name="urmix_drawer_item_radius">14dp</dimen>
+    <dimen name="urmix_drawer_item_height">48dp</dimen>
+
     <!-- Menu Drawer Dimensions -->
     <dimen name="drawer_header_content_min_height">120dp</dimen>
     <dimen name="drawer_header_padding_top">16dp</dimen>

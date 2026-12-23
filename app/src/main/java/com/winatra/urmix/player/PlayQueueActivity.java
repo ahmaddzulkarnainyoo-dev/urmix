@@ -20,6 +20,7 @@ import android.widget.SeekBar;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -122,6 +123,10 @@ public final class PlayQueueActivity extends AppCompatActivity
             menu.findItem(R.id.action_switch_background)
                     .setVisible(!player.audioPlayerSelected());
         }
+        final MenuItem autoQueueItem = m.findItem(R.id.action_auto_queue);
+        if (autoQueueItem != null) {
+            autoQueueItem.setChecked(PlayerHelper.isAutoQueueEnabled(this));
+        }
         return super.onPrepareOptionsMenu(m);
     }
 
@@ -130,6 +135,17 @@ public final class PlayQueueActivity extends AppCompatActivity
         final int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
             finish();
+            return true;
+        } else if (itemId == R.id.action_auto_queue) {
+            final boolean newEnabled = !PlayerHelper.isAutoQueueEnabled(this);
+            PreferenceManager.getDefaultSharedPreferences(this)
+                    .edit()
+                    .putBoolean(getString(R.string.auto_queue_key), newEnabled)
+                    .apply();
+            item.setChecked(newEnabled);
+            if (newEnabled && player != null) {
+                player.triggerAutoQueueRefill();
+            }
             return true;
         } else if (itemId == R.id.action_settings) {
             NavigationHelper.openSettings(this);

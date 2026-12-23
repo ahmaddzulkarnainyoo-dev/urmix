@@ -130,6 +130,7 @@ import com.winatra.urmix.util.SerializedCache;
 import com.winatra.urmix.util.StreamTypeUtil;
 import com.winatra.urmix.util.image.CoilHelper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -168,6 +169,8 @@ public final class Player implements PlaybackListener, Listener {
     public static final String PLAY_QUEUE_KEY = "play_queue_key";
     public static final String RESUME_PLAYBACK = "resume_playback";
     public static final String PLAY_WHEN_READY = "play_when_ready";
+    private static final String PREF_MAIN_PLAYER_VIDEO_MODE =
+            "urmix_main_player_video_mode";
     public static final String PLAYER_TYPE = "player_type";
     public static final String PLAYER_INTENT_TYPE = "player_intent_type";
     public static final String PLAYER_INTENT_DATA = "player_intent_data";
@@ -243,7 +246,12 @@ public final class Player implements PlaybackListener, Listener {
     // region lock or an outdated extractor). After MAX_CONSECUTIVE_STREAM_FAILURES failures in a
     // row we hint the user to check for app updates (see min_extractor_version).
     private static final int MAX_CONSECUTIVE_STREAM_FAILURES = 3;
+    private static final int AUTO_QUEUE_LOOKAHEAD_THRESHOLD = 3;
+    private static final int AUTO_QUEUE_BATCH_SIZE = 8;
+    private static final int MAX_AUTO_QUEUE_SEEDS = 5;
     private int consecutiveStreamFailures = 0;
+    private final List<StreamInfo> autoQueueSeeds = new ArrayList<>();
+    private boolean isChannelFallbackLoading = false;
 
     /*//////////////////////////////////////////////////////////////////////////
     // UIs, listeners and disposables
@@ -784,6 +792,8 @@ public final class Player implements PlaybackListener, Listener {
         databaseUpdateDisposable.clear();
         progressUpdateDisposable.set(null);
         streamItemDisposable.clear();
+        autoQueueSeeds.clear();
+        isChannelFallbackLoading = false;
 
         UIs.destroyAll(Object.class); // destroy every UI: obviously every UI extends Object
     }
@@ -1106,7 +1116,7 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         onUpdateProgress(Math.max((int) simpleExoPlayer.getCurrentPosition(), 0),
-                (int) simpleExoPlayer.getDuration(), simpleExoPlayer.getBufferedPercentage());
+                getDurationMillis(), simpleExoPlayer.getBufferedPercentage());
     }
 
     private Disposable getProgressUpdateDisposable() {
@@ -1181,6 +1191,9 @@ public final class Player implements PlaybackListener, Listener {
                 changeState(STATE_COMPLETED);
                 saveStreamProgressStateCompleted();
                 isPrepared = false;
+                if (service.stopAfterCurrentTrack()) {
+                    break;
+                }
                 if (!autoQueueEndHandled) {
                     autoQueueEndHandled = true;
                     autoQueueRelatedStreamAtEnd();
@@ -1659,8 +1672,19 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
                 // Source errors, signal on playQueue and move on:
                 if (!exoPlayerIsNull() && playQueue != null) {
+                    final boolean hitFailureLimit = consecutiveStreamFailures + 1
+                            >= MAX_CONSECUTIVE_STREAM_FAILURES;
                     onStreamLoadFailed();
-                    playQueue.error();
+                    if (hitFailureLimit) {
+                        onPlaybackShutdown();
+                    } else {
+                        playQueue.error();
+                        if (playQueue.getIndex() >= playQueue.size()
+                                && PlayerHelper.isAutoQueueEnabled(context)
+                                && getRepeatMode() == REPEAT_MODE_OFF) {
+                            autoQueueRelatedStreamAtEnd();
+                        }
+                    }
                 }
                 break;
             case ERROR_CODE_TIMEOUT:
@@ -2044,6 +2068,7 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
+        recordAutoQueueSeed(info);
         maybeAutoQueueNextStream(info);
 
         loadCurrentThumbnail(info.getThumbnails());
@@ -2100,17 +2125,123 @@ public final class Player implements PlaybackListener, Listener {
     //////////////////////////////////////////////////////////////////////////*/
     //region Play queue, segments and streams
 
+    private boolean isMusicAutoQueueMode() {
+        return audioPlayerSelected() || isAudioOnly;
+    }
+
+    private void recordAutoQueueSeed(@NonNull final StreamInfo info) {
+        if (info.getRelatedItems() == null || info.getRelatedItems().isEmpty()) {
+            return;
+        }
+        autoQueueSeeds.removeIf(seed -> seed.getUrl().equals(info.getUrl()));
+        autoQueueSeeds.add(0, info);
+        while (autoQueueSeeds.size() > MAX_AUTO_QUEUE_SEEDS) {
+            autoQueueSeeds.remove(autoQueueSeeds.size() - 1);
+        }
+    }
+
+    @Nullable
+    private PlayQueue resolveAutoQueueFromSeeds(@NonNull final StreamInfo primaryInfo) {
+        if (playQueue == null) {
+            return null;
+        }
+        final boolean musicFocused = isMusicAutoQueueMode();
+        final List<PlayQueueItem> existing = playQueue.getStreams();
+        final int currentIndex = playQueue.getIndex();
+
+        final PlayQueue primary = PlayerHelper.autoQueueOf(
+                primaryInfo, existing, currentIndex, AUTO_QUEUE_BATCH_SIZE, musicFocused);
+        if (primary != null && !primary.isEmpty()) {
+            return primary;
+        }
+
+        for (final StreamInfo seed : autoQueueSeeds) {
+            if (seed.getUrl().equals(primaryInfo.getUrl())) {
+                continue;
+            }
+            final PlayQueue fromSeed = PlayerHelper.autoQueueOf(
+                    seed, existing, currentIndex, AUTO_QUEUE_BATCH_SIZE, musicFocused);
+            if (fromSeed != null && !fromSeed.isEmpty()) {
+                return fromSeed;
+            }
+        }
+        return null;
+    }
+
+    private void fetchChannelFallbackAndQueue(@NonNull final StreamInfo info,
+                                              final boolean advanceToNext) {
+        if (isChannelFallbackLoading || playQueue == null) {
+            return;
+        }
+        final String uploaderUrl = info.getUploaderUrl();
+        if (uploaderUrl == null || uploaderUrl.isEmpty()) {
+            return;
+        }
+
+        isChannelFallbackLoading = true;
+        final int serviceId = info.getServiceId();
+        streamItemDisposable.add(
+                ExtractorHelper.getChannelInfo(serviceId, uploaderUrl, false)
+                        .flatMap(channelInfo -> {
+                            if (channelInfo.getTabs().isEmpty()) {
+                                return Single.just(java.util.Collections.<org.schabi.newpipe.extractor.InfoItem>emptyList());
+                            }
+                            return ExtractorHelper.getChannelTab(
+                                            serviceId, channelInfo.getTabs().get(0), false)
+                                    .map(org.schabi.newpipe.extractor.Info::getRelatedItems);
+                        })
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .doFinally(() -> isChannelFallbackLoading = false)
+                        .subscribe(
+                                items -> {
+                                    if (playQueue == null
+                                            || getRepeatMode() != REPEAT_MODE_OFF
+                                            || !PlayerHelper.isAutoQueueEnabled(context)) {
+                                        return;
+                                    }
+                                    final PlayQueue fallbackQueue = PlayerHelper.autoQueueFromItems(
+                                            items,
+                                            playQueue.getStreams(),
+                                            playQueue.getIndex(),
+                                            AUTO_QUEUE_BATCH_SIZE,
+                                            isMusicAutoQueueMode());
+                                    if (fallbackQueue != null && !fallbackQueue.isEmpty()) {
+                                        playQueue.append(fallbackQueue.getStreams());
+                                        if (advanceToNext && playQueue.getIndex() + 1 < playQueue.size()) {
+                                            playNext();
+                                        }
+                                    }
+                                },
+                                throwable -> {
+                                    if (DEBUG) {
+                                        Log.w(TAG, "Channel fallback auto-queue failed", throwable);
+                                    }
+                                }
+                        )
+        );
+    }
+
+    public void triggerAutoQueueRefill() {
+        getCurrentStreamInfo().ifPresent(this::maybeAutoQueueNextStream);
+    }
+
     private void maybeAutoQueueNextStream(@NonNull final StreamInfo info) {
-        if (playQueue == null || playQueue.getIndex() != playQueue.size() - 1
+        if (playQueue == null
                 || getRepeatMode() != REPEAT_MODE_OFF
                 || !PlayerHelper.isAutoQueueEnabled(context)) {
             return;
         }
-        // auto queue when starting playback on the last item when not repeating
-        final PlayQueue autoQueue = PlayerHelper.autoQueueOf(info,
-                playQueue.getStreams());
-        if (autoQueue != null) {
+        final int remaining = playQueue.size() - 1 - playQueue.getIndex();
+        if (remaining >= AUTO_QUEUE_LOOKAHEAD_THRESHOLD) {
+            return;
+        }
+        // Keep an upcoming buffer of related streams when not repeating
+        final PlayQueue autoQueue = resolveAutoQueueFromSeeds(info);
+        if (autoQueue != null && !autoQueue.isEmpty()) {
             playQueue.append(autoQueue.getStreams());
+        } else {
+            fetchChannelFallbackAndQueue(info, false);
         }
     }
 
@@ -2123,15 +2254,14 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         getCurrentStreamInfo().ifPresent(info -> {
-            final PlayQueue relatedQueue = PlayerHelper.autoQueueOf(info,
-                    playQueue.getStreams());
-            if (relatedQueue == null || relatedQueue.isEmpty()) {
-                return;
-            }
-
-            playQueue.append(relatedQueue.getStreams());
-            if (playQueue.getIndex() + 1 < playQueue.size()) {
-                playNext();
+            final PlayQueue relatedQueue = resolveAutoQueueFromSeeds(info);
+            if (relatedQueue != null && !relatedQueue.isEmpty()) {
+                playQueue.append(relatedQueue.getStreams());
+                if (playQueue.getIndex() + 1 < playQueue.size()) {
+                    playNext();
+                }
+            } else {
+                fetchChannelFallbackAndQueue(info, true);
             }
         });
     }
@@ -2483,6 +2613,17 @@ public final class Player implements PlaybackListener, Listener {
         return simpleExoPlayer;
     }
 
+    public int getDurationMillis() {
+        if (exoPlayerIsNull()) {
+            return 0;
+        }
+        return durationMillisForUi(simpleExoPlayer.getDuration());
+    }
+
+    static int durationMillisForUi(final long durationMillis) {
+        return (int) Math.min(Math.max(durationMillis, 0), Integer.MAX_VALUE);
+    }
+
     public boolean isStopped() {
         return exoPlayerIsNull() || simpleExoPlayer.getPlaybackState() == ExoPlayer.STATE_IDLE;
     }
@@ -2537,6 +2678,19 @@ public final class Player implements PlaybackListener, Listener {
         return prefs;
     }
 
+    public static boolean isMainPlayerVideoModeEnabled(@NonNull final Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, false);
+    }
+
+    public boolean isMainPlayerVideoModeEnabled() {
+        return isMainPlayerVideoModeEnabled(context);
+    }
+
+    public void setMainPlayerVideoModeEnabled(final boolean enabled) {
+        prefs.edit().putBoolean(PREF_MAIN_PLAYER_VIDEO_MODE, enabled).apply();
+    }
+
 
     public PlayerType getPlayerType() {
         return playerType;
@@ -2548,6 +2702,12 @@ public final class Player implements PlaybackListener, Listener {
 
     public boolean videoPlayerSelected() {
         return playerType == PlayerType.MAIN;
+    }
+
+    public boolean audioFirstModeSelected() {
+        return UIs.get(MainPlayerUi.class)
+                .map(MainPlayerUi::isAudioFirstMode)
+                .orElse(false);
     }
 
     public boolean popupPlayerSelected() {

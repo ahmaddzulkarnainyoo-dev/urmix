@@ -74,7 +74,7 @@ class WinatraDonationWorker(appContext: Context, workerParams: WorkerParameters)
             context,
             context.getString(R.string.donation_notification_channel_id)
         )
-            .setSmallIcon(R.drawable.ic_newpipe_triangle_white)
+            .setSmallIcon(R.drawable.ic_urmix_notification)
             .setContentTitle(title ?: context.getString(R.string.donation_notification_title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

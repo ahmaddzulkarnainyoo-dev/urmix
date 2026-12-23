@@ -283,4 +283,133 @@ Karena tidak ada Play Store crash reporting otomatis dan tim kecil/zero-budget, 
 
 ---
 
+## 13. Execution Blueprint — URMIX Dual Playback Experience — Audio-First & Video-Ready
+
+> Status: ACTIVE PLAN (2026-12-02). Bagian ini menjadi panduan kerja untuk AI agent dan developer manusia pada seluruh pekerjaan playback berikutnya.
+
+> Progress note: shell playback, mode persistence, progress feedback, polish artwork square, accessibility artwork/loading state, guard transisi fullscreen pada Audio/Video Mode, validasi duration untuk seek/progress, fallback artwork untuk item tanpa video, queue-duration safety, dan perlindungan metadata MediaSession untuk durasi yang tidak diketahui sudah diimplementasikan secara incremental. Hardening terbaru memastikan mode tersimpan dipulihkan sebelum keputusan auto-fullscreen tablet; Audio Mode keluar dari fullscreen, tidak memicu auto-landscape, dan mempertahankan service saat task ditutup, sementara queue panel aman saat index berubah sementara. Perubahan berikutnya tetap wajib menjaga service/player state yang sudah ada.
+> Tujuan: satu pengalaman pemutar yang nyaman untuk dua kebiasaan pengguna: mendengarkan seperti Spotify dan menonton seperti YouTube.
+
+### 13.1 Keputusan Produk
+
+URMIX memakai **satu playback session** dengan dua presentation mode. Mode tidak boleh membuat player baru atau memutus antrean; mode hanya mengubah cara konten disajikan.
+
+1. **Audio Mode (Spotify-like)**
+   - Artwork, judul, channel/artist, progress, seek, play/pause, next/previous, shuffle, repeat, queue, dan favorite.
+   - Tetap berjalan saat layar mati, aplikasi diminimalkan, atau pengguna berpindah aplikasi.
+   - Mini player menjadi jalur kembali tercepat ke full player.
+   - Kontrol penting dapat dipakai dari notification dan media controls perangkat.
+
+2. **Video Mode (YouTube-like)**
+   - Video menjadi fokus utama dengan play/pause, seek, volume, fullscreen, subtitle bila tersedia, speed, dan quality bila didukung source.
+   - Pergantian portrait/landscape tidak boleh menghilangkan posisi playback, queue, atau pilihan pengguna.
+   - Jika video disembunyikan atau aplikasi masuk background, audio tetap boleh berlanjut sesuai kebijakan playback yang ada.
+
+3. **Shared behavior**
+   - Satu sumber kebenaran untuk current item, playback position, duration, playing state, queue, repeat/shuffle, dan error state.
+   - Semua UI hanya observer/controller; UI tidak boleh memiliki state playback yang berdiri sendiri.
+   - Error harus memberi tindakan yang jelas: retry, ganti mode, pilih item lain, atau kembali ke queue.
+
+### 13.2 Batasan Arsitektur
+
+- Reuse playback engine, service, MediaSession, queue, dan lifecycle yang sudah ada di repository. Jangan menambahkan engine kedua tanpa keputusan arsitektur tertulis.
+- Perubahan mode harus mempertahankan instance player dan service. Hindari recreate yang menyebabkan audio restart atau posisi hilang.
+- `VideoPlayerUi`, `VideoDetailFragment`, mini player, notification, dan background UI harus membaca state yang sama dari layer playback yang sudah tersedia.
+- Semua teks baru masuk ke resource string dan wajib punya terjemahan Bahasa Indonesia.
+- Gunakan token warna, dimens, icon, dan komponen yang sudah ada sebelum membuat asset atau dependency baru.
+- Dukungan feature yang belum tersedia di source (misalnya quality atau subtitle) harus graceful: sembunyikan kontrol atau tampilkan alasan yang mudah dipahami, bukan tombol palsu.
+
+### 13.3 Urutan Implementasi
+
+**P0 — Audit dan kontrak state**
+
+- Petakan lifecycle service, player, queue, MediaSession, mini player, dan full player.
+- Tulis state transition untuk idle, loading, playing, paused, buffering, ended, dan error.
+- Pastikan seek/progress memakai duration yang valid dan tidak menyebabkan update UI tanpa batas.
+
+**P1 — Playback shell**
+
+- Rapikan mini player, full player entry point, back behavior, dan restoration setelah rotation/background.
+- Pastikan notification serta media controls mencerminkan state aktual.
+- Verifikasi audio focus, screen-off playback, dan recovery setelah service reconnect.
+
+**P2 — Audio Mode**
+
+- Selesaikan hierarchy visual audio-first: artwork, metadata, primary control, secondary control, queue, dan progress.
+- Tambahkan feedback untuk loading/buffering/error tanpa mengganggu kontrol utama.
+- Jaga touch target, kontras, accessibility label, dan penggunaan satu tangan.
+
+**P3 — Video Mode**
+
+- Sediakan toggle audio/video yang mudah ditemukan tetapi tidak mengganggu konten.
+- Implementasikan fullscreen, orientation handling, seek, subtitle/speed/quality hanya jika didukung.
+- Pastikan kembali dari fullscreen, background, dan mini player tidak mereset player.
+
+**P4 — Queue dan persistence**
+
+- Pastikan next/previous, shuffle, repeat, remove/reorder queue, favorite, dan resume position konsisten di dua mode.
+- Uji item yang gagal diekstrak: queue tetap hidup dan pengguna mendapat pilihan pemulihan.
+
+**P5 — UX polish dan accessibility**
+
+- Tambahkan empty/loading/error states, feedback visual yang proporsional, reduced-motion consideration, dan RTL/locale safety.
+- Validasi portrait, landscape, layar kecil, tablet, dark theme, font besar, dan screen reader labels.
+
+**P6 — QA, CI, dan release gate**
+
+- Jalankan compile/test/lint yang relevan setelah setiap batch.
+- GitHub Actions dipakai bila workflow yang ada memang dibutuhkan untuk validasi; jangan mengubah workflow hanya untuk formalitas.
+- Rilis hanya setelah acceptance checklist di bawah terpenuhi dan hasil build dicatat.
+
+### 13.4 Panduan untuk AI Agent
+
+Sebelum mengubah kode, agent wajib membaca blueprint ini, struktur player terkait, dan status git. Agent harus mencari implementasi yang sudah ada sebelum membuat class, state, resource, atau dependency baru.
+
+- Pecah pekerjaan menjadi patch kecil yang bisa direview; satu patch sebaiknya punya satu tujuan playback/UX.
+- Pertahankan API dan lifecycle yang ada kecuali perubahan memang diperlukan dan dijelaskan.
+- Jangan mengarang kemampuan backend/source. Verifikasi dukungan aktual sebelum menampilkan kontrol.
+- Jangan menghapus perubahan user atau merapikan file yang tidak terkait.
+- Setelah edit: jalankan `git diff --check`, pemeriksaan IDE/problems, lalu build/test paling fokus yang tersedia.
+- Jika build penuh terhambat resource mesin, jalankan validasi paling dekat, catat keterbatasannya, dan jangan mengklaim build penuh berhasil.
+- Verifikasi APK/build penuh dilakukan melalui GitHub Actions karena keterbatasan infrastruktur laptop; jangan mengulang build lokal yang diketahui tidak andal. Perubahan harus berada di push/PR sebelum hasil CI dapat memvalidasi commit tersebut.
+- Dalam laporan, selalu tulis: tujuan, file yang berubah, keputusan UX, validasi yang dijalankan, warning/error yang tersisa, dan langkah berikutnya.
+
+### 13.5 Panduan Review untuk Developer Manusia
+
+Reviewer menilai perilaku end-to-end, bukan hanya screenshot. Minimal periksa:
+
+- Play dari detail -> audio mode -> lock screen -> kembali ke app.
+- Play dari detail -> video mode -> fullscreen -> rotation -> kembali ke portrait.
+- Toggle audio/video tanpa restart, kehilangan position, atau mengubah queue.
+- Mini player, notification, headset/media button, audio focus, buffering, dan error extraction.
+- Queue dengan satu item, banyak item, item gagal, shuffle/repeat, next/previous, dan resume.
+- Dark theme, Bahasa Indonesia, font besar, touch target, dan accessibility labels.
+- Diff hanya menyentuh scope plan; dependency, manifest, permission, dan workflow berubah hanya bila ada alasan tertulis.
+
+### 13.6 Acceptance Criteria
+
+- [ ] Audio Mode dapat dipakai sebagai pemutar background dengan state yang konsisten setelah screen-off dan app switch.
+- [ ] Video Mode memberi pengalaman menonton normal dengan seek, fullscreen, orientation, dan kontrol yang tersedia dari source.
+- [ ] Toggle mode tidak membuat playback restart, menghilangkan queue, atau mereset posisi.
+- [ ] Mini player, full player, notification, dan media controls menampilkan item/state yang sama.
+- [ ] Loading, buffering, ended, dan error memiliki feedback serta recovery yang jelas.
+- [ ] UI nyaman di portrait, landscape, layar kecil, dark theme, dan Bahasa Indonesia.
+- [ ] Tidak ada string baru yang hardcoded, kontrol palsu, atau dependency tidak perlu.
+- [ ] Validasi build/test yang relevan berhasil; keterbatasan environment dicatat bila ada.
+
+### 13.7 Status Implementasi Saat Blueprint Diperbarui
+
+Baseline repository sudah memiliki service/background playback, queue, MediaSession, mini/popup player, dan konsep audio-first. Perubahan awal pada jalur playback menambahkan progress overlay pada detail, persistence mode Audio/Video pada Main Player, polish artwork square untuk Audio Mode, dan memperbaiki compile blocker Java yang ditemukan saat validasi. Validasi terakhir yang berhasil adalah `:app:compileDebugJavaWithJavac`; full `assembleDebug` belum diklaim berhasil karena keterbatasan memori host.
+
+Backlog yang sengaja tidak menjadi syarat awal plan ini: lyrics, equalizer, download offline, dan sumber podcast baru. Fitur tersebut baru masuk setelah acceptance criteria playback inti terpenuhi.
+
+### 13.8 Status Eksekusi — 2026-12-03
+
+- Implementasi dan audit source untuk P0–P5 sudah dilakukan; queue mengabaikan durasi tidak diketahui pada total waktu dan MediaSession tidak mengirim metadata durasi yang invalid.
+- Checkstyle lulus setelah perubahan terakhir. `:app:testDebugUnitTest` terakhir lulus dengan 206 test tanpa failure sebelum hardening metadata queue terakhir; perubahan setelahnya belum divalidasi oleh suite tersebut.
+- Build APK lokal tidak menjadi release gate karena keterbatasan infrastruktur laptop. `build.yml` dan `ci.yml` adalah validasi build/test yang dituju setelah perubahan dipush atau dibuka sebagai pull request.
+- Uji UI manual (background/screen-off, rotasi/fullscreen, notification/media controls, dan variasi ukuran/font) belum dijalankan karena tidak ada device Android tersambung.
+
+---
+
 *End of blueprint. Dokumen ini adalah acuan tunggal — kalau ada perubahan keputusan produk, update dokumen ini dulu sebelum lanjut instruksikan agent.*

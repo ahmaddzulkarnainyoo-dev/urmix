@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="92dp"
+    android:height="92dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:translateX="512"
+        android:translateY="548">
+        <!-- Geometric U monogram with luminous ice-blue to deep sapphire gradient -->
+        <path
+            android:pathData="M -180,-190 L -180,20 C -180,150 180,150 180,20 L 180,-190 L 95,-190 L 95,20 C 95,80 -95,80 -95,20 L -95,-190 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="-160"
+                    android:startY="-190"
+                    android:endX="160"
+                    android:endY="130">
+                    <item android:color="#FFBFDBFE" android:offset="0.0" />
+                    <item android:color="#FF3B82F6" android:offset="0.45" />
+                    <item android:color="#FF1D4ED8" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Optical-centered Play triangle with subtle brushed platinum sheen -->
+        <path
+            android:pathData="M -24,-84 L 46,-36 L -24,12 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="-24"
+                    android:startY="-84"
+                    android:endX="46"
+                    android:endY="12">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFDCEAFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Left acoustic waveform bar -->
+        <path
+            android:pathData="M -219,-72 A 11,11 0 0 1 -208,-61 L -208,37 A 11,11 0 0 1 -230,37 L -230,-61 A 11,11 0 0 1 -219,-72 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="-219"
+                    android:startY="-72"
+                    android:endX="-219"
+                    android:endY="48">
+                    <item android:color="#FFBFDBFE" android:offset="0.0" />
+                    <item android:color="#FF3B82F6" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Right acoustic waveform bar -->
+        <path
+            android:pathData="M 219,-72 A 11,11 0 0 1 230,-61 L 230,37 A 11,11 0 0 1 208,37 L 208,-61 A 11,11 0 0 1 219,-72 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="219"
+                    android:startY="-72"
+                    android:endX="219"
+                    android:endY="48">
+                    <item android:color="#FFBFDBFE" android:offset="0.0" />
+                    <item android:color="#FF3B82F6" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

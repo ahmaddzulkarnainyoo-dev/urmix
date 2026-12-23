@@ -1,22 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/splash_brand_block"
+    android:id="@+id/splash_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_splash_obsidian"
     tools:context="com.winatra.urmix.SplashActivity">
 
-    <ImageView
+    <!-- Center ambient sapphire aura + emblem + wide-tracked wordmark -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@string/app_name"
-        android:scaleType="centerCrop"
-        android:src="@drawable/urmix_splash" />
+        android:paddingBottom="40dp">
 
+        <!-- Soft atmospheric radial glow behind emblem -->
+        <View
+            android:id="@+id/splash_aura"
+            android:layout_width="360dp"
+            android:layout_height="360dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="36dp"
+            android:alpha="0"
+            android:background="@drawable/bg_splash_aura"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Emblem stack: acoustic ring + dark-glass disc + mark + clipped shimmer -->
+            <FrameLayout
+                android:layout_width="220dp"
+                android:layout_height="220dp">
+
+                <View
+                    android:id="@+id/splash_pulse_ring"
+                    android:layout_width="136dp"
+                    android:layout_height="136dp"
+                    android:layout_gravity="center"
+                    android:alpha="0"
+                    android:background="@drawable/bg_splash_pulse_ring"
+                    android:importantForAccessibility="no" />
+
+                <FrameLayout
+                    android:id="@+id/splash_emblem_container"
+                    android:layout_width="136dp"
+                    android:layout_height="136dp"
+                    android:layout_gravity="center"
+                    android:alpha="0"
+                    android:background="@drawable/bg_splash_emblem_disc">
+
+                    <ImageView
+                        android:id="@+id/splash_emblem_mark"
+                        android:layout_width="92dp"
+                        android:layout_height="92dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_splash_emblem_mark" />
+
+                    <View
+                        android:id="@+id/splash_shimmer"
+                        android:layout_width="64dp"
+                        android:layout_height="200dp"
+                        android:layout_gravity="center"
+                        android:alpha="0"
+                        android:background="@drawable/bg_splash_shimmer"
+                        android:importantForAccessibility="no"
+                        android:rotation="24" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Editorial wide-tracked wordmark (super clean, no tagline) -->
+            <TextView
+                android:id="@+id/splash_wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:alpha="0"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.34"
+                android:text="@string/app_name"
+                android:textAllCaps="true"
+                android:textColor="@color/urmix_splash_wordmark"
+                android:textSize="28sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Single understated developer credit anchored safely above system gesture bar -->
     <LinearLayout
+        android:id="@+id/splash_footer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
+        android:alpha="0"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingBottom="28dp">
@@ -24,21 +104,26 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.85"
-            android:lineSpacingExtra="4dp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.16"
             android:text="@string/splash_footer_developer"
             android:textAlignment="center"
-            android:textColor="@color/urmix_text_secondary"
-            android:textSize="12sp" />
+            android:textAllCaps="true"
+            android:textColor="@color/urmix_splash_footer"
+            android:textSize="10.5sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.85"
-            android:lineSpacingExtra="4dp"
+            android:layout_marginTop="5dp"
+            android:alpha="0.72"
+            android:fontFamily="sans-serif"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.06"
             android:text="@string/splash_footer_built_on"
             android:textAlignment="center"
-            android:textColor="@color/urmix_text_secondary"
-            android:textSize="12sp" />
+            android:textColor="@color/urmix_splash_footer"
+            android:textSize="10.5sp" />
     </LinearLayout>
 </FrameLayout>

@@ -34,20 +34,37 @@
         android:layout_marginRight="8dp"
         android:background="?attr/separator_color" />
 
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/search_music_filters"
+    <HorizontalScrollView
+        android:id="@+id/search_music_filters_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/search_meta_info_separator"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:visibility="gone" />
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/search_music_filters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:singleLine="true" />
+    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/items_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/search_music_filters"
+        android:layout_below="@id/search_music_filters_container"
+        android:clipToPadding="false"
+        android:paddingBottom="88dp"
         android:scrollbars="vertical"
         app:layoutManager="LinearLayoutManager"
         tools:listitem="@layout/list_stream_item" />

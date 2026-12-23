@@ -38,6 +38,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.webkit.WebView;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -51,12 +52,16 @@ import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
@@ -94,6 +99,7 @@ import com.winatra.urmix.util.ServiceHelper;
 import com.winatra.urmix.util.StateSaver;
 import com.winatra.urmix.util.ThemeHelper;
 import com.winatra.urmix.util.external_communication.ShareUtils;
+import com.winatra.urmix.views.DrawerMenuAdapter;
 import com.winatra.urmix.views.FocusOverlayView;
 
 import java.time.Instant;
@@ -101,6 +107,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
@@ -113,8 +120,12 @@ public class MainActivity extends AppCompatActivity {
     private ToolbarLayoutBinding toolbarLayoutBinding;
 
     private ActionBarDrawerToggle toggle;
+    private DrawerMenuAdapter drawerMenuAdapter;
 
     private boolean servicesShown = false;
+    private boolean isHistoryEnabled = true;
+    private int activeDrawerGroupId = R.id.menu_tabs_group;
+    private int activeDrawerItemId = ITEM_ID_SUBSCRIPTIONS;
 
     private BroadcastReceiver broadcastReceiver;
 
@@ -168,8 +179,7 @@ public class MainActivity extends AppCompatActivity {
 
         mainBinding = ActivityMainBinding.inflate(getLayoutInflater());
         drawerLayoutBinding = mainBinding.drawerLayout;
-        drawerHeaderBinding = DrawerHeaderBinding.bind(drawerLayoutBinding.navigation
-                .getHeaderView(0));
+        drawerHeaderBinding = drawerLayoutBinding.drawerHeader;
         toolbarLayoutBinding = mainBinding.toolbarLayout;
         setContentView(mainBinding.getRoot());
 
@@ -252,7 +262,20 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "App moved to background");
     }
     private void setupDrawer() throws ExtractionException {
-        addDrawerMenuForCurrentService();
+        isHistoryEnabled = sharedPreferences.getBoolean(
+                getString(R.string.enable_watch_history_key), true);
+
+        drawerMenuAdapter = new DrawerMenuAdapter(this::drawerItemSelected);
+        drawerLayoutBinding.drawerRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        drawerLayoutBinding.drawerRecyclerView.setAdapter(drawerMenuAdapter);
+        drawerLayoutBinding.drawerRecyclerView.setItemAnimator(null);
+
+        drawerLayoutBinding.drawerFooterVersion.setText("v" + BuildConfig.VERSION_NAME);
+        setupDrawerInsets();
+        addDrawerMenuForCurrentService(false);
+
+        mainBinding.getRoot().setScrimColor(
+                ContextCompat.getColor(this, R.color.urmix_drawer_scrim));
 
         toggle = new ActionBarDrawerToggle(this, mainBinding.getRoot(),
                 toolbarLayoutBinding.toolbar, R.string.drawer_open, R.string.drawer_close);
@@ -262,12 +285,43 @@ public class MainActivity extends AppCompatActivity {
             private int lastService;
 
             @Override
+            public void onDrawerSlide(final View drawerView, final float slideOffset) {
+                // Subtle luxury parallax & scale on unified main content + drawer header
+                final float clamped = Math.max(0f, Math.min(1f, slideOffset));
+                final float contentShift = clamped * 24f;
+                final float contentScale = 1f - (0.015f * clamped);
+
+                final View contentContainer = mainBinding.getRoot().getChildAt(0);
+                if (contentContainer != null && contentContainer != drawerView) {
+                    contentContainer.setTranslationX(contentShift);
+                    contentContainer.setScaleX(contentScale);
+                    contentContainer.setScaleY(contentScale);
+                }
+
+                drawerHeaderBinding.drawerHeaderBrandGroup
+                        .setTranslationX((1f - clamped) * -24f);
+                drawerHeaderBinding.drawerHeaderAura
+                        .setAlpha(0.35f + (0.65f * clamped));
+                drawerHeaderBinding.drawerHeaderAura
+                        .setScaleX(0.85f + (0.15f * clamped));
+                drawerHeaderBinding.drawerHeaderAura
+                        .setScaleY(0.85f + (0.15f * clamped));
+            }
+
+            @Override
             public void onDrawerOpened(final View drawerView) {
                 lastService = ServiceHelper.getSelectedServiceId(MainActivity.this);
             }
 
             @Override
             public void onDrawerClosed(final View drawerView) {
+                final View contentContainer = mainBinding.getRoot().getChildAt(0);
+                if (contentContainer != null && contentContainer != drawerView) {
+                    contentContainer.setTranslationX(0f);
+                    contentContainer.setScaleX(1f);
+                    contentContainer.setScaleY(1f);
+                }
+
                 if (servicesShown) {
                     toggleServices();
                 }
@@ -277,95 +331,133 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        drawerLayoutBinding.navigation.setNavigationItemSelectedListener(this::drawerItemSelected);
         setupDrawerHeader();
+    }
+
+    private void setupDrawerInsets() {
+        final int headerTopBase = drawerHeaderBinding.getRoot().getPaddingTop();
+        final int footerBottomBase = drawerLayoutBinding.drawerFooter.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(drawerLayoutBinding.navigation, (v, insets) -> {
+            final Insets sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            drawerHeaderBinding.getRoot().setPadding(
+                    drawerHeaderBinding.getRoot().getPaddingLeft(),
+                    headerTopBase + sysBars.top,
+                    drawerHeaderBinding.getRoot().getPaddingRight(),
+                    drawerHeaderBinding.getRoot().getPaddingBottom()
+            );
+            drawerLayoutBinding.drawerFooter.setPadding(
+                    drawerLayoutBinding.drawerFooter.getPaddingLeft(),
+                    drawerLayoutBinding.drawerFooter.getPaddingTop(),
+                    drawerLayoutBinding.drawerFooter.getPaddingRight(),
+                    footerBottomBase + sysBars.bottom
+            );
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(drawerLayoutBinding.navigation);
     }
 
     /**
      * Builds the drawer menu for the current service.
      *
+     * @param animateStagger whether to stagger the drawer item animations
      * @throws ExtractionException if the service didn't provide available kiosks
      */
-    private void addDrawerMenuForCurrentService() throws ExtractionException {
-        //Tabs
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS, ORDER,
-                        R.string.tab_subscriptions)
-                .setIcon(R.drawable.ic_tv);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_FEED, ORDER, R.string.fragment_feed_title)
-                .setIcon(R.drawable.ic_subscriptions);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_BOOKMARKS, ORDER, R.string.tab_bookmarks)
-                .setIcon(R.drawable.ic_bookmark);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_DOWNLOADS, ORDER, R.string.downloads)
-                .setIcon(R.drawable.ic_file_download);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
-                .setIcon(R.drawable.ic_history);
+    private void addDrawerMenuForCurrentService(final boolean animateStagger)
+            throws ExtractionException {
+        final List<DrawerMenuAdapter.DrawerEntry> entries = new ArrayList<>();
 
-        //Kiosks
-        final int currentServiceId = ServiceHelper.getSelectedServiceId(this);
-        final StreamingService service = NewPipe.getService(currentServiceId);
-
-        int kioskMenuItemId = 0;
-
-        for (final String ks : service.getKioskList().getAvailableKiosks()) {
-            drawerLayoutBinding.navigation.getMenu()
-                    .add(R.id.menu_kiosks_group, kioskMenuItemId, 0, KioskTranslator
-                            .getTranslatedKioskName(ks, this))
-                    .setIcon(KioskTranslator.getKioskIcon(ks));
-            kioskMenuItemId++;
+        // Library section
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Section(
+                getString(R.string.drawer_section_library), false));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_tabs_group, ITEM_ID_SUBSCRIPTIONS,
+                getString(R.string.tab_subscriptions), R.drawable.ic_tv, null));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_tabs_group, ITEM_ID_FEED,
+                getString(R.string.fragment_feed_title), R.drawable.ic_subscriptions, null));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_tabs_group, ITEM_ID_BOOKMARKS,
+                getString(R.string.tab_bookmarks), R.drawable.ic_bookmark, null));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_tabs_group, ITEM_ID_DOWNLOADS,
+                getString(R.string.downloads), R.drawable.ic_file_download, null));
+        if (isHistoryEnabled) {
+            entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                    R.id.menu_tabs_group, ITEM_ID_HISTORY,
+                    getString(R.string.action_history), R.drawable.ic_history, null));
         }
 
-        //Settings and About
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_SETTINGS, ORDER, R.string.settings)
-                .setIcon(R.drawable.ic_settings);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_DONATION, ORDER,
-                        R.string.donation_title)
-                .setIcon(R.drawable.volunteer_activism_ic);
-        drawerLayoutBinding.navigation.getMenu()
-                .add(R.id.menu_options_about_group, ITEM_ID_ABOUT, ORDER, R.string.tab_about)
-                .setIcon(R.drawable.ic_info_outline);
+        // Kiosks / Explore section
+        final int currentServiceId = ServiceHelper.getSelectedServiceId(this);
+        final StreamingService service = NewPipe.getService(currentServiceId);
+        final Set<String> kiosks = service.getKioskList().getAvailableKiosks();
+        if (!kiosks.isEmpty()) {
+            entries.add(new DrawerMenuAdapter.DrawerEntry.Section(
+                    getString(R.string.drawer_section_explore), true));
+            int kioskMenuItemId = 0;
+            for (final String ks : kiosks) {
+                entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                        R.id.menu_kiosks_group,
+                        kioskMenuItemId,
+                        KioskTranslator.getTranslatedKioskName(ks, this),
+                        KioskTranslator.getKioskIcon(ks),
+                        null));
+                kioskMenuItemId++;
+            }
+        }
+
+        // Settings and About section
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Section(
+                getString(R.string.drawer_section_other), true));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_options_about_group, ITEM_ID_SETTINGS,
+                getString(R.string.settings), R.drawable.ic_settings, null));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_options_about_group, ITEM_ID_DONATION,
+                getString(R.string.donation_title), R.drawable.volunteer_activism_ic, null));
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                R.id.menu_options_about_group, ITEM_ID_ABOUT,
+                getString(R.string.tab_about), R.drawable.ic_info_outline, null));
+
+        drawerMenuAdapter.submitEntries(entries, animateStagger);
+        drawerMenuAdapter.setActiveItem(activeDrawerGroupId, activeDrawerItemId);
     }
 
-    private boolean drawerItemSelected(final MenuItem item) {
-        final int groupId = item.getGroupId();
+    private void drawerItemSelected(@NonNull final DrawerMenuAdapter.DrawerEntry.Item item) {
+        final int groupId = item.groupId;
         if (groupId == R.id.menu_services_group) {
             changeService(item);
         } else if (groupId == R.id.menu_tabs_group) {
-            tabSelected(item);
+            activeDrawerGroupId = groupId;
+            activeDrawerItemId = item.itemId;
+            drawerMenuAdapter.setActiveItem(groupId, item.itemId);
+            tabSelected(item.itemId);
         } else if (groupId == R.id.menu_kiosks_group) {
+            activeDrawerGroupId = groupId;
+            activeDrawerItemId = item.itemId;
+            drawerMenuAdapter.setActiveItem(groupId, item.itemId);
             try {
-                kioskSelected(item);
+                kioskSelected(item.itemId);
             } catch (final Exception e) {
                 ErrorUtil.showUiErrorSnackbar(this, "Selecting drawer kiosk", e);
             }
         } else if (groupId == R.id.menu_options_about_group) {
-            optionsAboutSelected(item);
+            optionsAboutSelected(item.itemId);
         } else {
-            return false;
+            return;
         }
 
         mainBinding.getRoot().closeDrawers();
-        return true;
     }
 
-    private void changeService(final MenuItem item) {
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(false);
-        ServiceHelper.setSelectedServiceId(this, item.getItemId());
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(true);
+    private void changeService(@NonNull final DrawerMenuAdapter.DrawerEntry.Item item) {
+        ServiceHelper.setSelectedServiceId(this, item.itemId);
+        drawerMenuAdapter.setActiveItem(R.id.menu_services_group, item.itemId);
     }
 
-    private void tabSelected(final MenuItem item) {
-        switch (item.getItemId()) {
+    private void tabSelected(final int itemId) {
+        switch (itemId) {
             case ITEM_ID_SUBSCRIPTIONS:
                 NavigationHelper.openSubscriptionFragment(getSupportFragmentManager());
                 break;
@@ -384,11 +476,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void kioskSelected(final MenuItem item) throws ExtractionException {
+    private void kioskSelected(final int itemId) throws ExtractionException {
         final StreamingService currentService = ServiceHelper.getSelectedService(this);
         int kioskMenuItemId = 0;
         for (final String kioskId : currentService.getKioskList().getAvailableKiosks()) {
-            if (kioskMenuItemId == item.getItemId()) {
+            if (kioskMenuItemId == itemId) {
                 NavigationHelper.openKioskFragment(getSupportFragmentManager(),
                         currentService.getServiceId(), kioskId);
                 break;
@@ -397,8 +489,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void optionsAboutSelected(final MenuItem item) {
-        switch (item.getItemId()) {
+    private void optionsAboutSelected(final int itemId) {
+        switch (itemId) {
             case ITEM_ID_SETTINGS:
                 NavigationHelper.openSettings(this);
                 break;
@@ -415,66 +507,74 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupDrawerHeader() {
         drawerHeaderBinding.drawerHeaderActionButton.setOnClickListener(view -> toggleServices());
-
-        // If the current app name is bigger than the default "NewPipe" (7 chars),
-        // let the text view grow a little more as well.
-        if (getString(R.string.app_name).length() > "NewPipe".length()) {
-            final ViewGroup.LayoutParams layoutParams =
-                    drawerHeaderBinding.drawerHeaderNewpipeTitle.getLayoutParams();
-            layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setLayoutParams(layoutParams);
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMaxLines(2);
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMinWidth(getResources()
-                    .getDimensionPixelSize(R.dimen.drawer_header_newpipe_title_default_width));
-            drawerHeaderBinding.drawerHeaderNewpipeTitle.setMaxWidth(getResources()
-                    .getDimensionPixelSize(R.dimen.drawer_header_newpipe_title_max_width));
-        }
     }
 
     private void toggleServices() {
         servicesShown = !servicesShown;
 
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_services_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_tabs_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_kiosks_group);
-        drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_options_about_group);
+        // Smoothly rotate the dropdown arrow instead of snapping icons
+        drawerHeaderBinding.drawerArrow.animate()
+                .rotation(servicesShown ? 180f : 0f)
+                .setDuration(220)
+                .setInterpolator(new OvershootInterpolator(0.8f))
+                .start();
 
-        // Show up or down arrow
-        drawerHeaderBinding.drawerArrow.setImageResource(
-                servicesShown ? R.drawable.ic_arrow_drop_up : R.drawable.ic_arrow_drop_down);
-
-        if (servicesShown) {
-            showServices();
-        } else {
-            try {
-                addDrawerMenuForCurrentService();
-            } catch (final Exception e) {
-                ErrorUtil.showUiErrorSnackbar(this, "Showing main page tabs", e);
-            }
-        }
+        // Crossfade + subtle vertical slide between service list and main menu
+        drawerLayoutBinding.drawerRecyclerView.animate()
+                .alpha(0f)
+                .translationY(servicesShown ? -12f : 12f)
+                .setDuration(110)
+                .withEndAction(() -> {
+                    if (servicesShown) {
+                        showServices();
+                    } else {
+                        try {
+                            addDrawerMenuForCurrentService(true);
+                        } catch (final Exception e) {
+                            ErrorUtil.showUiErrorSnackbar(this, "Showing main page tabs", e);
+                        }
+                    }
+                    drawerLayoutBinding.drawerRecyclerView.setTranslationY(
+                            servicesShown ? 14f : -14f);
+                    drawerLayoutBinding.drawerRecyclerView.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .setDuration(180)
+                            .start();
+                })
+                .start();
     }
 
     private void showServices() {
-        for (final StreamingService s : NewPipe.getServices()) {
-            final String title = s.getServiceInfo().getName();
+        final List<DrawerMenuAdapter.DrawerEntry> entries = new ArrayList<>();
+        entries.add(new DrawerMenuAdapter.DrawerEntry.Section(
+                getString(R.string.drawer_section_services), false));
 
-            final MenuItem menuItem = drawerLayoutBinding.navigation.getMenu()
-                    .add(R.id.menu_services_group, s.getServiceId(), ORDER, title)
-                    .setIcon(ServiceHelper.getIcon(s.getServiceId()));
+        for (final StreamingService s : NewPipe.getServices()) {
+            String title = s.getServiceInfo().getName();
+            View actionView = null;
 
             // peertube specifics
             if (s.getServiceId() == 3) {
-                enhancePeertubeMenu(menuItem);
+                title = PeertubeHelper.getCurrentInstance().getName();
+                actionView = createPeertubeSpinner(s.getServiceId());
             }
+
+            entries.add(new DrawerMenuAdapter.DrawerEntry.Item(
+                    R.id.menu_services_group,
+                    s.getServiceId(),
+                    title,
+                    ServiceHelper.getIcon(s.getServiceId()),
+                    actionView));
         }
-        drawerLayoutBinding.navigation.getMenu()
-                .getItem(ServiceHelper.getSelectedServiceId(this))
-                .setChecked(true);
+
+        drawerMenuAdapter.submitEntries(entries, true);
+        drawerMenuAdapter.setActiveItem(
+                R.id.menu_services_group, ServiceHelper.getSelectedServiceId(this));
     }
 
-    private void enhancePeertubeMenu(final MenuItem menuItem) {
+    private Spinner createPeertubeSpinner(final int serviceId) {
         final PeertubeInstance currentInstance = PeertubeHelper.getCurrentInstance();
-        menuItem.setTitle(currentInstance.getName());
         final Spinner spinner = InstanceSpinnerLayoutBinding.inflate(LayoutInflater.from(this))
                 .getRoot();
         final List<PeertubeInstance> instances = PeertubeHelper.getInstanceList(this);
@@ -500,7 +600,8 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 PeertubeHelper.selectInstance(newInstance, getApplicationContext());
-                changeService(menuItem);
+                ServiceHelper.setSelectedServiceId(MainActivity.this, serviceId);
+                drawerMenuAdapter.setActiveItem(R.id.menu_services_group, serviceId);
                 mainBinding.getRoot().closeDrawers();
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     getSupportFragmentManager().popBackStack(null,
@@ -514,7 +615,7 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
-        menuItem.setActionView(spinner);
+        return spinner;
     }
 
     @Override
@@ -569,10 +670,18 @@ public class MainActivity extends AppCompatActivity {
             NavigationHelper.openMainActivity(this);
         }
 
-        final boolean isHistoryEnabled = sharedPreferences.getBoolean(
+        final boolean historyEnabled = sharedPreferences.getBoolean(
                 getString(R.string.enable_watch_history_key), true);
-        drawerLayoutBinding.navigation.getMenu().findItem(ITEM_ID_HISTORY)
-                .setVisible(isHistoryEnabled);
+        if (historyEnabled != isHistoryEnabled) {
+            isHistoryEnabled = historyEnabled;
+            if (!servicesShown && drawerMenuAdapter != null) {
+                try {
+                    addDrawerMenuForCurrentService(false);
+                } catch (final Exception e) {
+                    ErrorUtil.showUiErrorSnackbar(this, "Updating drawer menu", e);
+                }
+            }
+        }
     }
 
     @Override

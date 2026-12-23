@@ -36,6 +36,14 @@
                 android:textStyle="bold" />
 
             <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/errorReportIntroView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:text="@string/error_report_intro" />
+
+            <com.winatra.urmix.views.NewPipeTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingTop="@dimen/activity_vertical_margin"
@@ -49,58 +57,73 @@
                 android:text="@string/info_labels"
                 android:textColor="?attr/colorAccent" />
 
-            <com.winatra.urmix.views.NewPipeTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/what_device_headline"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <LinearLayout
+            <Button
+                android:id="@+id/errorTechnicalDetailsToggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/activity_vertical_margin"
+                android:gravity="start|center_vertical"
+                android:text="@string/error_show_technical_details" />
+
+            <LinearLayout
+                android:id="@+id/errorTechnicalDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/errorInfoLabelsView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/info_labels"
-                    android:textColor="?attr/colorAccent" />
+                    android:text="@string/what_device_headline"
+                    android:textAppearance="?android:attr/textAppearanceMedium" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/errorInfoLabelsView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/info_labels"
+                        android:textColor="?attr/colorAccent" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="16dp">
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/errorInfosView"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </HorizontalScrollView>
+                </LinearLayout>
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/activity_vertical_margin"
+                    android:text="@string/error_details_headline"
+                    android:textAppearance="?android:attr/textAppearanceMedium" />
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingLeft="16dp">
+                    android:layout_gravity="center">
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/errorInfosView"
+                        android:id="@+id/errorView"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-
+                        android:layout_height="wrap_content"
+                        android:textIsSelectable="true"
+                        android:typeface="monospace" />
                 </HorizontalScrollView>
-
             </LinearLayout>
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/error_details_headline"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center">
-
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/errorView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textIsSelectable="true"
-                    android:typeface="monospace" />
-            </HorizontalScrollView>
 
             <com.winatra.urmix.views.NewPipeTextView
                 android:layout_width="wrap_content"

@@ -7,12 +7,46 @@
     <color name="ic_launcher_background">#121212</color>
 
     <!-- URMIX brand palette (blueprint v2 §3.2) -->
-    <color name="urmix_primary_background">#121212</color>
+    <color name="urmix_primary_background">#080C15</color>
     <color name="urmix_card_surface">#181818</color>
     <color name="urmix_accent">#1A56DB</color>
     <color name="urmix_accent_pressed">#174EA6</color>
     <color name="urmix_text_primary">#FFFFFF</color>
     <color name="urmix_text_secondary">#B3B3B3</color>
+    <color name="urmix_hero_start">#202F52</color>
+    <color name="urmix_hero_end">#181E31</color>
+    <color name="urmix_hero_border">#334A77</color>
+    <color name="urmix_card_border">#14FFFFFF</color>
+
+    <!-- URMIX Home Obsidian Blue Hi-Fi tokens -->
+    <color name="urmix_home_bg_canvas">#080C15</color>
+    <color name="urmix_home_aura_top">#381A56DB</color>
+    <color name="urmix_home_aura_mid">#16102247</color>
+    <color name="urmix_home_glass_bg">#A6111829</color>
+    <color name="urmix_home_glass_elevated">#BF162038</color>
+    <color name="urmix_home_glass_border">#14FFFFFF</color>
+    <color name="urmix_home_tile_border">#10FFFFFF</color>
+    <color name="urmix_home_tile_active_bg">#291A56DB</color>
+    <color name="urmix_home_tile_active_border">#6660A5FA</color>
+    <color name="urmix_home_accent_soft">#60A5FA</color>
+    <color name="urmix_home_text_title">#F3F6FC</color>
+    <color name="urmix_home_text_muted">#8C97AB</color>
+    <color name="urmix_home_skeleton_base">#131B2E</color>
+
+    <!-- URMIX luxury splash palette (Obsidian Blue Hi-Fi) -->
+    <color name="urmix_splash_bg_deep">#060911</color>
+    <color name="urmix_splash_bg_mid">#0C1426</color>
+    <color name="urmix_splash_aura_core">#302563EB</color>
+    <color name="urmix_splash_aura_mid">#141A56DB</color>
+    <color name="urmix_splash_disc_top">#1B2742</color>
+    <color name="urmix_splash_disc_bottom">#0A0F1C</color>
+    <color name="urmix_splash_disc_inner_glow">#263B82F6</color>
+    <color name="urmix_splash_rim_bright">#70BFDBFE</color>
+    <color name="urmix_splash_rim_mid">#483B82F6</color>
+    <color name="urmix_splash_rim_dark">#1A1E3A8A</color>
+    <color name="urmix_splash_ring">#4260A5FA</color>
+    <color name="urmix_splash_wordmark">#F3F6FC</color>
+    <color name="urmix_splash_footer">#8C97AB</color>
 
     <color name="placeholder_background">#999999</color>
     <color name="placeholder_foreground">#6C6C6C</color>
@@ -58,9 +92,29 @@
     <color name="black_border_color">#25FFFFFF</color>
 
     <!-- URMIX player surface tokens (blueprint v2 §3.1/§3.4) -->
-    <color name="urmix_player_surface">#181818</color>
+    <color name="urmix_player_surface">#101726</color>
     <color name="urmix_progress_track">#535353</color>
     <color name="urmix_progress_played">#1A56DB</color>
+
+    <!-- URMIX Luxury Sidebar / Drawer tokens -->
+    <color name="urmix_drawer_bg_top">#131826</color>
+    <color name="urmix_drawer_bg_bottom">#0B0E17</color>
+    <color name="urmix_drawer_rim_border">#1EFFFFFF</color>
+    <color name="urmix_drawer_scrim">#B3060911</color>
+    <color name="urmix_drawer_header_top">#0E172E</color>
+    <color name="urmix_drawer_header_bottom">#182442</color>
+    <color name="urmix_drawer_logo_top">#1E2E52</color>
+    <color name="urmix_drawer_logo_bottom">#0F172A</color>
+    <color name="urmix_drawer_pill_bg">#80162038</color>
+    <color name="urmix_drawer_pill_border">#3D60A5FA</color>
+    <color name="urmix_drawer_item_active_start">#381A56DB</color>
+    <color name="urmix_drawer_item_active_end">#142563EB</color>
+    <color name="urmix_drawer_item_active_border">#593B82F6</color>
+    <color name="urmix_drawer_item_active_accent">#60A5FA</color>
+    <color name="urmix_drawer_section_text">#7D8AA3</color>
+    <color name="urmix_drawer_divider">#14FFFFFF</color>
+    <color name="urmix_drawer_ripple">#293B82F6</color>
+    <color name="urmix_drawer_ripple_subtle">#1FFFFFFF</color>
 
     <!-- Miscellaneous -->
     <color name="queue_background_color">@color/dark_queue_background_color</color>

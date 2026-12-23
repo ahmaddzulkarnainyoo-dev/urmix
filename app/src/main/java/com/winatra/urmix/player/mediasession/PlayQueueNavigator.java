@@ -131,8 +131,10 @@ public class PlayQueueNavigator implements MediaSessionConnector.QueueNavigator 
         final Bundle additionalMetadata = new Bundle();
         additionalMetadata.putString(MediaMetadataCompat.METADATA_KEY_TITLE, item.getTitle());
         additionalMetadata.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, item.getUploader());
-        additionalMetadata
-                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, item.getDuration() * 1000);
+        if (item.getDuration() > 0) {
+            additionalMetadata.putLong(
+                    MediaMetadataCompat.METADATA_KEY_DURATION, item.getDuration() * 1000);
+        }
         additionalMetadata.putLong(MediaMetadataCompat.METADATA_KEY_TRACK_NUMBER, index + 1L);
         additionalMetadata
                 .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, player.getPlayQueue().size());

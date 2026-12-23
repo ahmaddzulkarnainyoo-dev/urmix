@@ -151,6 +151,8 @@ public final class VideoDetailFragment
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_SHOW_MAIN_PLAYER";
     public static final String ACTION_HIDE_MAIN_PLAYER =
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_HIDE_MAIN_PLAYER";
+    public static final String ACTION_COLLAPSE_MAIN_PLAYER =
+            App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER";
     public static final String ACTION_PLAYER_STARTED =
             App.PACKAGE_NAME + ".VideoDetailFragment.ACTION_PLAYER_STARTED";
     public static final String ACTION_AUDIO_FIRST_MODE_CHANGED =
@@ -249,6 +251,13 @@ public final class VideoDetailFragment
     public void onPlayerConnected(@NonNull final Player connectedPlayer,
                                   final boolean playAfterConnect) {
         player = connectedPlayer;
+
+        if (url == null && player.isStopped() && !playAfterConnect) {
+            if (bottomSheetBehavior != null) {
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+            }
+            return;
+        }
 
         // It will do nothing if the player is not in fullscreen mode
         hideSystemUiIfNeeded();
@@ -407,7 +416,8 @@ public final class VideoDetailFragment
 
         // Stop the service when user leaves the app with double back press
         // if video player is selected. Otherwise unbind
-        if (activity.isFinishing() && isPlayerAvailable() && player.videoPlayerSelected()) {
+        if (activity.isFinishing() && isPlayerAvailable() && player.videoPlayerSelected()
+                && !player.audioFirstModeSelected()) {
             playerHolder.stopService();
         } else {
             playerHolder.setListener(null);
@@ -480,6 +490,9 @@ public final class VideoDetailFragment
             }
         }));
         binding.detailThumbnailRootLayout.setOnClickListener(v -> {
+            if (isLoading.get() || currentInfo == null) {
+                return;
+            }
             autoPlayEnabled = true; // forcefully start playing
             // FIXME Workaround #7427
             if (isPlayerAvailable()) {
@@ -614,7 +627,7 @@ public final class VideoDetailFragment
                     VideoPlayerUi.DEFAULT_CONTROLS_DURATION, 180);
             binding.detailSecondaryControlPanel.setVisibility(View.VISIBLE);
         } else {
-            binding.detailVideoTitleView.setMaxLines(1);
+            binding.detailVideoTitleView.setMaxLines(2);
             animateRotation(binding.detailToggleSecondaryControlsView,
                     VideoPlayerUi.DEFAULT_CONTROLS_DURATION, 0);
             binding.detailSecondaryControlPanel.setVisibility(View.GONE);
@@ -658,6 +671,7 @@ public final class VideoDetailFragment
                         : View.GONE
         );
         accommodateForTvAndDesktopMode();
+        updateAudioFirstDetailVisibility();
     }
 
     @Override
@@ -965,6 +979,7 @@ public final class VideoDetailFragment
             final TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
             if (tab != null) {
                 tab.setIcon(tabIcons.get(i));
+                tab.setText(tabContentDescriptions.get(i));
                 tab.setContentDescription(tabContentDescriptions.get(i));
             }
         }
@@ -1380,8 +1395,10 @@ public final class VideoDetailFragment
         requireView().getViewTreeObserver().removeOnPreDrawListener(preDrawListener);
 
         if (isAudioFirstPlayerMode()) {
-            final int height = DeviceUtils.isInMultiWindow(activity)
-                    ? requireView().getHeight() : metrics.heightPixels;
+            final int viewHeight = requireView().getHeight();
+            final int height = viewHeight > 0
+                    ? viewHeight
+                    : (DeviceUtils.isInMultiWindow(activity) ? 0 : metrics.heightPixels);
             if (height != 0) {
                 setHeightThumbnail(height, metrics);
             } else {
@@ -1427,13 +1444,18 @@ public final class VideoDetailFragment
     }
 
     private boolean isAudioFirstPlayerMode() {
-        return isPlayerAvailable() && player.UIs().get(MainPlayerUi.class)
-                .map(MainPlayerUi::isAudioFirstMode)
-                .orElse(false);
+        if (isPlayerAvailable()) {
+            final Optional<MainPlayerUi> mainPlayerUi = player.UIs().get(MainPlayerUi.class);
+            if (mainPlayerUi.isPresent()) {
+                return mainPlayerUi.get().isAudioFirstMode();
+            }
+        }
+        final Context context = getContext();
+        return context != null && !Player.isMainPlayerVideoModeEnabled(context);
     }
 
     private void animatePlayerCoverTransition() {
-        if (!isAudioFirstPlayerMode()) {
+        if (!isPlayerAvailable() || !isAudioFirstPlayerMode()) {
             return;
         }
 
@@ -1463,6 +1485,11 @@ public final class VideoDetailFragment
         }
 
         final boolean audioFirst = isAudioFirstPlayerMode();
+        binding.detailThumbnailImageView.setVisibility(
+                audioFirst ? View.INVISIBLE : View.VISIBLE);
+        if (audioFirst) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        }
         binding.detailTitleRootLayout.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.detailContentRootHiding.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.viewPager.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
@@ -1500,6 +1527,7 @@ public final class VideoDetailFragment
     @Override
     public void handleError() {
         super.handleError();
+        binding.streamLoadingOverlay.setVisibility(View.GONE);
         setErrorImage(R.drawable.not_available_monkey);
 
         if (binding.relatedItemsLayout != null) { // hide related streams for tablets
@@ -1527,6 +1555,9 @@ public final class VideoDetailFragment
                     case ACTION_HIDE_MAIN_PLAYER:
                         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
                         break;
+                    case ACTION_COLLAPSE_MAIN_PLAYER:
+                        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                        break;
                     case ACTION_PLAYER_STARTED:
                         // If the state is not hidden we don't need to show the mini player
                         if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_HIDDEN) {
@@ -1548,6 +1579,7 @@ public final class VideoDetailFragment
         final IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(ACTION_SHOW_MAIN_PLAYER);
         intentFilter.addAction(ACTION_HIDE_MAIN_PLAYER);
+        intentFilter.addAction(ACTION_COLLAPSE_MAIN_PLAYER);
         intentFilter.addAction(ACTION_PLAYER_STARTED);
         intentFilter.addAction(ACTION_AUDIO_FIRST_MODE_CHANGED);
         ContextCompat.registerReceiver(activity, broadcastReceiver, intentFilter,
@@ -1581,13 +1613,25 @@ public final class VideoDetailFragment
     public void showLoading() {
 
         super.showLoading();
+        updateAudioFirstDetailVisibility();
+        if (getView() != null) {
+            setHeightThumbnail();
+        }
+        binding.streamLoadingOverlay.setVisibility(View.VISIBLE);
 
+        final boolean audioFirst = isAudioFirstPlayerMode();
         //if data is already cached, transition from VISIBLE -> INVISIBLE -> VISIBLE is not required
-        if (!ExtractorHelper.isCached(serviceId, url, InfoCache.Type.STREAM)) {
+        if (audioFirst) {
+            binding.detailContentRootHiding.setVisibility(View.GONE);
+        } else if (!ExtractorHelper.isCached(serviceId, url, InfoCache.Type.STREAM)) {
             binding.detailContentRootHiding.setVisibility(View.INVISIBLE);
         }
 
-        animate(binding.detailThumbnailPlayButton, false, 50);
+        if (audioFirst) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        } else {
+            animate(binding.detailThumbnailPlayButton, false, 50);
+        }
         animate(binding.detailDurationView, false, 100);
         binding.detailPositionView.setVisibility(View.GONE);
         binding.positionView.setVisibility(View.GONE);
@@ -1621,12 +1665,18 @@ public final class VideoDetailFragment
     public void handleResult(@NonNull final StreamInfo info) {
         super.handleResult(info);
 
+        binding.streamLoadingOverlay.setVisibility(View.GONE);
+
         currentInfo = info;
         setInitialData(info.getServiceId(), info.getOriginalUrl(), info.getName(), playQueue);
 
         updateTabs(info);
 
-        animate(binding.detailThumbnailPlayButton, true, 200);
+        if (isAudioFirstPlayerMode()) {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        } else {
+            animate(binding.detailThumbnailPlayButton, true, 200);
+        }
         binding.detailVideoTitleView.setText(title);
 
         binding.detailSubChannelThumbnailView.setVisibility(View.GONE);
@@ -1806,6 +1856,23 @@ public final class VideoDetailFragment
         }
     }
 
+    private void updateOverlayProgress(final long progress, final long duration) {
+        if (binding == null) {
+            return;
+        }
+
+        if (duration <= 0) {
+            binding.overlayProgressBar.setVisibility(View.GONE);
+            binding.overlayProgressBar.setProgress(0);
+            return;
+        }
+
+        final int progressPermille = (int) Math.max(0,
+                Math.min(1000, progress * 1000 / duration));
+        binding.overlayProgressBar.setProgress(progressPermille);
+        binding.overlayProgressBar.setVisibility(View.VISIBLE);
+    }
+
     /*//////////////////////////////////////////////////////////////////////////
     // Player event listener
     //////////////////////////////////////////////////////////////////////////*/
@@ -1881,6 +1948,8 @@ public final class VideoDetailFragment
     public void onProgressUpdate(final int currentProgress,
                                  final int duration,
                                  final int bufferPercent) {
+        updateOverlayProgress(currentProgress, duration);
+
         // Progress updates every second even if media is paused. It's useless until playing
         if (!player.isPlaying() || playQueue == null) {
             return;
@@ -1909,6 +1978,7 @@ public final class VideoDetailFragment
         }
 
         updateOverlayData(info.getName(), info.getUploaderName(), info.getThumbnails());
+        updateOverlayProgress(0, 0);
         if (currentInfo != null && info.getUrl().equals(currentInfo.getUrl())) {
             return;
         }
@@ -1942,6 +2012,7 @@ public final class VideoDetailFragment
                         currentInfo.getThumbnails());
             }
             updateOverlayPlayQueueButtonVisibility();
+            updateOverlayProgress(0, 0);
         }
     }
 
@@ -2411,6 +2482,13 @@ public final class VideoDetailFragment
                         cleanUp();
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
+                        // The placeholder mini-player has no detail URL; don't let it expand
+                        // into an empty screen before an external player has connected.
+                        if (url == null && (!isPlayerAvailable() || player.isStopped())) {
+                            updateBottomSheetState(BottomSheetBehavior.STATE_COLLAPSED);
+                            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                            return;
+                        }
                         moveFocusToMainFragment(false);
                         manageSpaceAtTheBottom(false);
 
@@ -2509,6 +2587,8 @@ public final class VideoDetailFragment
                 ? R.drawable.ic_pause
                 : R.drawable.ic_play_arrow;
         binding.overlayPlayPauseButton.setImageResource(drawable);
+        binding.overlayPlayPauseButton.setContentDescription(
+                getString(playerIsPlaying ? R.string.pause : R.string.play));
     }
 
     private void setOverlayLook(final AppBarLayout appBar,

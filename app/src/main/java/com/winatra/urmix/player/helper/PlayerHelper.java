@@ -34,6 +34,7 @@ import com.winatra.urmix.R;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
+import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.stream.SubtitlesStream;
 import org.schabi.newpipe.extractor.utils.Utils;
 import com.winatra.urmix.player.Player;
@@ -153,51 +154,141 @@ public final class PlayerHelper {
         }
     }
 
+    private static final int AUTO_QUEUE_BATCH_SIZE = 8;
+    private static final int RECENT_HISTORY_EXCLUSION_WINDOW = 40;
+    private static final long MIN_MUSIC_DURATION_SECONDS = 45L;
+    private static final long MAX_MUSIC_DURATION_SECONDS = 900L;
+
     /**
      * Given a {@link StreamInfo} and the existing queue items,
-     * provide the {@link SinglePlayQueue} consisting of the next video for auto queueing.
-     * <p>
-     * This method detects and prevents cycles by naively checking
-     * if a candidate next video's url already exists in the existing items.
-     * </p>
-     * <p>
-     * The first item in {@link StreamInfo#getRelatedItems()} is checked first.
-     * If it is non-null and is not part of the existing items, it will be used as the next stream.
-     * Otherwise, a random stream with non-repeating url will be selected
-     * from the {@link StreamInfo#getRelatedItems()}. Non-stream items are ignored.
-     * </p>
+     * provide a {@link PlayQueue} consisting of a batch of related streams for continuous autoplay.
      *
      * @param info          currently playing stream
      * @param existingItems existing items in the queue
-     * @return {@link SinglePlayQueue} with the next stream to queue
+     * @return {@link PlayQueue} with the next batch of streams to queue, or {@code null} if none
      */
     @Nullable
     public static PlayQueue autoQueueOf(@NonNull final StreamInfo info,
                                         @NonNull final List<PlayQueueItem> existingItems) {
-        final Set<String> urls = existingItems.stream()
-                .map(PlayQueueItem::getUrl)
-                .collect(Collectors.toUnmodifiableSet());
+        return autoQueueOf(info, existingItems, AUTO_QUEUE_BATCH_SIZE);
+    }
 
-        final List<InfoItem> relatedItems = info.getRelatedItems();
-        if (Utils.isNullOrEmpty(relatedItems)) {
+    /**
+     * Create a {@link PlayQueue} containing up to {@code maxItems} related streams.
+     *
+     * @param info          currently playing stream
+     * @param existingItems existing items in the queue
+     * @param maxItems      maximum number of items to include in the batch
+     * @return {@link PlayQueue} with the next batch of streams to queue, or {@code null} if none
+     */
+    @Nullable
+    public static PlayQueue autoQueueOf(@NonNull final StreamInfo info,
+                                        @NonNull final List<PlayQueueItem> existingItems,
+                                        final int maxItems) {
+        return autoQueueOf(info, existingItems, Math.max(0, existingItems.size() - 1),
+                maxItems, false);
+    }
+
+    /**
+     * Create a {@link PlayQueue} containing up to {@code maxItems} related streams using a
+     * sliding-window anti-repeat check and optional music-focused filtering.
+     *
+     * @param info          currently playing stream
+     * @param existingItems existing items in the queue
+     * @param currentIndex  current playing index in {@code existingItems}
+     * @param maxItems      maximum number of items to include in the batch
+     * @param musicFocused  when {@code true}, prefers music-length tracks and skips shorts/long mixes
+     *                      when alternatives exist
+     * @return {@link PlayQueue} with the next batch of streams to queue, or {@code null} if none
+     */
+    @Nullable
+    public static PlayQueue autoQueueOf(@NonNull final StreamInfo info,
+                                        @NonNull final List<PlayQueueItem> existingItems,
+                                        final int currentIndex,
+                                        final int maxItems,
+                                        final boolean musicFocused) {
+        return autoQueueFromItems(info.getRelatedItems(), existingItems, currentIndex,
+                maxItems, musicFocused);
+    }
+
+    /**
+     * Build an auto-queued {@link PlayQueue} from a list of {@link InfoItem}s (e.g. related
+     * streams or channel tab items) with sliding-window deduplication and music-aware filtering.
+     *
+     * @param candidateItems candidate items to pick from
+     * @param existingItems  existing items in the queue
+     * @param currentIndex   current playing index in {@code existingItems}
+     * @param maxItems       maximum number of items to include in the batch
+     * @param musicFocused   whether to prefer music-length durations
+     * @return {@link PlayQueue} with the selected batch, or {@code null} if none
+     */
+    @Nullable
+    public static PlayQueue autoQueueFromItems(@Nullable final List<InfoItem> candidateItems,
+                                               @NonNull final List<PlayQueueItem> existingItems,
+                                               final int currentIndex,
+                                               final int maxItems,
+                                               final boolean musicFocused) {
+        if (maxItems <= 0 || Utils.isNullOrEmpty(candidateItems)) {
             return null;
         }
 
-        if (relatedItems.get(0) instanceof StreamInfoItem
-                && !urls.contains(relatedItems.get(0).getUrl())) {
-            return getAutoQueuedSinglePlayQueue((StreamInfoItem) relatedItems.get(0));
-        }
+        final int safeIndex = Math.max(0, Math.min(currentIndex, existingItems.size()));
+        final int windowStart = Math.max(0, safeIndex - RECENT_HISTORY_EXCLUSION_WINDOW);
+        final Set<String> excludedUrls = existingItems
+                .subList(windowStart, existingItems.size())
+                .stream()
+                .map(PlayQueueItem::getUrl)
+                .collect(Collectors.toSet());
 
-        final List<StreamInfoItem> autoQueueItems = new ArrayList<>();
-        for (final InfoItem item : relatedItems) {
-            if (item instanceof StreamInfoItem && !urls.contains(item.getUrl())) {
-                autoQueueItems.add((StreamInfoItem) item);
+        final List<StreamInfoItem> preferred = new ArrayList<>();
+        final List<StreamInfoItem> fallback = new ArrayList<>();
+        for (final InfoItem item : candidateItems) {
+            if (!(item instanceof StreamInfoItem)) {
+                continue;
+            }
+            final StreamInfoItem streamItem = (StreamInfoItem) item;
+            if (isLiveStream(streamItem.getStreamType())
+                    || !excludedUrls.add(streamItem.getUrl())) {
+                continue;
+            }
+            if (!musicFocused || isMusicLengthTrack(streamItem)) {
+                preferred.add(streamItem);
+            } else {
+                fallback.add(streamItem);
             }
         }
 
-        Collections.shuffle(autoQueueItems);
-        return autoQueueItems.isEmpty()
-                ? null : getAutoQueuedSinglePlayQueue(autoQueueItems.get(0));
+        final List<StreamInfoItem> pool = !preferred.isEmpty() ? preferred : fallback;
+        if (pool.isEmpty()) {
+            return null;
+        }
+
+        final List<StreamInfoItem> batch = new ArrayList<>(Math.min(maxItems, pool.size()));
+        batch.add(pool.get(0));
+        if (pool.size() > 1 && batch.size() < maxItems) {
+            final List<StreamInfoItem> rest = new ArrayList<>(pool.subList(1, pool.size()));
+            Collections.shuffle(rest);
+            for (final StreamInfoItem item : rest) {
+                if (batch.size() >= maxItems) {
+                    break;
+                }
+                batch.add(item);
+            }
+        }
+
+        return getAutoQueuedPlayQueue(batch);
+    }
+
+    private static boolean isLiveStream(@Nullable final StreamType streamType) {
+        return streamType == StreamType.LIVE_STREAM
+                || streamType == StreamType.AUDIO_LIVE_STREAM;
+    }
+
+    private static boolean isMusicLengthTrack(@NonNull final StreamInfoItem item) {
+        final long duration = item.getDuration();
+        return duration <= 0
+                || (duration >= MIN_MUSIC_DURATION_SECONDS
+                && duration <= MAX_MUSIC_DURATION_SECONDS);
     }
 
     // endregion
@@ -394,11 +485,13 @@ public final class PlayerHelper {
                 .getBoolean(context.getString(R.string.use_inexact_seek_key), false);
     }
 
-    private static SinglePlayQueue getAutoQueuedSinglePlayQueue(
-            final StreamInfoItem streamInfoItem) {
-        final SinglePlayQueue singlePlayQueue = new SinglePlayQueue(streamInfoItem);
-        Objects.requireNonNull(singlePlayQueue.getItem()).setAutoQueued(true);
-        return singlePlayQueue;
+    private static SinglePlayQueue getAutoQueuedPlayQueue(
+            @NonNull final List<StreamInfoItem> streamInfoItems) {
+        final SinglePlayQueue playQueue = new SinglePlayQueue(streamInfoItems, 0);
+        for (final PlayQueueItem item : playQueue.getStreams()) {
+            item.setAutoQueued(true);
+        }
+        return playQueue;
     }
 
     // endregion

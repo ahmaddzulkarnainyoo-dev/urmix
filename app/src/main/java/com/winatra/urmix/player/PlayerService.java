@@ -23,7 +23,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.support.v4.media.MediaBrowserCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
@@ -72,6 +75,12 @@ public final class PlayerService extends MediaBrowserServiceCompat {
 
     @Nullable
     private Player player;
+
+    private final Handler sleepTimerHandler = new Handler(Looper.getMainLooper());
+    @Nullable
+    private Runnable sleepTimerRunnable;
+    private long sleepTimerDeadline;
+    private boolean sleepAfterCurrentTrack;
 
     private final IBinder mBinder = new PlayerService.LocalBinder(this);
 
@@ -196,7 +205,8 @@ public final class PlayerService extends MediaBrowserServiceCompat {
     @Override
     public void onTaskRemoved(final Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        if (player != null && !player.videoPlayerSelected()) {
+        if (player != null
+                && (!player.videoPlayerSelected() || player.audioFirstModeSelected())) {
             return;
         }
         onDestroy();
@@ -219,6 +229,7 @@ public final class PlayerService extends MediaBrowserServiceCompat {
     }
 
     private void cleanup() {
+        cancelSleepTimer();
         if (player != null) {
             if (onPlayerStartedOrStopped != null) {
                 // notify that the player is being destroyed
@@ -234,6 +245,56 @@ public final class PlayerService extends MediaBrowserServiceCompat {
         // Should already be handled by NotificationUtil.cancelNotificationAndStopForeground() in
         // NotificationPlayerUi, but let's make sure that the foreground service is stopped.
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+    }
+
+    public void setSleepTimer(final long durationMillis) {
+        cancelSleepTimer();
+        if (durationMillis <= 0) {
+            return;
+        }
+        sleepTimerDeadline = SystemClock.elapsedRealtime() + durationMillis;
+        sleepTimerRunnable = () -> {
+            sleepTimerRunnable = null;
+            sleepTimerDeadline = 0;
+            if (player != null) {
+                player.pause();
+            }
+        };
+        sleepTimerHandler.postDelayed(sleepTimerRunnable, durationMillis);
+    }
+
+    public void setSleepTimerAfterCurrentTrack() {
+        cancelSleepTimer();
+        sleepAfterCurrentTrack = true;
+    }
+
+    public void cancelSleepTimer() {
+        if (sleepTimerRunnable != null) {
+            sleepTimerHandler.removeCallbacks(sleepTimerRunnable);
+            sleepTimerRunnable = null;
+        }
+        sleepTimerDeadline = 0;
+        sleepAfterCurrentTrack = false;
+    }
+
+    public long getSleepTimerRemainingMillis() {
+        return sleepTimerDeadline == 0 ? 0
+                : Math.max(0, sleepTimerDeadline - SystemClock.elapsedRealtime());
+    }
+
+    public boolean isSleepTimerAfterCurrentTrack() {
+        return sleepAfterCurrentTrack;
+    }
+
+    public boolean stopAfterCurrentTrack() {
+        if (!sleepAfterCurrentTrack) {
+            return false;
+        }
+        cancelSleepTimer();
+        if (player != null) {
+            player.pause();
+        }
+        return true;
     }
 
     /**
