@@ -2191,7 +2191,7 @@ public final class Player implements PlaybackListener, Listener {
                             }
                             return ExtractorHelper.getChannelTab(
                                             serviceId, channelInfo.getTabs().get(0), false)
-                                    .map(org.schabi.newpipe.extractor.Info::getRelatedItems);
+                                    .map(channelTabInfo -> channelTabInfo.getRelatedItems());
                         })
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
