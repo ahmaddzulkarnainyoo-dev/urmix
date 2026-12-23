@@ -25,6 +25,7 @@ import com.winatra.urmix.util.ServiceHelper
 import com.winatra.urmix.util.network.NetworkStateObserver
 import com.winatra.urmix.view.OfflineBannerHelper
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import java.util.Calendar
@@ -149,7 +150,7 @@ class HomeFragment : Fragment() {
         if (artworkUrl.isNullOrBlank() || artworkUrl == lastAuraUrl) return
         lastAuraUrl = artworkUrl
         disposables.add(
-            io.reactivex.rxjava3.core.Single.fromCallable {
+            Maybe.fromCallable {
                 val bmp = com.winatra.urmix.util.image.CoilHelper
                     .loadBitmapBlocking(appCtx, artworkUrl)
                     ?: return@fromCallable null
@@ -159,9 +160,7 @@ class HomeFragment : Fragment() {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ color ->
                     val b = _binding ?: return@subscribe
-                    if (color != null) {
-                        UrmixMotion.applyDynamicAuraTint(b.homeAmbientAura, color)
-                    }
+                    UrmixMotion.applyDynamicAuraTint(b.homeAmbientAura, color)
                 }, { /* Keep default Obsidian Blue aura on failure */ })
         )
     }
