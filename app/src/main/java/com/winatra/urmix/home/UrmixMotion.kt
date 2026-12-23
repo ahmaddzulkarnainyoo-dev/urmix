@@ -37,6 +37,7 @@ object UrmixMotion {
                         .setInterpolator(decelerate)
                         .start()
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate()
                         .scaleX(1f)
