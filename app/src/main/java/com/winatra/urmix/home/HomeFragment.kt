@@ -28,7 +28,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import java.util.Calendar
-import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
 
@@ -120,7 +119,7 @@ class HomeFragment : Fragment() {
     private fun bindServicePill() {
         val ctx = context ?: return
         val serviceName = runCatching {
-            NewPipe.getNameOfService(ServiceHelper.getSelectedServiceId(ctx))
+            ServiceHelper.getNameOfServiceById(ServiceHelper.getSelectedServiceId(ctx))
         }.getOrNull()
         binding.homeServicePill.text = if (!serviceName.isNullOrBlank()) {
             getString(R.string.home_service_pill_format, serviceName)
