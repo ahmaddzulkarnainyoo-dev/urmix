@@ -286,18 +286,17 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onDrawerSlide(final View drawerView, final float slideOffset) {
-                // Subtle luxury parallax & scale on main content + drawer header
+                // Subtle luxury parallax & scale on unified main content + drawer header
                 final float clamped = Math.max(0f, Math.min(1f, slideOffset));
                 final float contentShift = clamped * 24f;
                 final float contentScale = 1f - (0.015f * clamped);
 
-                mainBinding.fragmentHolder.setTranslationX(contentShift);
-                mainBinding.fragmentHolder.setScaleX(contentScale);
-                mainBinding.fragmentHolder.setScaleY(contentScale);
-
-                toolbarLayoutBinding.getRoot().setTranslationX(contentShift);
-                toolbarLayoutBinding.getRoot().setScaleX(contentScale);
-                toolbarLayoutBinding.getRoot().setScaleY(contentScale);
+                final View contentContainer = mainBinding.getRoot().getChildAt(0);
+                if (contentContainer != null && contentContainer != drawerView) {
+                    contentContainer.setTranslationX(contentShift);
+                    contentContainer.setScaleX(contentScale);
+                    contentContainer.setScaleY(contentScale);
+                }
 
                 drawerHeaderBinding.drawerHeaderBrandGroup
                         .setTranslationX((1f - clamped) * -24f);
@@ -316,12 +315,12 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onDrawerClosed(final View drawerView) {
-                mainBinding.fragmentHolder.setTranslationX(0f);
-                mainBinding.fragmentHolder.setScaleX(1f);
-                mainBinding.fragmentHolder.setScaleY(1f);
-                toolbarLayoutBinding.getRoot().setTranslationX(0f);
-                toolbarLayoutBinding.getRoot().setScaleX(1f);
-                toolbarLayoutBinding.getRoot().setScaleY(1f);
+                final View contentContainer = mainBinding.getRoot().getChildAt(0);
+                if (contentContainer != null && contentContainer != drawerView) {
+                    contentContainer.setTranslationX(0f);
+                    contentContainer.setScaleX(1f);
+                    contentContainer.setScaleY(1f);
+                }
 
                 if (servicesShown) {
                     toggleServices();
@@ -355,6 +354,7 @@ public class MainActivity extends AppCompatActivity {
             );
             return insets;
         });
+        ViewCompat.requestApplyInsets(drawerLayoutBinding.navigation);
     }
 
     /**

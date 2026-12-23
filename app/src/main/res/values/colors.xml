@@ -18,6 +18,18 @@
     <color name="urmix_hero_border">#334A77</color>
     <color name="urmix_card_border">#14FFFFFF</color>
 
+    <!-- URMIX Home Obsidian Blue Hi-Fi tokens -->
+    <color name="urmix_home_bg_canvas">#080C15</color>
+    <color name="urmix_home_aura_top">#381A56DB</color>
+    <color name="urmix_home_aura_mid">#16102247</color>
+    <color name="urmix_home_glass_bg">#B3111829</color>
+    <color name="urmix_home_glass_elevated">#CC162038</color>
+    <color name="urmix_home_glass_border">#1EFFFFFF</color>
+    <color name="urmix_home_accent_soft">#60A5FA</color>
+    <color name="urmix_home_text_title">#F3F6FC</color>
+    <color name="urmix_home_text_muted">#8C97AB</color>
+    <color name="urmix_home_skeleton_base">#131B2E</color>
+
     <!-- URMIX luxury splash palette (Obsidian Blue Hi-Fi) -->
     <color name="urmix_splash_bg_deep">#060911</color>
     <color name="urmix_splash_bg_mid">#0C1426</color>

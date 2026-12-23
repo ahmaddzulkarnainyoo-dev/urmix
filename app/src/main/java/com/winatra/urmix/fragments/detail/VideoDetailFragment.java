@@ -252,6 +252,13 @@ public final class VideoDetailFragment
                                   final boolean playAfterConnect) {
         player = connectedPlayer;
 
+        if (url == null && player.isStopped() && !playAfterConnect) {
+            if (bottomSheetBehavior != null) {
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+            }
+            return;
+        }
+
         // It will do nothing if the player is not in fullscreen mode
         hideSystemUiIfNeeded();
 
@@ -1447,7 +1454,7 @@ public final class VideoDetailFragment
     }
 
     private void animatePlayerCoverTransition() {
-        if (!isAudioFirstPlayerMode()) {
+        if (!isPlayerAvailable() || !isAudioFirstPlayerMode()) {
             return;
         }
 
@@ -2474,6 +2481,13 @@ public final class VideoDetailFragment
                         cleanUp();
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
+                        // The placeholder mini-player has no detail URL; don't let it expand
+                        // into an empty screen before an external player has connected.
+                        if (url == null && (!isPlayerAvailable() || player.isStopped())) {
+                            updateBottomSheetState(BottomSheetBehavior.STATE_COLLAPSED);
+                            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                            return;
+                        }
                         moveFocusToMainFragment(false);
                         manageSpaceAtTheBottom(false);
 

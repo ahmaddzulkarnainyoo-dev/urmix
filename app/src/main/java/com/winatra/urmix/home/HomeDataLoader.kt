@@ -113,6 +113,7 @@ class HomeDataLoader(
                 )
             }
             itemBinding.quickPlayThumbnail.scaleType = ImageView.ScaleType.CENTER_CROP
+            UrmixMotion.attachSpringPress(itemBinding.root, 0.96f)
             itemBinding.root.setOnClickListener { playQuickTile(tile) }
             val params = GridLayout.LayoutParams().apply {
                 width = 0
@@ -187,7 +188,7 @@ class HomeDataLoader(
                     callbacks.madeForYou().submitList(items)
                     callbacks.binding()?.let { binding ->
                         val visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-                        binding.homeMadeForYouTitle.visibility = visibility
+                        binding.homeMadeForYouHeader.visibility = visibility
                         binding.homeMadeForYouList.visibility = visibility
                     }
                     updateEmptyState()
@@ -196,7 +197,7 @@ class HomeDataLoader(
     }
     fun loadTrendingAudio() {
         val appContext = callbacks.appContext() ?: return
-        showTrendingStatus(R.string.home_trending_loading, false)
+        showTrendingLoading()
         disposables.add(
             Observable.fromCallable {
                 val serviceId = com.winatra.urmix.util.ServiceHelper
@@ -234,9 +235,22 @@ class HomeDataLoader(
         )
     }
 
-    private fun showTrendingStatus(message: Int, canRetry: Boolean) {
+    private fun showTrendingLoading() {
         callbacks.binding()?.let { binding ->
             binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingList.visibility = View.GONE
+            binding.homeTrendingStatusContainer.visibility = View.GONE
+            binding.homeTrendingSkeleton.visibility = View.VISIBLE
+            fragment.startTrendingShimmer()
+        }
+    }
+
+    private fun showTrendingStatus(message: Int, canRetry: Boolean) {
+        fragment.stopTrendingShimmer()
+        callbacks.binding()?.let { binding ->
+            UrmixMotion.crossfadeTransition(binding.homeContentRoot)
+            binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingSkeleton.visibility = View.GONE
             binding.homeTrendingList.visibility = View.GONE
             binding.homeTrendingStatus.text = fragment.getString(message)
             binding.homeTrendingStatusContainer.visibility = View.VISIBLE
@@ -245,9 +259,12 @@ class HomeDataLoader(
     }
 
     private fun showTrendingItems(items: List<StreamInfoItem>) {
+        fragment.stopTrendingShimmer()
         callbacks.trending().submitList(items)
         callbacks.binding()?.let { binding ->
+            UrmixMotion.crossfadeTransition(binding.homeContentRoot)
             binding.homeTrendingTitle.visibility = View.VISIBLE
+            binding.homeTrendingSkeleton.visibility = View.GONE
             binding.homeTrendingList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
             binding.homeTrendingStatusContainer.visibility = View.GONE
         }

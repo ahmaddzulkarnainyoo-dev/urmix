@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- URMIX quick-play tile (blueprint v2 §3.1): 2-column Spotify shortcut card. -->
+<!-- URMIX quick-play glass tile: 2-column Obsidian Blue shortcut card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="64dp"
     android:layout_gravity="fill_horizontal"
-    android:background="@drawable/bg_home_card"
+    android:background="@drawable/bg_home_glass_tile"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:elevation="@dimen/urmix_card_elevation"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:padding="4dp">
 
     <ImageView
         android:id="@+id/quick_play_thumbnail"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:background="@drawable/bg_home_thumbnail_rounded"
         android:clipToOutline="true"
         android:scaleType="centerCrop"
@@ -29,11 +29,12 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:ellipsize="end"
+        android:lineSpacingExtra="1dp"
         android:maxLines="2"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
-        android:textColor="@color/urmix_text_primary"
-        android:textSize="13sp"
+        android:textColor="@color/urmix_home_text_title"
+        android:textSize="12.5sp"
         android:textStyle="bold"
         tools:text="Liked Songs" />
 </LinearLayout>

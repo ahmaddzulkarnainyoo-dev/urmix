@@ -8,6 +8,7 @@ package com.winatra.urmix.home
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import android.animation.Animator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,12 +21,14 @@ import com.winatra.urmix.databinding.FragmentHomeBinding
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.util.ExtractorHelper
 import com.winatra.urmix.util.NavigationHelper
+import com.winatra.urmix.util.ServiceHelper
 import com.winatra.urmix.util.network.NetworkStateObserver
 import com.winatra.urmix.view.OfflineBannerHelper
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import java.util.Calendar
+import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
 
@@ -40,6 +43,8 @@ class HomeFragment : Fragment() {
     // FASE 5 §12.2: offline banner + reconnect retry for the cached sections.
     private lateinit var networkObserver: NetworkStateObserver
     private lateinit var offlineBanner: OfflineBannerHelper
+    private var ambientAnimator: Animator? = null
+    private var shimmerAnimator: Animator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,12 +58,17 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.homeGreeting.text = greetingText()
+        bindServicePill()
+        setupQuickActions()
+        ambientAnimator = UrmixMotion.startAmbientBreathing(binding.homeAmbientAura)
+
         madeForYouAdapter = HomeCarouselAdapter(::playStream)
         trendingAdapter = HomeCarouselAdapter(::playStream)
         // Podcast home section is temporarily disabled.
         podcastAdapter = HomeCarouselAdapter(::playStream)
         setupCarousel(binding.homeMadeForYouList, madeForYouAdapter)
         setupCarousel(binding.homeTrendingList, trendingAdapter)
+        UrmixMotion.attachSpringPress(binding.homeTrendingRetry, 0.95f)
         binding.homeTrendingRetry.setOnClickListener {
             if (isOnlineNow()) HomeDataLoader(this, disposables, callbacks()).loadTrendingAudio()
         }
@@ -72,12 +82,15 @@ class HomeFragment : Fragment() {
             onOffline = { showOfflineBanner() }
         )
         networkObserver.start()
-        binding.homeLoading.visibility = View.VISIBLE
+        binding.homeLoading.visibility = View.GONE
         binding.homeEmpty.visibility = View.GONE
         HomeDataLoader(this, disposables, callbacks()).loadAll()
     }
 
     override fun onDestroyView() {
+        ambientAnimator?.cancel()
+        ambientAnimator = null
+        stopTrendingShimmer()
         // Guarded: the view can be torn down before the observer/banner were
         // created if view creation failed halfway through.
         if (::networkObserver.isInitialized) {
@@ -89,6 +102,63 @@ class HomeFragment : Fragment() {
         disposables.clear()
         _binding = null
         super.onDestroyView()
+    }
+
+    fun startTrendingShimmer() {
+        val b = _binding ?: return
+        if (shimmerAnimator == null) {
+            shimmerAnimator = UrmixMotion.startShimmerPulse(b.homeTrendingSkeleton)
+        }
+    }
+
+    fun stopTrendingShimmer() {
+        shimmerAnimator?.cancel()
+        shimmerAnimator = null
+        _binding?.homeTrendingSkeleton?.alpha = 1f
+    }
+
+    private fun bindServicePill() {
+        val ctx = context ?: return
+        val serviceName = runCatching {
+            NewPipe.getNameOfService(ServiceHelper.getSelectedServiceId(ctx))
+        }.getOrNull()
+        binding.homeServicePill.text = if (!serviceName.isNullOrBlank()) {
+            getString(R.string.home_service_pill_format, serviceName)
+        } else {
+            getString(R.string.home_eyebrow)
+        }
+        UrmixMotion.attachSpringPress(binding.homeServicePill, 0.96f)
+        binding.homeServicePill.setOnClickListener { openSearch() }
+    }
+
+    private fun setupQuickActions() {
+        listOf(
+            binding.homeChipSearch,
+            binding.homeChipLibrary,
+            binding.homeChipRefresh,
+            binding.homeEmptyCtaSearch,
+            binding.homeEmptyCtaLibrary
+        ).forEach { UrmixMotion.attachSpringPress(it, 0.95f) }
+
+        binding.homeChipSearch.setOnClickListener { openSearch() }
+        binding.homeEmptyCtaSearch.setOnClickListener { openSearch() }
+        binding.homeChipLibrary.setOnClickListener { openBookmarks() }
+        binding.homeEmptyCtaLibrary.setOnClickListener { openBookmarks() }
+        binding.homeChipRefresh.setOnClickListener {
+            bindServicePill()
+            reloadContent()
+        }
+    }
+
+    private fun openSearch() {
+        val fm = activity?.supportFragmentManager ?: return
+        val serviceId = ServiceHelper.getSelectedServiceId(requireContext())
+        NavigationHelper.openSearchFragment(fm, serviceId, "")
+    }
+
+    private fun openBookmarks() {
+        val fm = activity?.supportFragmentManager ?: return
+        NavigationHelper.openBookmarksFragment(fm)
     }
 
     fun showOfflineBanner() {

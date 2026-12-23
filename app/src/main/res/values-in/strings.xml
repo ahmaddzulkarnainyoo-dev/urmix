@@ -892,6 +892,14 @@
     <string name="home_playback_error">Lagu tidak bisa diputar. Coba lagi sebentar lagi.</string>
     <string name="home_podcasting">Podcast</string>
     <string name="home_empty">Belum ada apa-apa di sini. Coba lihat koleksi atau yang sedang trending.</string>
+    <string name="home_chip_search">Cari musik</string>
+    <string name="home_chip_library">Koleksi</string>
+    <string name="home_chip_refresh">Muat ulang</string>
+    <string name="home_discovery_title">Ruang musikmu sudah siap</string>
+    <string name="home_discovery_subtitle">Cari lagu atau musisi favoritmu, atau buka koleksi tersimpan untuk mulai mengisi beranda ini.</string>
+    <string name="home_discovery_cta_search">Cari Lagu</string>
+    <string name="home_discovery_cta_library">Lihat Koleksi</string>
+    <string name="home_service_pill_format">%1$s  •  Aktif</string>
     <string name="urmix_attribution">URMIX dibangun di atas kode dan engine open-source NewPipe. URMIX merupakan fork independen yang dikembangkan sepenuhnya oleh WINATRA, bukan aplikasi resmi NewPipe. Komponen NewPipe mengikuti lisensi GPL-3.0-or-later.</string>
     <string name="liked_songs_playlist_name">Lagu Disukai</string>
     <string name="liked_songs_playlist_summary">Playlist khusus untuk trek yang kamu sukai</string>

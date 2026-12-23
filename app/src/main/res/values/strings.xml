@@ -53,6 +53,14 @@
     <string name="home_playback_error">Couldn’t start this track. Try again in a moment.</string>
     <string name="home_podcasting">Podcasts</string>
     <string name="home_empty">Nothing here yet — explore your collection or see what’s trending.</string>
+    <string name="home_chip_search">Search music</string>
+    <string name="home_chip_library">Bookmarks</string>
+    <string name="home_chip_refresh">Refresh</string>
+    <string name="home_discovery_title">Your music stage is ready</string>
+    <string name="home_discovery_subtitle">Search for an artist or track, or open your saved bookmarks to fill your home feed.</string>
+    <string name="home_discovery_cta_search">Explore Music</string>
+    <string name="home_discovery_cta_library">Open Bookmarks</string>
+    <string name="home_service_pill_format">%1$s  •  Active</string>
     <!-- URMIX attribution (blueprint v2 §8) -->
     <string name="urmix_attribution">URMIX is built on the open-source code and engine of NewPipe. URMIX is an independent fork developed entirely by WINATRA, not an official NewPipe app. NewPipe components are licensed under GPL-3.0-or-later.</string>
     <string name="tab_bookmarks">Bookmarked Playlists</string>

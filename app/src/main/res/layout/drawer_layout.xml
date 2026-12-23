@@ -1,82 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.navigation.NavigationView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/navigation"
     android:layout_width="@dimen/urmix_drawer_width"
     android:layout_height="match_parent"
     android:layout_gravity="start"
     android:background="@drawable/bg_drawer_surface"
-    android:clipChildren="false"
-    android:clipToOutline="true"
-    android:fitsSystemWindows="false"
-    app:elevation="16dp"
-    app:insetForeground="@android:color/transparent">
+    android:clickable="true"
+    android:elevation="16dp"
+    android:focusable="true"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/drawer_content_container"
+    <include
+        android:id="@+id/drawer_header"
+        layout="@layout/drawer_header" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/drawer_recycler_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        android:scrollbars="none" />
+
+    <!-- Subtle Luxury Footer -->
+    <LinearLayout
+        android:id="@+id/drawer_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <include
-            android:id="@+id/drawer_header"
-            layout="@layout/drawer_header" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/drawer_recycler_view"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingTop="8dp"
-            android:paddingBottom="12dp"
-            android:scrollbars="none" />
+            android:layout_height="1dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:background="@color/urmix_drawer_divider" />
 
-        <!-- Subtle Luxury Footer -->
         <LinearLayout
-            android:id="@+id/drawer_footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="14dp">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:background="@color/urmix_drawer_divider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="20dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="14dp">
+                android:layout_weight="1"
+                android:letterSpacing="0.08"
+                android:text="URMIX"
+                android:textColor="@color/urmix_drawer_section_text"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.08"
-                    android:text="URMIX"
-                    android:textColor="@color/urmix_drawer_section_text"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
-
-                <TextView
-                    android:id="@+id/drawer_footer_version"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/urmix_splash_footer"
-                    android:textSize="11sp"
-                    tools:text="v1.0.0" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/drawer_footer_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/urmix_splash_footer"
+                android:textSize="11sp"
+                tools:text="v1.0.0" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.navigation.NavigationView>
+
+</LinearLayout>
