@@ -250,10 +250,28 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
 
         @ColorInt final int iconColor = bottom
                 ? ThemeHelper.resolveColorFromAttr(requireContext(), android.R.attr.colorAccent)
-                : Color.WHITE;
-        tabLayout.setTabRippleColor(ColorStateList.valueOf(iconColor).withAlpha(32));
-        tabLayout.setTabIconTint(ColorStateList.valueOf(iconColor));
-        tabLayout.setSelectedTabIndicatorColor(iconColor);
+                : androidx.core.content.ContextCompat.getColor(
+                        requireContext(), R.color.urmix_home_text_title);
+        @ColorInt final int mutedIconColor = androidx.core.content.ContextCompat.getColor(
+                requireContext(), R.color.urmix_home_text_muted);
+        @ColorInt final int indicatorColor = bottom
+                ? iconColor
+                : androidx.core.content.ContextCompat.getColor(
+                        requireContext(), R.color.urmix_home_accent_soft);
+
+        final ColorStateList iconTint = bottom
+                ? ColorStateList.valueOf(iconColor)
+                : new ColorStateList(
+                        new int[][]{
+                                new int[]{android.R.attr.state_selected},
+                                new int[]{}
+                        },
+                        new int[]{iconColor, mutedIconColor}
+                );
+
+        tabLayout.setTabRippleColor(ColorStateList.valueOf(indicatorColor).withAlpha(36));
+        tabLayout.setTabIconTint(iconTint);
+        tabLayout.setSelectedTabIndicatorColor(indicatorColor);
     }
 
     @Override

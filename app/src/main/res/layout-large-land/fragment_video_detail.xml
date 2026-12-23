@@ -182,10 +182,10 @@
                         <com.winatra.urmix.views.NewPipeTextView
                             android:id="@+id/detail_video_title_view"
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_marginEnd="30dp"
                             android:ellipsize="end"
-                            android:maxLines="1"
+                            android:maxLines="2"
                             android:paddingTop="12dp"
                             android:paddingBottom="8dp"
                             android:textAppearance="?android:attr/textAppearanceLarge"
@@ -599,7 +599,7 @@
                 android:id="@+id/view_pager"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingBottom="48dp"
+                android:paddingBottom="72dp"
                 app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
             <com.google.android.material.tabs.TabLayout

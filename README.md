@@ -1,6 +1,6 @@
-<p align="center"><a href="https://winatra.com/urmix"><img src="assets/new_pipe_icon_5.png" width="150"></a></p>
+<p align="center"><a href="https://winatra.com/urmix"><img src="aset_winatra/urmix_logo.svg" width="180" alt="URMIX logo"></a></p>
 <h2 align="center"><b>URMIX</b></h2>
-<h4 align="center">A libre lightweight streaming front-end for Android. Developed by WINATRA, built on NewPipe Core.</h4>
+<h4 align="center">Your media, your mix. A free and open-source streaming app for Android, developed by WINATRA.</h4>
 
 <p align="center">
 <a href="https://www.gnu.org/licenses/gpl-3.0" alt="License: GPLv3"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg"></a>
@@ -43,7 +43,7 @@ URMIX fetches the required data from the official API of the service you're usin
 
 Neither the app nor the extractor use any proprietary libraries or frameworks, such as Google Play Services. This means URMIX works on devices or custom ROMs that do not have Google apps installed.
 
-URMIX is a transparent fork of [NewPipe](https://github.com/TeamNewPipe/NewPipe) (GPLv3): the streaming core, extraction layer and much of the architecture are NewPipe's work, rebranded and extended by WINATRA.
+URMIX is an independently branded continuation of the [NewPipe](https://github.com/TeamNewPipe/NewPipe) open-source project. It has its own URMIX identity and features while retaining and extending upstream code; see the license below for attribution to the original contributors.
 
 ### Features
 
@@ -86,7 +86,7 @@ If you like URMIX, you're welcome to send a donation via [Saweria](https://sawer
 
 ## Privacy Policy
 
-URMIX aims to provide a private, anonymous experience for using web-based media services. The app does not collect any data without your consent. Crash reports are only sent when you explicitly choose to send them. Like NewPipe: no account, no tracking, no Google Play Services.
+URMIX aims to provide a private, anonymous experience for using web-based media services. The app does not collect any data without your consent. Crash reports are only sent when you explicitly choose to send them. No account, no tracking, and no Google Play Services are required.
 
 ## License
 

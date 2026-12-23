@@ -82,10 +82,21 @@ class ErrorActivity : AppCompatActivity() {
 
         errorInfo = IntentCompat.getParcelableExtra(intent, ERROR_INFO, ErrorInfo::class.java)!!
 
-        // important add guru meditation
-        addGuruMeditation()
         // print current time, as zoned ISO8601 timestamp
         currentTimeStamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+
+        binding.errorTechnicalDetailsToggle.setOnClickListener {
+            val showingDetails = binding.errorTechnicalDetails.visibility == android.view.View.VISIBLE
+            binding.errorTechnicalDetails.visibility = if (showingDetails) {
+                android.view.View.GONE
+            } else {
+                android.view.View.VISIBLE
+            }
+            binding.errorTechnicalDetailsToggle.setText(
+                if (showingDetails) R.string.error_show_technical_details
+                else R.string.error_hide_technical_details
+            )
+        }
 
         binding.errorReportEmailButton.setOnClickListener { _ ->
             openPrivacyPolicyDialog(this, "EMAIL")
@@ -258,13 +269,6 @@ class ErrorActivity : AppCompatActivity() {
             Log.e(TAG, "Error while erroring: Could not build markdown", exception)
             return ""
         }
-    }
-
-    private fun addGuruMeditation() {
-        // just an easter egg
-        var text = binding.errorSorryView.text.toString()
-        text += "\n" + getString(R.string.guru_meditation)
-        binding.errorSorryView.text = text
     }
 
     companion object {

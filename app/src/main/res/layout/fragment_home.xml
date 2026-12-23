@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- URMIX Home screen: Obsidian Blue Hi-Fi living home. -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/home_scroll"
+    android:id="@+id/home_swipe_refresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/urmix_home_bg_canvas"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:background="@color/urmix_home_bg_canvas">
 
-    <FrameLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/home_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
-        <!-- Top atmospheric Obsidian Blue glow (borderless) -->
-        <View
-            android:id="@+id/home_ambient_aura"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="260dp"
-            android:background="@drawable/bg_home_ambient_top" />
+            android:layout_height="wrap_content">
+
+            <!-- Top atmospheric Obsidian Blue radial glow (borderless) -->
+            <View
+                android:id="@+id/home_ambient_aura"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:background="@drawable/bg_home_ambient_top" />
 
         <LinearLayout
             android:id="@+id/home_content_root"
@@ -43,17 +49,20 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_home_pill"
                     android:clickable="true"
+                    android:drawablePadding="7dp"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:letterSpacing="0.08"
+                    android:gravity="center_vertical"
+                    android:letterSpacing="0.06"
                     android:paddingStart="12dp"
                     android:paddingTop="5dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="5dp"
                     android:text="@string/home_eyebrow"
-                    android:textColor="@color/urmix_home_accent_soft"
+                    android:textColor="@color/urmix_home_text_title"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:drawableStartCompat="@drawable/bg_home_status_dot" />
 
                 <com.winatra.urmix.views.NewPipeTextView
                     android:id="@+id/home_greeting"
@@ -77,14 +86,15 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Quick action chips so the home feels interactive immediately -->
+            <!-- Quick action chips with clear primary vs secondary hierarchy -->
             <HorizontalScrollView
+                android:id="@+id/home_chips_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
                 android:overScrollMode="never"
                 android:paddingStart="20dp"
-                android:paddingTop="10dp"
+                android:paddingTop="12dp"
                 android:paddingEnd="20dp"
                 android:paddingBottom="4dp"
                 android:scrollbars="none">
@@ -98,16 +108,19 @@
                         android:id="@+id/home_chip_search"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:background="@drawable/bg_home_pill"
+                        android:background="@drawable/bg_home_pill_primary"
                         android:clickable="true"
+                        android:drawablePadding="7dp"
                         android:focusable="true"
                         android:gravity="center"
                         android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
+                        android:paddingEnd="18dp"
                         android:text="@string/home_chip_search"
                         android:textColor="@color/urmix_home_text_title"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_search"
+                        app:drawableTint="@color/urmix_home_text_title" />
 
                     <com.winatra.urmix.views.NewPipeTextView
                         android:id="@+id/home_chip_library"
@@ -116,30 +129,17 @@
                         android:layout_marginStart="10dp"
                         android:background="@drawable/bg_home_pill"
                         android:clickable="true"
+                        android:drawablePadding="7dp"
                         android:focusable="true"
                         android:gravity="center"
                         android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
+                        android:paddingEnd="18dp"
                         android:text="@string/home_chip_library"
                         android:textColor="@color/urmix_home_text_title"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/home_chip_refresh"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="10dp"
-                        android:background="@drawable/bg_home_pill"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:text="@string/home_chip_refresh"
-                        android:textColor="@color/urmix_home_text_muted"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_bookmark_white"
+                        app:drawableTint="@color/urmix_home_text_title" />
                 </LinearLayout>
             </HorizontalScrollView>
 
@@ -172,20 +172,39 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <!-- Trending Music -->
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/home_trending_title"
+            <!-- Trending Music Header with inline refresh icon -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityHeading="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="20dp"
                 android:paddingTop="24dp"
-                android:paddingEnd="20dp"
-                android:text="@string/home_trending_audio"
-                android:textColor="@color/urmix_home_text_title"
-                android:textSize="19sp"
-                android:textStyle="bold"
-                android:visibility="visible" />
+                android:paddingEnd="14dp">
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/home_trending_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/home_trending_audio"
+                    android:textColor="@color/urmix_home_text_title"
+                    android:textSize="19sp"
+                    android:textStyle="bold"
+                    android:visibility="visible" />
+
+                <ImageButton
+                    android:id="@+id/home_trending_refresh"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/home_chip_refresh"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    app:tint="@color/urmix_home_text_muted" />
+            </LinearLayout>
 
             <!-- Shimmer skeleton while trending is loading -->
             <LinearLayout
@@ -217,19 +236,30 @@
                 android:background="@drawable/bg_home_glass_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
+                android:paddingStart="14dp"
                 android:paddingTop="14dp"
                 android:paddingEnd="14dp"
                 android:paddingBottom="14dp"
                 android:visibility="gone"
                 tools:visibility="visible">
 
+                <ImageView
+                    android:id="@+id/home_trending_status_icon"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_home_pill"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_music_note"
+                    app:tint="@color/urmix_home_accent_soft" />
+
                 <com.winatra.urmix.views.NewPipeTextView
                     android:id="@+id/home_trending_status"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:lineSpacingMultiplier="1.2"
+                    android:lineSpacingMultiplier="1.25"
                     android:textColor="@color/urmix_home_text_muted"
                     android:textSize="13sp"
                     tools:text="Musik trending belum tersedia dari layanan ini." />
@@ -239,13 +269,31 @@
                     style="@style/Widget.AppCompat.Button.Borderless"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="10dp"
                     android:background="@drawable/bg_home_pill_primary"
                     android:minWidth="0dp"
                     android:minHeight="36dp"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
                     android:text="@string/home_trending_retry"
+                    android:textAllCaps="false"
+                    android:textColor="@color/urmix_home_text_title"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/home_trending_explore"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_home_pill"
+                    android:minWidth="0dp"
+                    android:minHeight="36dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/home_discovery_cta_search"
                     android:textAllCaps="false"
                     android:textColor="@color/urmix_home_text_title"
                     android:textSize="12sp"
@@ -413,6 +461,7 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
-</androidx.core.widget.NestedScrollView>
+            </LinearLayout>
+        </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

@@ -44,6 +44,8 @@ class HomeFragment : Fragment() {
     private lateinit var offlineBanner: OfflineBannerHelper
     private var ambientAnimator: Animator? = null
     private var shimmerAnimator: Animator? = null
+    private val eqAnimators = mutableListOf<Animator>()
+    private var lastAuraUrl: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -59,7 +61,17 @@ class HomeFragment : Fragment() {
         binding.homeGreeting.text = greetingText()
         bindServicePill()
         setupQuickActions()
+        setupSwipeRefresh()
         ambientAnimator = UrmixMotion.startAmbientBreathing(binding.homeAmbientAura)
+        UrmixMotion.attachScrollParallax(binding.homeScroll, binding.homeAmbientAura)
+        UrmixMotion.animateSectionEntrance(
+            listOf(
+                binding.homeServicePill,
+                binding.homeGreeting,
+                binding.homeSubtitle,
+                binding.homeChipsScroll
+            )
+        )
 
         madeForYouAdapter = HomeCarouselAdapter(::playStream)
         trendingAdapter = HomeCarouselAdapter(::playStream)
@@ -68,7 +80,13 @@ class HomeFragment : Fragment() {
         setupCarousel(binding.homeMadeForYouList, madeForYouAdapter)
         setupCarousel(binding.homeTrendingList, trendingAdapter)
         UrmixMotion.attachSpringPress(binding.homeTrendingRetry, 0.95f)
+        UrmixMotion.attachSpringPress(binding.homeTrendingExplore, 0.95f)
+        UrmixMotion.attachSpringPress(binding.homeTrendingRefresh, 0.90f)
         binding.homeTrendingRetry.setOnClickListener {
+            if (isOnlineNow()) HomeDataLoader(this, disposables, callbacks()).loadTrendingAudio()
+        }
+        binding.homeTrendingExplore.setOnClickListener { openSearch() }
+        binding.homeTrendingRefresh.setOnClickListener {
             if (isOnlineNow()) HomeDataLoader(this, disposables, callbacks()).loadTrendingAudio()
         }
         // setupCarousel(binding.homePodcastList, podcastAdapter)
@@ -89,6 +107,7 @@ class HomeFragment : Fragment() {
     override fun onDestroyView() {
         ambientAnimator?.cancel()
         ambientAnimator = null
+        clearEqAnimators()
         stopTrendingShimmer()
         // Guarded: the view can be torn down before the observer/banner were
         // created if view creation failed halfway through.
@@ -116,6 +135,73 @@ class HomeFragment : Fragment() {
         _binding?.homeTrendingSkeleton?.alpha = 1f
     }
 
+    fun registerEqAnimator(animator: Animator) {
+        eqAnimators.add(animator)
+    }
+
+    fun clearEqAnimators() {
+        eqAnimators.forEach { it.cancel() }
+        eqAnimators.clear()
+    }
+
+    fun updateDynamicAura(artworkUrl: String?) {
+        val appCtx = context?.applicationContext ?: return
+        if (artworkUrl.isNullOrBlank() || artworkUrl == lastAuraUrl) return
+        lastAuraUrl = artworkUrl
+        disposables.add(
+            io.reactivex.rxjava3.core.Single.fromCallable {
+                val bmp = com.winatra.urmix.util.image.CoilHelper
+                    .loadBitmapBlocking(appCtx, artworkUrl)
+                    ?: return@fromCallable null
+                extractAccentColor(bmp)
+            }
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({ color ->
+                    val b = _binding ?: return@subscribe
+                    if (color != null) {
+                        UrmixMotion.applyDynamicAuraTint(b.homeAmbientAura, color)
+                    }
+                }, { /* Keep default Obsidian Blue aura on failure */ })
+        )
+    }
+
+    private fun extractAccentColor(bitmap: android.graphics.Bitmap): Int? {
+        val scaled = android.graphics.Bitmap.createScaledBitmap(bitmap, 16, 16, true)
+        val hsv = FloatArray(3)
+        var bestColor: Int? = null
+        var bestScore = 0f
+        for (x in 0 until scaled.width) {
+            for (y in 0 until scaled.height) {
+                val px = scaled.getPixel(x, y)
+                android.graphics.Color.colorToHSV(px, hsv)
+                val sat = hsv[1]
+                val value = hsv[2]
+                // Prefer rich mid-bright hues; avoid washed-out whites or near-blacks.
+                if (value in 0.25f..0.92f && sat > 0.22f) {
+                    val score = sat * value
+                    if (score > bestScore) {
+                        bestScore = score
+                        bestColor = px
+                    }
+                }
+            }
+        }
+        if (scaled !== bitmap) scaled.recycle()
+        return bestColor
+    }
+
+    private fun setupSwipeRefresh() {
+        binding.homeSwipeRefresh.setColorSchemeResources(R.color.urmix_home_accent_soft)
+        binding.homeSwipeRefresh.setProgressBackgroundColorSchemeResource(
+            R.color.urmix_home_glass_elevated
+        )
+        binding.homeSwipeRefresh.setOnRefreshListener {
+            bindServicePill()
+            reloadContent()
+        }
+    }
+
     private fun bindServicePill() {
         val ctx = context ?: return
         val serviceName = runCatching {
@@ -127,14 +213,13 @@ class HomeFragment : Fragment() {
             getString(R.string.home_eyebrow)
         }
         UrmixMotion.attachSpringPress(binding.homeServicePill, 0.96f)
-        binding.homeServicePill.setOnClickListener { openSearch() }
+        binding.homeServicePill.setOnClickListener { reloadContent() }
     }
 
     private fun setupQuickActions() {
         listOf(
             binding.homeChipSearch,
             binding.homeChipLibrary,
-            binding.homeChipRefresh,
             binding.homeEmptyCtaSearch,
             binding.homeEmptyCtaLibrary
         ).forEach { UrmixMotion.attachSpringPress(it, 0.95f) }
@@ -143,10 +228,6 @@ class HomeFragment : Fragment() {
         binding.homeEmptyCtaSearch.setOnClickListener { openSearch() }
         binding.homeChipLibrary.setOnClickListener { openBookmarks() }
         binding.homeEmptyCtaLibrary.setOnClickListener { openBookmarks() }
-        binding.homeChipRefresh.setOnClickListener {
-            bindServicePill()
-            reloadContent()
-        }
     }
 
     private fun openSearch() {

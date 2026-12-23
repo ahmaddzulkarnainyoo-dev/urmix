@@ -64,19 +64,16 @@ class HomeDataLoader(
                 .subscribe({ entries ->
                     val tiles = entries.take(4).map { entry ->
                         val stream = entry.streamEntity
-                        val title = if (stream.uploader.isBlank()) {
-                            stream.title
-                        } else {
-                            "${stream.title}\n${stream.uploader}"
-                        }
                         QuickPlayTile(
-                            title = title,
+                            title = stream.title,
                             artworkUrl = stream.thumbnailUrl,
                             streamUrl = stream.url,
-                            serviceId = stream.serviceId
+                            serviceId = stream.serviceId,
+                            artist = stream.uploader
                         )
                     }
                     renderQuickPlay(tiles)
+                    fragment.updateDynamicAura(tiles.firstOrNull()?.artworkUrl)
                     updateEmptyState()
                 }, { updateEmptyState() })
         )
@@ -84,6 +81,7 @@ class HomeDataLoader(
     fun renderQuickPlay(tiles: List<QuickPlayTile>) {
         val binding = callbacks.binding() ?: return
         val grid = binding.homeQuickPlayGrid
+        fragment.clearEqAnimators()
         // FASE 5 §12.3: cancel pending artwork requests of the old tiles
         // before dropping them so detached views stop doing work.
         for (i in 0 until grid.childCount) {
@@ -99,10 +97,30 @@ class HomeDataLoader(
         binding.homeQuickPlayTitle.visibility = View.VISIBLE
         val context = fragment.requireContext()
         val margin = (8 * context.resources.displayMetrics.density).toInt()
-        tiles.forEach { tile ->
+        val playerHolder = com.winatra.urmix.player.helper.PlayerHolder.getInstance()
+        val playingUrl = playerHolder.currentStreamUrl
+        val isPlayingNow = playerHolder.isPlaying
+        tiles.forEachIndexed { index, tile ->
             val itemBinding =
                 ItemHomeQuickPlayBinding.inflate(fragment.layoutInflater, grid, false)
             itemBinding.quickPlayTitle.text = tile.title
+            itemBinding.quickPlayArtist.text = tile.artist
+            itemBinding.quickPlayArtist.visibility =
+                if (tile.artist.isBlank()) View.GONE else View.VISIBLE
+            val isActiveTile = !playingUrl.isNullOrEmpty() && playingUrl == tile.streamUrl
+            if (isActiveTile) {
+                itemBinding.root.setBackgroundResource(R.drawable.bg_home_glass_tile_active)
+                itemBinding.quickPlayEq.visibility = View.VISIBLE
+                if (isPlayingNow) {
+                    UrmixMotion.startEqualizerBars(
+                        itemBinding.quickPlayEqBar1,
+                        itemBinding.quickPlayEqBar2,
+                        itemBinding.quickPlayEqBar3
+                    )?.let(fragment::registerEqAnimator)
+                }
+            } else {
+                itemBinding.quickPlayEq.visibility = View.GONE
+            }
             val art = tile.artworkUrl
             if (art.isNullOrEmpty()) {
                 itemBinding.quickPlayThumbnail.setImageDrawable(null)
@@ -130,6 +148,7 @@ class HomeDataLoader(
                 LinearLayout.LayoutParams(-1, -2)
             )
             grid.addView(wrapper)
+            UrmixMotion.animateCardEntrance(wrapper, index)
         }
     }
     fun playQuickTile(tile: QuickPlayTile) {
@@ -249,12 +268,14 @@ class HomeDataLoader(
         fragment.stopTrendingShimmer()
         callbacks.binding()?.let { binding ->
             UrmixMotion.crossfadeTransition(binding.homeContentRoot)
+            binding.homeSwipeRefresh.isRefreshing = false
             binding.homeTrendingTitle.visibility = View.VISIBLE
             binding.homeTrendingSkeleton.visibility = View.GONE
             binding.homeTrendingList.visibility = View.GONE
             binding.homeTrendingStatus.text = fragment.getString(message)
             binding.homeTrendingStatusContainer.visibility = View.VISIBLE
             binding.homeTrendingRetry.visibility = if (canRetry) View.VISIBLE else View.GONE
+            binding.homeTrendingExplore.visibility = if (canRetry) View.GONE else View.VISIBLE
         }
     }
 
@@ -263,6 +284,7 @@ class HomeDataLoader(
         callbacks.trending().submitList(items)
         callbacks.binding()?.let { binding ->
             UrmixMotion.crossfadeTransition(binding.homeContentRoot)
+            binding.homeSwipeRefresh.isRefreshing = false
             binding.homeTrendingTitle.visibility = View.VISIBLE
             binding.homeTrendingSkeleton.visibility = View.GONE
             binding.homeTrendingList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
@@ -397,6 +419,7 @@ class HomeDataLoader(
     fun updateEmptyState() {
         val binding = callbacks.binding() ?: return
         binding.homeLoading.visibility = View.GONE
+        binding.homeSwipeRefresh.isRefreshing = false
         val hasContent = callbacks.madeForYou().itemCount > 0 ||
             callbacks.trending().itemCount > 0 ||
             // callbacks.podcast().itemCount > 0 ||

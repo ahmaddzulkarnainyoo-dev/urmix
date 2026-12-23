@@ -218,7 +218,7 @@
     <string name="downloads">Downloads</string>
     <string name="downloads_title">Downloads</string>
     <string name="loading_metadata_title">Loading Metadata…</string>
-    <string name="error_report_title">Error report</string>
+    <string name="error_report_title">Problem report</string>
     <string name="all">All</string>
     <string name="channels">Channels</string>
     <string name="playlists">Playlists</string>
@@ -308,6 +308,9 @@
     <string name="error_report_notification_title">URMIX encountered an error, tap to report</string>
     <string name="error_report_notification_toast">An error occurred, see the notification</string>
     <string name="sorry_string">Sorry, that should not have happened.</string>
+    <string name="error_report_intro">You can review the technical details or send a report to help us investigate.</string>
+    <string name="error_show_technical_details">Show technical details</string>
+    <string name="error_hide_technical_details">Hide technical details</string>
     <string name="error_report_button_text">Report via e-mail</string>
     <string name="copy_for_github">Copy formatted report</string>
     <string name="error_report_open_issue_button_text">Report on GitHub</string>
@@ -964,9 +967,9 @@
     <string name="trending_movies">Trending movies and shows</string>
     <string name="trending_music">Trending music</string>
     <string name="entry_deleted">Entry deleted</string>
-    <string name="player_http_403">HTTP error 403 received from server while playing, likely caused by streaming URL expiration or an IP ban</string>
-    <string name="player_http_invalid_status">HTTP error %1$s received from server while playing</string>
-    <string name="youtube_player_http_403">HTTP error 403 received from server while playing, likely caused by an IP ban or streaming URL deobfuscation issues</string>
+    <string name="player_http_403">The server did not allow this stream to play. Try again later, or send a report if it keeps happening.</string>
+    <string name="player_http_invalid_status">The server could not play this stream (HTTP %1$s). Try again later or send a report if it keeps happening.</string>
+    <string name="youtube_player_http_403">YouTube did not allow this stream to play. Try again later, or send a report if it keeps happening.</string>
     <string name="sign_in_confirm_not_bot_error">%1$s refused to provide data, asking for a login to confirm the requester is not a bot.\n\nYour IP might have been temporarily banned by %1$s, you can wait some time or switch to a different IP (for example by turning on/off a VPN, or by switching from WiFi to mobile data).\n\nPlease see <a href="%2$s">this FAQ entry</a> for more information.</string>
     <string name="unsupported_content_in_country">This content is not available for the currently selected content country.\n\nChange your selection from \"Settings > Content > Default content country\".</string>
     <string name="kao_dialog_warning">In August 2025, Google announced that as of September 2026, installing apps will require developer verification for all Android apps on certified devices, including those installed outside of the Play Store. Since the developers of URMIX do not agree to this requirement, URMIX will no longer work on certified Android devices after that time.</string>

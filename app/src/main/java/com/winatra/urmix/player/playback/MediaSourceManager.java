@@ -57,7 +57,7 @@ public class MediaSourceManager {
      *
      * @see #onMediaSourceReceived(PlayQueueItem, ManagedMediaSource)
      */
-    private static final int WINDOW_SIZE = 1;
+    private static final int WINDOW_SIZE = 2;
 
     /**
      * Determines the maximum number of disposables allowed in the {@link #loaderReactor}.
