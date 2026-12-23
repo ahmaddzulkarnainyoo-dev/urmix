@@ -93,8 +93,11 @@ class ErrorActivity : AppCompatActivity() {
                 android.view.View.VISIBLE
             }
             binding.errorTechnicalDetailsToggle.setText(
-                if (showingDetails) R.string.error_show_technical_details
-                else R.string.error_hide_technical_details
+                if (showingDetails) {
+                    R.string.error_show_technical_details
+                } else {
+                    R.string.error_hide_technical_details
+                }
             )
         }
 

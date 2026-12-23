@@ -60,6 +60,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.widget.Toast;
 
+import java.util.Collections;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -82,6 +84,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
 import com.google.android.exoplayer2.video.VideoSize;
+import org.schabi.newpipe.extractor.InfoItem;
 
 import com.winatra.urmix.MainActivity;
 import com.winatra.urmix.R;
@@ -2184,7 +2187,7 @@ public final class Player implements PlaybackListener, Listener {
                 ExtractorHelper.getChannelInfo(serviceId, uploaderUrl, false)
                         .flatMap(channelInfo -> {
                             if (channelInfo.getTabs().isEmpty()) {
-                                return Single.just(java.util.Collections.<org.schabi.newpipe.extractor.InfoItem>emptyList());
+                                return Single.just(Collections.<InfoItem>emptyList());
                             }
                             return ExtractorHelper.getChannelTab(
                                             serviceId, channelInfo.getTabs().get(0), false)
@@ -2208,7 +2211,8 @@ public final class Player implements PlaybackListener, Listener {
                                             isMusicAutoQueueMode());
                                     if (fallbackQueue != null && !fallbackQueue.isEmpty()) {
                                         playQueue.append(fallbackQueue.getStreams());
-                                        if (advanceToNext && playQueue.getIndex() + 1 < playQueue.size()) {
+                                        if (advanceToNext
+                                                && playQueue.getIndex() + 1 < playQueue.size()) {
                                             playNext();
                                         }
                                     }

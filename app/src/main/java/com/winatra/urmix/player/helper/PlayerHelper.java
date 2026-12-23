@@ -197,8 +197,8 @@ public final class PlayerHelper {
      * @param existingItems existing items in the queue
      * @param currentIndex  current playing index in {@code existingItems}
      * @param maxItems      maximum number of items to include in the batch
-     * @param musicFocused  when {@code true}, prefers music-length tracks and skips shorts/long mixes
-     *                      when alternatives exist
+     * @param musicFocused  when {@code true}, prefers music-length tracks and skips shorts/long
+     *                      mixes when alternatives exist
      * @return {@link PlayQueue} with the next batch of streams to queue, or {@code null} if none
      */
     @Nullable
