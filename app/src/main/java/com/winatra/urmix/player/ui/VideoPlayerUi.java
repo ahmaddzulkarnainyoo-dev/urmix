@@ -1676,7 +1676,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             line.setAlpha(0.4f);
             line.setPadding(0, DeviceUtils.dpToPx(4, context), 0, DeviceUtils.dpToPx(4, context));
             binding.audioLyricsLines.addView(line, new LinearLayout.LayoutParams(
-                    MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         activeAudioLyricLine = -2;
         binding.audioLyricsFallback.setVisibility(View.GONE);
