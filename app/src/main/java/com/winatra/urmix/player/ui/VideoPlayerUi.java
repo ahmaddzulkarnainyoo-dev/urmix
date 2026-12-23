@@ -1726,6 +1726,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
 
         activeAudioLyricLine = activeLineIndex;
+        final int lineIndexToCenter = activeLineIndex;
         for (int i = 0; i < binding.audioLyricsLines.getChildCount(); i++) {
             final TextView line = (TextView) binding.audioLyricsLines.getChildAt(i);
             final boolean active = i == activeLineIndex;
@@ -1735,10 +1736,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
 
         binding.audioLyricsScroll.post(() -> {
-            if (activeLineIndex >= binding.audioLyricsLines.getChildCount()) {
+            if (lineIndexToCenter >= binding.audioLyricsLines.getChildCount()) {
                 return;
             }
-            final View line = binding.audioLyricsLines.getChildAt(activeLineIndex);
+            final View line = binding.audioLyricsLines.getChildAt(lineIndexToCenter);
             final int targetScrollY = line.getTop()
                     - (binding.audioLyricsScroll.getHeight() - line.getHeight()) / 2;
             ObjectAnimator.ofInt(binding.audioLyricsScroll, "scrollY",
