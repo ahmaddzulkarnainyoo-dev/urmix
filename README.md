@@ -1,15 +1,15 @@
-<p align="center"><a href="https://winatra.com/urmix"><img src="assets/new_pipe_icon_5.png" width="150"></a></p>
+<p align="center"><a href="https://github.com/ahmaddzulkarnainyoo-dev/urmix"><img src="aset_winatra/urmix_logo.svg" width="180" alt="URMIX logo"></a></p>
 <h2 align="center"><b>URMIX</b></h2>
-<h4 align="center">A libre lightweight streaming front-end for Android. Developed by WINATRA, built on NewPipe Core.</h4>
+<h4 align="center">Your media, your mix. A free and open-source streaming app for Android, developed by WINATRA.</h4>
 
 <p align="center">
 <a href="https://www.gnu.org/licenses/gpl-3.0" alt="License: GPLv3"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg"></a>
-<a href="https://github.com/Winatra/URMIX/actions" alt="Build Status"><img src="https://github.com/Winatra/URMIX/actions/workflows/build.yml/badge.svg?branch=main&event=push"></a>
+<a href="https://github.com/ahmaddzulkarnainyoo-dev/urmix/actions" alt="Build Status"><img src="https://github.com/ahmaddzulkarnainyoo-dev/urmix/actions/workflows/build.yml/badge.svg?branch=main&event=push"></a>
 </p>
 
 <hr>
-<p align="center"><a href="#screenshots">Screenshots</a> &bull; <a href="#supported-services">Supported Services</a> &bull; <a href="#description">Description</a> &bull; <a href="#features">Features</a> &bull; <a href="#installation-and-updates">Installation and updates</a> &bull; <a href="#contribution">Contribution</a> &bull; <a href="#donate">Donate</a> &bull; <a href="#license">License</a></p>
-<p align="center"><a href="https://winatra.com/urmix">Website</a> &bull; <a href="https://github.com/Winatra/URMIX">Source code</a> &bull; <a href="https://saweria.co/winatra">Donate</a></p>
+<p align="center"><a href="#urmix-ui-previews">URMIX UI previews</a> &bull; <a href="#supported-services">Supported Services</a> &bull; <a href="#description">Description</a> &bull; <a href="#features">Features</a> &bull; <a href="#installation-and-updates">Installation and updates</a> &bull; <a href="#contribution">Contribution</a> &bull; <a href="#donate">Donate</a> &bull; <a href="#license">License</a></p>
+<p align="center"><a href="https://winatra.com/urmix">URMIX Website</a> &bull; <a href="https://github.com/ahmaddzulkarnainyoo-dev/urmix">URMIX Source</a> &bull; <a href="https://github.com/ahmaddzulkarnainyoo-dev/urmix/releases">Download URMIX</a> &bull; <a href="https://saweria.co/winatra">Support URMIX</a></p>
 <hr>
 
 > [!warning]
@@ -17,14 +17,16 @@
 > 
 > <b>URMIX IS DISTRIBUTED OUTSIDE THE GOOGLE PLAY STORE (GITHUB RELEASES + TELEGRAM). ANY PLAY STORE COPY IS UNOFFICIAL.</b>
 
-## Screenshots
+## URMIX UI previews
 
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/00.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/00.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/01.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/02.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/03.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/04.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.png" width=160>](fastlane/metadata/android/en-US/images/phoneScreenshots/05.png)
+These are branded URMIX design previews, not screenshots captured from a running app.
+
+<p align="center">
+<img src="aset_winatra/urmix_screenshot_01_home.svg" width="180" alt="URMIX home screen design preview">
+<img src="aset_winatra/urmix_screenshot_02_player.svg" width="180" alt="URMIX player design preview">
+<img src="aset_winatra/urmix_screenshot_03_about.svg" width="180" alt="URMIX about screen design preview">
+<img src="aset_winatra/urmix_screenshot_04_donation.svg" width="180" alt="URMIX donation screen design preview">
+</p>
 <br/><br/>
 
 ### Supported Services
@@ -43,7 +45,7 @@ URMIX fetches the required data from the official API of the service you're usin
 
 Neither the app nor the extractor use any proprietary libraries or frameworks, such as Google Play Services. This means URMIX works on devices or custom ROMs that do not have Google apps installed.
 
-URMIX is a transparent fork of [NewPipe](https://github.com/TeamNewPipe/NewPipe) (GPLv3): the streaming core, extraction layer and much of the architecture are NewPipe's work, rebranded and extended by WINATRA.
+URMIX is an independently branded continuation of the [NewPipe](https://github.com/TeamNewPipe/NewPipe) open-source project. It has its own URMIX identity and features while retaining and extending upstream code; see the license below for attribution to the original contributors.
 
 ### Features
 
@@ -63,7 +65,7 @@ URMIX is a transparent fork of [NewPipe](https://github.com/TeamNewPipe/NewPipe)
 
 ## Installation and updates
 
-1. Download the APK from [GitHub Releases](https://github.com/Winatra/URMIX/releases) or from the **official Telegram group**, and install it.
+1. Download the APK from [URMIX GitHub Releases](https://github.com/ahmaddzulkarnainyoo-dev/urmix/releases) or from the **official URMIX Telegram group**, and install it.
 2. Updates arrive in-app (soft update banner) or as a Telegram announcement — download the new APK from the same source and install it **over** the old version.
 
 > [!IMPORTANT]
@@ -86,7 +88,7 @@ If you like URMIX, you're welcome to send a donation via [Saweria](https://sawer
 
 ## Privacy Policy
 
-URMIX aims to provide a private, anonymous experience for using web-based media services. The app does not collect any data without your consent. Crash reports are only sent when you explicitly choose to send them. Like NewPipe: no account, no tracking, no Google Play Services.
+URMIX aims to provide a private, anonymous experience for using web-based media services. The app does not collect any data without your consent. Crash reports are only sent when you explicitly choose to send them. No account, no tracking, and no Google Play Services are required.
 
 ## License
 
