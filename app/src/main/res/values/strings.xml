@@ -61,6 +61,13 @@
     <string name="home_discovery_cta_search">Explore Music</string>
     <string name="home_discovery_cta_library">Open Bookmarks</string>
     <string name="home_service_pill_format">%1$s  •  Active</string>
+    <string name="home_scope_filter">Home content scope</string>
+    <string name="home_scope_all">All</string>
+    <string name="home_scope_local">Local</string>
+    <string name="home_vibe_title">Find a mood</string>
+    <string name="home_vibe_chill">Chill night</string>
+    <string name="home_vibe_lofi">Lo-fi</string>
+    <string name="home_vibe_kpop">K-pop</string>
     <!-- URMIX attribution (blueprint v2 §8) -->
     <string name="urmix_attribution">URMIX is built on the open-source code and engine of NewPipe. URMIX is an independent fork developed entirely by WINATRA, not an official NewPipe app. NewPipe components are licensed under GPL-3.0-or-later.</string>
     <string name="tab_bookmarks">Bookmarked Playlists</string>

@@ -89,6 +89,10 @@ public final class PlayerHolder {
                 .orElse(null);
     }
 
+    public Optional<StreamInfo> getCurrentStreamInfo() {
+        return getPlayer().flatMap(Player::getCurrentStreamInfo);
+    }
+
     public boolean isPlayerOpen() {
         return getPlayer().isPresent();
     }

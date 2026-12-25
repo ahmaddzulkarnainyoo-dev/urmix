@@ -16,6 +16,7 @@ import com.winatra.urmix.local.feed.FeedDatabaseManager
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.util.ExtractorHelper
 import com.winatra.urmix.util.NavigationHelper
+import com.winatra.urmix.util.DisplayMetadata
 import com.winatra.urmix.util.image.CoilHelper
 import com.winatra.urmix.util.image.ImageStrategy
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -39,6 +40,7 @@ class HomeDataLoader(
         fun play(item: StreamInfoItem)
     }
     fun loadAll() {
+        fragment.beginLocalSectionsLoad()
         loadQuickPlay()
         loadMadeForYou()
         if (fragment.isOnlineNow()) {
@@ -62,20 +64,28 @@ class HomeDataLoader(
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ entries ->
-                    val tiles = entries.take(4).map { entry ->
-                        val stream = entry.streamEntity
-                        QuickPlayTile(
-                            title = stream.title,
-                            artworkUrl = stream.thumbnailUrl,
-                            streamUrl = stream.url,
-                            serviceId = stream.serviceId,
-                            artist = stream.uploader
-                        )
-                    }
+                    val tiles = entries.asSequence()
+                        .map { it.streamEntity }
+                        .filter { it.url.isNotBlank() }
+                        .distinctBy { it.serviceId to it.url }
+                        .take(4)
+                        .map { stream ->
+                            QuickPlayTile(
+                                title = stream.title,
+                                artworkUrl = stream.thumbnailUrl,
+                                streamUrl = stream.url,
+                                serviceId = stream.serviceId,
+                                artist = DisplayMetadata.artistName(stream.uploader)
+                            )
+                        }
+                        .toList()
                     renderQuickPlay(tiles)
-                    fragment.updateDynamicAura(tiles.firstOrNull()?.artworkUrl)
+                    fragment.markLocalSectionLoaded(true)
                     updateEmptyState()
-                }, { updateEmptyState() })
+                }, {
+                    fragment.markLocalSectionLoaded(true)
+                    updateEmptyState()
+                })
         )
     }
     fun renderQuickPlay(tiles: List<QuickPlayTile>) {
@@ -210,8 +220,12 @@ class HomeDataLoader(
                         binding.homeMadeForYouHeader.visibility = visibility
                         binding.homeMadeForYouList.visibility = visibility
                     }
+                    fragment.markLocalSectionLoaded(false)
                     updateEmptyState()
-                }, { updateEmptyState() })
+                }, {
+                    fragment.markLocalSectionLoaded(false)
+                    updateEmptyState()
+                })
         )
     }
     fun loadTrendingAudio() {
@@ -261,6 +275,7 @@ class HomeDataLoader(
             binding.homeTrendingStatusContainer.visibility = View.GONE
             binding.homeTrendingSkeleton.visibility = View.VISIBLE
             fragment.startTrendingShimmer()
+            fragment.applyScopeVisibility()
         }
     }
 
@@ -276,6 +291,7 @@ class HomeDataLoader(
             binding.homeTrendingStatusContainer.visibility = View.VISIBLE
             binding.homeTrendingRetry.visibility = if (canRetry) View.VISIBLE else View.GONE
             binding.homeTrendingExplore.visibility = if (canRetry) View.GONE else View.VISIBLE
+            fragment.applyScopeVisibility()
         }
     }
 
@@ -289,6 +305,7 @@ class HomeDataLoader(
             binding.homeTrendingSkeleton.visibility = View.GONE
             binding.homeTrendingList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
             binding.homeTrendingStatusContainer.visibility = View.GONE
+            fragment.applyScopeVisibility()
         }
     }
 
@@ -420,11 +437,17 @@ class HomeDataLoader(
         val binding = callbacks.binding() ?: return
         binding.homeLoading.visibility = View.GONE
         binding.homeSwipeRefresh.isRefreshing = false
-        val hasContent = callbacks.madeForYou().itemCount > 0 ||
-            callbacks.trending().itemCount > 0 ||
-            // callbacks.podcast().itemCount > 0 ||
+        val hasLocalContent = callbacks.madeForYou().itemCount > 0 ||
             binding.homeQuickPlayGrid.childCount > 0
-        binding.homeEmpty.visibility = if (hasContent) View.GONE else View.VISIBLE
+        val hasContent = hasLocalContent ||
+            (!fragment.isLocalOnly() && callbacks.trending().itemCount > 0)
+        val publicStateVisible = !fragment.isLocalOnly() &&
+            (binding.homeTrendingSkeleton.visibility == View.VISIBLE ||
+                binding.homeTrendingStatusContainer.visibility == View.VISIBLE)
+        binding.homeEmpty.visibility =
+            if (
+                hasContent || publicStateVisible || !fragment.areLocalSectionsLoaded()
+            ) View.GONE else View.VISIBLE
     }
 
     companion object {

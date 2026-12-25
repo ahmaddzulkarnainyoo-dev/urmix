@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.winatra.urmix.databinding.ItemHomeTrackCardBinding
+import com.winatra.urmix.util.DisplayMetadata
 import com.winatra.urmix.util.image.CoilHelper
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -73,7 +74,8 @@ class HomeCarouselAdapter(
                 } else {
                     View.GONE
                 }
-            val subtitle = item.uploaderName?.takeIf { it.isNotEmpty() }
+            val subtitle = DisplayMetadata.artistName(item.uploaderName)
+                .takeIf { it.isNotEmpty() }
                 ?: item.uploaderUrl?.takeIf { it.isNotEmpty() }
                 ?: ""
             binding.trackCardSubtitle.text = subtitle

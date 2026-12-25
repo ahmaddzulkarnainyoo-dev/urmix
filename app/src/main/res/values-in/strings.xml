@@ -910,6 +910,13 @@
     <string name="home_discovery_cta_search">Cari Lagu</string>
     <string name="home_discovery_cta_library">Lihat Koleksi</string>
     <string name="home_service_pill_format">%1$s  •  Aktif</string>
+    <string name="home_scope_filter">Cakupan konten beranda</string>
+    <string name="home_scope_all">Semua</string>
+    <string name="home_scope_local">Lokal</string>
+    <string name="home_vibe_title">Pilih suasana</string>
+    <string name="home_vibe_chill">Chill malam</string>
+    <string name="home_vibe_lofi">Lo-fi</string>
+    <string name="home_vibe_kpop">K-pop</string>
     <string name="urmix_attribution">URMIX dibangun di atas kode dan engine open-source NewPipe. URMIX merupakan fork independen yang dikembangkan sepenuhnya oleh WINATRA, bukan aplikasi resmi NewPipe. Komponen NewPipe mengikuti lisensi GPL-3.0-or-later.</string>
     <string name="liked_songs_playlist_name">Lagu Disukai</string>
     <string name="liked_songs_playlist_summary">Playlist khusus untuk trek yang kamu sukai</string>

@@ -87,6 +87,7 @@ import com.winatra.urmix.player.playqueue.PlayQueueItem;
 import com.winatra.urmix.player.seekbarpreview.SeekbarPreviewThumbnailHelper;
 import com.winatra.urmix.player.seekbarpreview.SeekbarPreviewThumbnailHolder;
 import com.winatra.urmix.util.DeviceUtils;
+import com.winatra.urmix.util.DisplayMetadata;
 import com.winatra.urmix.util.Localization;
 import com.winatra.urmix.util.image.CoilHelper;
 import com.winatra.urmix.util.external_communication.KoreUtils;
@@ -1174,9 +1175,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         updateStreamRelatedViews();
 
         binding.titleTextView.setText(info.getName());
-        binding.channelTextView.setText(info.getUploaderName());
+        binding.channelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
         binding.audioTitleTextView.setText(info.getName());
-        binding.audioChannelTextView.setText(info.getUploaderName());
+        binding.audioChannelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
         binding.albumArtFull.setContentDescription(info.getName());
         final TextView idleTitle = binding.getRoot().findViewById(R.id.audioIdleTitle);
         if (idleTitle != null) {

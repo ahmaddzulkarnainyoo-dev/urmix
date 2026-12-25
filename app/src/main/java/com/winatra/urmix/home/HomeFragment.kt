@@ -13,12 +13,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.winatra.urmix.R
 import com.winatra.urmix.databinding.FragmentHomeBinding
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
+import com.winatra.urmix.player.helper.PlayerHolder
 import com.winatra.urmix.util.ExtractorHelper
 import com.winatra.urmix.util.NavigationHelper
 import com.winatra.urmix.util.ServiceHelper
@@ -47,6 +50,12 @@ class HomeFragment : Fragment() {
     private var shimmerAnimator: Animator? = null
     private val eqAnimators = mutableListOf<Animator>()
     private var lastAuraUrl: String? = null
+    private var localOnly = false
+    private var quickPlayLoaded = false
+    private var madeForYouLoaded = false
+    private val currentStreamListener = PlayerHolder.CurrentStreamListener {
+        activity?.runOnUiThread { updatePlayingAura() }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -60,6 +69,41 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.homeGreeting.text = greetingText()
+        val contentBottom = resources.getDimensionPixelSize(R.dimen.mini_player_height) +
+            resources.getDimensionPixelSize(R.dimen.mini_player_padding)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.homeSwipeRefresh) { root, insets ->
+            val safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            root.setPadding(safe.left, safe.top, safe.right, 0)
+            binding.homeContentRoot.setPadding(
+                binding.homeContentRoot.paddingLeft,
+                binding.homeContentRoot.paddingTop,
+                binding.homeContentRoot.paddingRight,
+                contentBottom + safe.bottom
+            )
+            insets
+        }
+        binding.homeScopeFilter.check(
+            if (localOnly) R.id.home_scope_local else R.id.home_scope_all
+        )
+        binding.homeScopeFilter.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                localOnly = checkedId == R.id.home_scope_local
+                applyScopeVisibility()
+                if (::madeForYouAdapter.isInitialized && ::trendingAdapter.isInitialized) {
+                    HomeDataLoader(this, disposables, callbacks()).updateEmptyState()
+                }
+            }
+        }
+        listOf(
+            binding.homeVibeChill to "chill night music",
+            binding.homeVibeLofi to "lofi beats",
+            binding.homeVibeKpop to "k-pop hits"
+        ).forEach { (button, query) ->
+            UrmixMotion.attachSpringPress(button, 0.98f)
+            button.setOnClickListener { openSearch(query) }
+        }
         bindServicePill()
         setupQuickActions()
         setupSwipeRefresh()
@@ -102,6 +146,7 @@ class HomeFragment : Fragment() {
         networkObserver.start()
         binding.homeLoading.visibility = View.GONE
         binding.homeEmpty.visibility = View.GONE
+        applyScopeVisibility()
         HomeDataLoader(this, disposables, callbacks()).loadAll()
     }
 
@@ -121,6 +166,22 @@ class HomeFragment : Fragment() {
         disposables.clear()
         _binding = null
         super.onDestroyView()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        PlayerHolder.getInstance().addCurrentStreamListener(currentStreamListener)
+        updatePlayingAura()
+    }
+
+    override fun onStop() {
+        PlayerHolder.getInstance().removeCurrentStreamListener(currentStreamListener)
+        super.onStop()
+    }
+
+    private fun updatePlayingAura() {
+        val info = PlayerHolder.getInstance().currentStreamInfo.orElse(null) ?: return
+        updateDynamicAura(info.thumbnails?.firstOrNull()?.url)
     }
 
     fun startTrendingShimmer() {
@@ -160,6 +221,7 @@ class HomeFragment : Fragment() {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ color ->
                     val b = _binding ?: return@subscribe
+                    if (artworkUrl != lastAuraUrl || color == null) return@subscribe
                     UrmixMotion.applyDynamicAuraTint(b.homeAmbientAura, color)
                 }, { /* Keep default Obsidian Blue aura on failure */ })
         )
@@ -181,7 +243,10 @@ class HomeFragment : Fragment() {
                     val score = sat * value
                     if (score > bestScore) {
                         bestScore = score
-                        bestColor = px
+                        // Clamp chroma and brightness: artwork colors tint the background only.
+                        hsv[1] = sat.coerceIn(0.32f, 0.62f)
+                        hsv[2] = value.coerceIn(0.38f, 0.68f)
+                        bestColor = android.graphics.Color.HSVToColor(hsv)
                     }
                 }
             }
@@ -229,11 +294,31 @@ class HomeFragment : Fragment() {
         binding.homeEmptyCtaLibrary.setOnClickListener { openBookmarks() }
     }
 
-    private fun openSearch() {
+    private fun openSearch(query: String = "") {
         val fm = activity?.supportFragmentManager ?: return
         val serviceId = ServiceHelper.getSelectedServiceId(requireContext())
-        NavigationHelper.openSearchFragment(fm, serviceId, "")
+        NavigationHelper.openSearchFragment(fm, serviceId, query)
     }
+
+    fun applyScopeVisibility() {
+        val b = _binding ?: return
+        val visibility = if (localOnly) View.GONE else View.VISIBLE
+        b.homeVibeSection.visibility = visibility
+        b.homePublicSection.visibility = visibility
+    }
+
+    fun isLocalOnly(): Boolean = localOnly
+
+    fun beginLocalSectionsLoad() {
+        quickPlayLoaded = false
+        madeForYouLoaded = false
+    }
+
+    fun markLocalSectionLoaded(isQuickPlay: Boolean) {
+        if (isQuickPlay) quickPlayLoaded = true else madeForYouLoaded = true
+    }
+
+    fun areLocalSectionsLoaded(): Boolean = quickPlayLoaded && madeForYouLoaded
 
     private fun openBookmarks() {
         val fm = activity?.supportFragmentManager ?: return

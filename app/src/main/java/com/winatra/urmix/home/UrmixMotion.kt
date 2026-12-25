@@ -7,11 +7,11 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.TransitionDrawable
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.OvershootInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.NestedScrollView
 import androidx.transition.Fade
@@ -24,7 +24,6 @@ import androidx.transition.TransitionManager
 object UrmixMotion {
 
     private val decelerate = DecelerateInterpolator()
-    private val overshoot = OvershootInterpolator(1.3f)
 
     fun animationsEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled()
 
@@ -49,7 +48,7 @@ object UrmixMotion {
                         .scaleY(1f)
                         .alpha(1f)
                         .setDuration(180L)
-                        .setInterpolator(overshoot)
+                        .setInterpolator(decelerate)
                         .start()
                 }
             }
@@ -74,18 +73,18 @@ object UrmixMotion {
 
     fun startAmbientBreathing(auraView: View): Animator? {
         if (!animationsEnabled()) return null
-        val alphaAnim = ObjectAnimator.ofFloat(auraView, View.ALPHA, 0.72f, 1f).apply {
-            duration = 4200L
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
-        }
-        val scaleXAnim = ObjectAnimator.ofFloat(auraView, View.SCALE_X, 1f, 1.06f).apply {
+        val scaleXAnim = ObjectAnimator.ofFloat(auraView, View.SCALE_X, 1f, 1.03f).apply {
             duration = 5600L
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
         }
+        val scaleYAnim = ObjectAnimator.ofFloat(auraView, View.SCALE_Y, 1f, 1.03f).apply {
+            duration = 6400L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
         return AnimatorSet().apply {
-            playTogether(alphaAnim, scaleXAnim)
+            playTogether(scaleXAnim, scaleYAnim)
             start()
         }
     }
@@ -148,7 +147,19 @@ object UrmixMotion {
             setGradientCenter(0.24f, 0.08f)
             colors = intArrayOf(startColor, centerColor, Color.TRANSPARENT)
         }
-        auraView.background = drawable
+        if (!animationsEnabled()) {
+            auraView.background = drawable
+            return
+        }
+        val previous = auraView.background ?: run {
+            auraView.background = drawable
+            return
+        }
+        val transition = TransitionDrawable(arrayOf(previous, drawable)).apply {
+            isCrossFadeEnabled = true
+        }
+        auraView.background = transition
+        transition.startTransition(700)
     }
 
     fun startShimmerPulse(container: View): Animator? {
