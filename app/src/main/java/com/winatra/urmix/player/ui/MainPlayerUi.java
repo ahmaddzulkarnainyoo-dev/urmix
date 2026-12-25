@@ -93,6 +93,7 @@ import com.winatra.urmix.util.external_communication.ShareUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.Optional;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -108,7 +109,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_TITLE_TEXT_SIZE_TV = 16; // sp
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
     private static final int MIN_AUDIO_ARTWORK_HEIGHT = 120; // dp
-    private static final float QUEUE_PANEL_HEIGHT_FRACTION = 0.35f;
     private static final String PREF_AMBIENT_MOTION = "player_ambient_motion_enabled";
 
     private boolean isFullscreen = false;
@@ -129,6 +129,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private final CompositeDisposable likedSongsDisposables = new CompositeDisposable();
     private boolean isQueueVisible = false;
     private boolean areSegmentsVisible = false;
+    @NonNull
+    private PlayerUiState currentUiState = PlayerUiState.EXPANDED;
+    @Nullable
+    private Consumer<Boolean> onQueueStateChangeListener;
     private float queuePanelTouchStartY;
 
     // fullscreen player
@@ -383,7 +387,6 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         // Android TV will handle back button in case controls will be visible
         // (one more additional unneeded click while the player is hidden)
         hideControls(0, 0);
-        closeItemsList();
     }
 
     private void initVideoPlayer() {
@@ -402,13 +405,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     protected void setupElementsVisibility() {
         super.setupElementsVisibility();
 
-        closeItemsList();
         showHideKodiButton();
         binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
                 R.drawable.ic_expand_more));
         binding.playerCloseButton.setVisibility(View.GONE);
         binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
-        applyMainPlayerLayoutMode(isAudioFirstMode());
+        render(currentUiState);
     }
 
     private void applyMainPlayerLayoutMode(final boolean audioFirst) {
@@ -908,9 +910,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public void onBroadcastReceived(final Intent intent) {
         super.onBroadcastReceived(intent);
         if (Intent.ACTION_CONFIGURATION_CHANGED.equals(intent.getAction())) {
-            // Close it because when changing orientation from portrait
-            // (in fullscreen mode) the size of queue layout can be larger than the screen size
-            closeItemsList();
+            render(currentUiState);
         } else if (ACTION_PLAY_PAUSE.equals(intent.getAction())) {
             // Ensure that we have audio-only stream playing when a user
             // started to play from notification's play button from outside of the app
@@ -1261,7 +1261,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                         player.getExoPlayer().getCurrentPosition());
                 segmentAdapter.selectSegmentAt(adapterPosition);
                 binding.itemsList.scrollToPosition(adapterPosition);
-            } else {
+            } else if (areSegmentsVisible) {
                 closeItemsList();
             }
         }
@@ -1349,32 +1349,81 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         showOrHideButtons();
     }
 
-    private void onQueueClicked() {
-        isQueueVisible = true;
-        binding.queueButton.setActivated(true);
+    public void setOnQueueStateChangeListener(@Nullable final Consumer<Boolean> listener) {
+        this.onQueueStateChangeListener = listener;
+    }
 
-        hideSystemUIIfNeeded();
-        buildQueue();
-        updateQueuePanelBounds(true);
-
-        binding.itemsListHeaderTitle.setVisibility(View.GONE);
-        binding.itemsListHeaderDuration.setVisibility(View.VISIBLE);
-        binding.shuffleButton.setVisibility(View.VISIBLE);
-        binding.repeatButton.setVisibility(View.VISIBLE);
-        binding.addToPlaylistButton.setVisibility(View.VISIBLE);
-
-        binding.itemsListPanel.setTranslationY(0);
-        showControls(0);
-        binding.itemsListPanel.requestFocus();
-        animate(binding.itemsListPanel, true, DEFAULT_CONTROLS_DURATION,
-                AnimationType.ALPHA);
-
-        @Nullable final PlayQueue playQueue = player.getPlayQueue();
-        if (playQueue != null) {
-            binding.itemsList.scrollToPosition(playQueue.getIndex());
+    public void render(@NonNull final PlayerUiState state) {
+        currentUiState = state;
+        if (binding == null) {
+            return;
         }
 
-        updateQueueTime((int) player.getExoPlayer().getCurrentPosition());
+        binding.itemsListPanel.animate().cancel();
+
+        if (state == PlayerUiState.HIDDEN || state == PlayerUiState.MINI) {
+            isQueueVisible = false;
+            areSegmentsVisible = false;
+            binding.queueButton.setActivated(false);
+            binding.itemsListPanel.setVisibility(View.GONE);
+            binding.itemsListPanel.setTranslationY(0f);
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            stopAudioAmbientMotion();
+            return;
+        }
+
+        if (state == PlayerUiState.QUEUE) {
+            isQueueVisible = true;
+            areSegmentsVisible = false;
+            binding.queueButton.setActivated(true);
+            hideSystemUIIfNeeded();
+            buildQueue();
+            updateQueuePanelBounds(true);
+
+            binding.itemsListHeaderTitle.setVisibility(View.GONE);
+            binding.itemsListHeaderDuration.setVisibility(View.VISIBLE);
+            binding.shuffleButton.setVisibility(View.VISIBLE);
+            binding.repeatButton.setVisibility(View.VISIBLE);
+            binding.addToPlaylistButton.setVisibility(View.VISIBLE);
+
+            binding.itemsListPanel.setTranslationY(0f);
+            binding.itemsListPanel.setAlpha(1f);
+            binding.itemsListPanel.setVisibility(View.VISIBLE);
+            binding.itemsListPanel.requestFocus();
+
+            @Nullable final PlayQueue playQueue = player.getPlayQueue();
+            if (playQueue != null) {
+                binding.itemsList.scrollToPosition(playQueue.getIndex());
+            }
+            if (player.getExoPlayer() != null) {
+                updateQueueTime((int) player.getExoPlayer().getCurrentPosition());
+            }
+            return;
+        }
+
+        // PlayerUiState.EXPANDED
+        isQueueVisible = false;
+        binding.queueButton.setActivated(false);
+        if (!areSegmentsVisible) {
+            binding.itemsListPanel.setVisibility(View.GONE);
+            binding.itemsListPanel.setTranslationY(0f);
+        }
+        updateQueuePanelBounds(false);
+        binding.playbackControlRoot.setVisibility(View.VISIBLE);
+        binding.playbackControlRoot.setAlpha(1f);
+        binding.surfaceForeground.setVisibility(View.VISIBLE);
+        if (!isAudioFirstMode() && player.getCurrentState() != STATE_COMPLETED) {
+            binding.surfaceView.setVisibility(View.VISIBLE);
+        }
+        applyMainPlayerLayoutMode(isAudioFirstMode());
+    }
+
+    private void onQueueClicked() {
+        if (onQueueStateChangeListener != null) {
+            onQueueStateChangeListener.accept(true);
+        } else {
+            render(PlayerUiState.QUEUE);
+        }
     }
 
     private void buildQueue() {
@@ -1446,17 +1495,16 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 itemTouchHelper.attachToRecyclerView(null);
             }
 
-            animate(binding.itemsListPanel, false, DEFAULT_CONTROLS_DURATION,
-                    closingQueue ? AnimationType.ALPHA : AnimationType.SLIDE_AND_ALPHA,
-                    0, () -> {
-                        // Keep the hidden panel outside the player so it cannot intercept touches.
-                        binding.itemsListPanel.setTranslationY(
-                                (closingQueue ? 1 : -1)
-                                        * binding.itemsListPanel.getHeight() * 5.0f);
-                        if (closingQueue) {
-                            updateQueuePanelBounds(false);
-                        }
-                    });
+            if (closingQueue && onQueueStateChangeListener != null) {
+                onQueueStateChangeListener.accept(false);
+            } else {
+                binding.itemsListPanel.animate().cancel();
+                binding.itemsListPanel.setVisibility(View.GONE);
+                binding.itemsListPanel.setTranslationY(0f);
+                if (closingQueue) {
+                    updateQueuePanelBounds(false);
+                }
+            }
             binding.shuffleButton.setVisibility(View.VISIBLE);
             binding.repeatButton.setVisibility(View.VISIBLE);
 
@@ -1467,38 +1515,34 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void updateQueuePanelBounds(final boolean queueVisible) {
-        final int playerHeight = binding.getRoot().getHeight();
-        if (playerHeight <= 0) {
+        final RelativeLayout.LayoutParams panelParams =
+                (RelativeLayout.LayoutParams) binding.itemsListPanel.getLayoutParams();
+        panelParams.height = MATCH_PARENT;
+        panelParams.bottomMargin = 0;
+        panelParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        binding.itemsListPanel.setTranslationY(0f);
+        binding.itemsListPanel.setLayoutParams(panelParams);
+
+        if (queueVisible) {
+            binding.itemsListPanel.setPadding(
+                    binding.playbackControlRoot.getPaddingLeft(),
+                    binding.playbackControlRoot.getPaddingTop(),
+                    binding.playbackControlRoot.getPaddingRight(),
+                    binding.playbackControlRoot.getPaddingBottom());
+            binding.playbackControlRoot.setVisibility(View.GONE);
+            binding.albumArtContainer.setVisibility(View.GONE);
+            binding.audioAmbientBackdrop.setVisibility(View.GONE);
+            binding.audioWaveView.setVisibility(View.GONE);
+            binding.surfaceView.setVisibility(View.GONE);
+            binding.endScreen.setVisibility(View.GONE);
+            binding.surfaceForeground.setVisibility(View.GONE);
+            stopAudioAmbientMotion();
             return;
         }
 
-        final int queueHeight = queueVisible
-                ? (int) ((playerHeight - binding.playbackControlRoot.getPaddingBottom())
-                        * QUEUE_PANEL_HEIGHT_FRACTION) : MATCH_PARENT;
-        final int contentHeight = queueVisible
-                ? playerHeight - binding.playbackControlRoot.getPaddingBottom() - queueHeight
-                : MATCH_PARENT;
-        final int windowHeight = queueVisible
-                ? Math.max(0, contentHeight - binding.playbackControlRoot.getPaddingTop())
-                : MATCH_PARENT;
-        final int bottomInset = queueVisible
-                ? binding.playbackControlRoot.getPaddingBottom() : 0;
-
-        final RelativeLayout.LayoutParams panelParams =
-                (RelativeLayout.LayoutParams) binding.itemsListPanel.getLayoutParams();
-        panelParams.height = queueHeight;
-        panelParams.bottomMargin = bottomInset;
-        if (queueVisible) {
-            panelParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-            binding.itemsListPanel.setTranslationY(0);
-        } else {
-            panelParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-        }
-        binding.itemsListPanel.setLayoutParams(panelParams);
-
         final RelativeLayout.LayoutParams windowParams =
                 (RelativeLayout.LayoutParams) binding.playbackWindowRoot.getLayoutParams();
-        windowParams.height = windowHeight;
+        windowParams.height = MATCH_PARENT;
         windowParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         binding.playbackWindowRoot.setLayoutParams(windowParams);
 
@@ -1506,20 +1550,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 (RelativeLayout.LayoutParams) binding.audioAmbientBackdrop.getLayoutParams();
         ambientParams.height = MATCH_PARENT;
         binding.audioAmbientBackdrop.setLayoutParams(ambientParams);
-        setPlayerContentHeight(binding.albumArtContainer, contentHeight,
+        setPlayerContentHeight(binding.albumArtContainer, MATCH_PARENT,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
-        setPlayerContentHeight(binding.audioWaveView, contentHeight,
+        setPlayerContentHeight(binding.audioWaveView, MATCH_PARENT,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
-        setPlayerContentHeight(binding.surfaceView, contentHeight,
+        setPlayerContentHeight(binding.surfaceView, MATCH_PARENT,
                 RelativeLayout.CENTER_IN_PARENT);
-        setPlayerContentHeight(binding.subtitleView, contentHeight,
+        setPlayerContentHeight(binding.subtitleView, MATCH_PARENT,
                 RelativeLayout.CENTER_IN_PARENT);
-        setPlayerContentHeight(binding.endScreen, contentHeight,
+        setPlayerContentHeight(binding.endScreen, MATCH_PARENT,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
 
         final RelativeLayout.LayoutParams foregroundParams =
                 (RelativeLayout.LayoutParams) binding.surfaceForeground.getLayoutParams();
-        foregroundParams.height = contentHeight;
+        foregroundParams.height = MATCH_PARENT;
         foregroundParams.removeRule(RelativeLayout.ALIGN_BOTTOM);
         foregroundParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         binding.surfaceForeground.setLayoutParams(foregroundParams);

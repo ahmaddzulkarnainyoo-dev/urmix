@@ -107,6 +107,7 @@ import com.winatra.urmix.player.playqueue.PlayQueue;
 import com.winatra.urmix.player.playqueue.PlayQueueItem;
 import com.winatra.urmix.player.playqueue.SinglePlayQueue;
 import com.winatra.urmix.player.ui.MainPlayerUi;
+import com.winatra.urmix.player.ui.PlayerUiState;
 import com.winatra.urmix.player.ui.VideoPlayerUi;
 import com.winatra.urmix.util.Constants;
 import com.winatra.urmix.util.DeviceUtils;
@@ -144,7 +145,7 @@ public final class VideoDetailFragment
         OnKeyDownListener {
     public static final String KEY_SWITCHING_PLAYERS = "switching_players";
 
-    private static final float MAX_OVERLAY_ALPHA = 0.9f;
+    // 0.9f was previously used for mini-player alpha
     private static final float MAX_PLAYER_HEIGHT = 0.7f;
 
     public static final String ACTION_SHOW_MAIN_PLAYER =
@@ -210,8 +211,12 @@ public final class VideoDetailFragment
     @State
     int lastStableBottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
     @State
+    boolean queueOpen = false;
+    @State
     protected boolean autoPlayEnabled = true;
     private boolean forceFullscreen = false;
+    @NonNull
+    private PlayerUiState currentUiState = PlayerUiState.EXPANDED;
 
     @Nullable
     private StreamInfo currentInfo = null;
@@ -448,6 +453,10 @@ public final class VideoDetailFragment
 
     @Override
     public void onDestroyView() {
+        if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class)
+                    .ifPresent(ui -> ui.setOnQueueStateChangeListener(null));
+        }
         super.onDestroyView();
         binding = null;
     }
@@ -738,6 +747,16 @@ public final class VideoDetailFragment
     public boolean onBackPressed() {
         if (DEBUG) {
             Log.d(TAG, "onBackPressed() called");
+        }
+
+        if (queueOpen) {
+            setQueueOpen(false);
+            return true;
+        }
+        if (isPlayerAvailable() && player.UIs().get(MainPlayerUi.class)
+                .map(MainPlayerUi::isItemsListVisible).orElse(false)) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(MainPlayerUi::closeItemsList);
+            return true;
         }
 
         // If we are in fullscreen mode just exit from it via first back press
@@ -1341,8 +1360,11 @@ public final class VideoDetailFragment
                 if (binding != null) {
                     // prevent from re-adding a view multiple times
                     playerUi.removeViewFromParent();
+                    playerUi.getBinding().getRoot().setVisibility(View.VISIBLE);
                     binding.playerPlaceholder.addView(playerUi.getBinding().getRoot());
                     playerUi.setupVideoSurfaceIfNeeded();
+                    playerUi.setOnQueueStateChangeListener(this::setQueueOpen);
+                    playerUi.render(currentUiState);
                 }
             });
         });
@@ -2460,13 +2482,8 @@ public final class VideoDetailFragment
         if (bottomSheetState != BottomSheetBehavior.STATE_HIDDEN) {
             manageSpaceAtTheBottom(false);
             bottomSheetBehavior.setPeekHeight(peekHeight);
-            if (bottomSheetState == BottomSheetBehavior.STATE_COLLAPSED) {
-                binding.overlayLayout.setAlpha(MAX_OVERLAY_ALPHA);
-            } else if (bottomSheetState == BottomSheetBehavior.STATE_EXPANDED) {
-                binding.overlayLayout.setAlpha(0);
-                setOverlayElementsClickable(false);
-            }
         }
+        render(resolveUiState());
 
         bottomSheetCallback = new BottomSheetBehavior.BottomSheetCallback() {
             @Override
@@ -2479,6 +2496,8 @@ public final class VideoDetailFragment
                         manageSpaceAtTheBottom(true);
 
                         bottomSheetBehavior.setPeekHeight(0);
+                        queueOpen = false;
+                        render(PlayerUiState.HIDDEN);
                         cleanUp();
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
@@ -2494,9 +2513,6 @@ public final class VideoDetailFragment
 
                         animatePlayerCoverTransition();
                         bottomSheetBehavior.setPeekHeight(peekHeight);
-                        // Disable click because overlay buttons located on top of buttons
-                        // from the player
-                        setOverlayElementsClickable(false);
                         hideSystemUiIfNeeded();
                         // Conditions when the player should be expanded to fullscreen
                         if (DeviceUtils.isLandscape(requireContext())
@@ -2507,7 +2523,7 @@ public final class VideoDetailFragment
                             player.UIs().get(MainPlayerUi.class)
                                     .ifPresent(MainPlayerUi::toggleFullscreen);
                         }
-                        setOverlayLook(binding.appBarLayout, behavior, 1);
+                        render(resolveUiState());
                         break;
                     case BottomSheetBehavior.STATE_COLLAPSED:
                         moveFocusToMainFragment(true);
@@ -2515,13 +2531,8 @@ public final class VideoDetailFragment
 
                         bottomSheetBehavior.setPeekHeight(peekHeight);
 
-                        // Re-enable clicks
-                        setOverlayElementsClickable(true);
-                        if (isPlayerAvailable()) {
-                            player.UIs().get(MainPlayerUi.class)
-                                    .ifPresent(MainPlayerUi::closeItemsList);
-                        }
-                        setOverlayLook(binding.appBarLayout, behavior, 0);
+                        queueOpen = false;
+                        render(PlayerUiState.MINI);
                         break;
                     case BottomSheetBehavior.STATE_DRAGGING:
                     case BottomSheetBehavior.STATE_SETTLING:
@@ -2543,7 +2554,7 @@ public final class VideoDetailFragment
 
             @Override
             public void onSlide(@NonNull final View bottomSheet, final float slideOffset) {
-                setOverlayLook(binding.appBarLayout, behavior, slideOffset);
+                renderSlide(behavior, slideOffset);
             }
         };
 
@@ -2552,6 +2563,7 @@ public final class VideoDetailFragment
         // User opened a new page and the player will hide itself
         activity.getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+                queueOpen = false;
                 bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
         });
@@ -2591,19 +2603,79 @@ public final class VideoDetailFragment
                 getString(playerIsPlaying ? R.string.pause : R.string.play));
     }
 
-    private void setOverlayLook(final AppBarLayout appBar,
-                                final AppBarLayout.Behavior behavior,
-                                final float slideOffset) {
-        // SlideOffset < 0 when mini player is about to close via swipe.
-        // Stop animation in this case
-        if (behavior == null || slideOffset < 0) {
+    private PlayerUiState resolveUiState() {
+        if (bottomSheetState == BottomSheetBehavior.STATE_HIDDEN) {
+            return PlayerUiState.HIDDEN;
+        }
+        if (bottomSheetState == BottomSheetBehavior.STATE_COLLAPSED) {
+            return PlayerUiState.MINI;
+        }
+        return queueOpen ? PlayerUiState.QUEUE : PlayerUiState.EXPANDED;
+    }
+
+    private void setQueueOpen(final boolean open) {
+        queueOpen = open;
+        render(resolveUiState());
+    }
+
+    private void render(@NonNull final PlayerUiState state) {
+        currentUiState = state;
+        if (binding == null) {
             return;
         }
-        binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
-        // These numbers are not special. They just do a cool transition
-        behavior.setTopAndBottomOffset(
-                (int) (-binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3));
-        appBar.requestLayout();
+
+        switch (state) {
+            case HIDDEN:
+                binding.overlayLayout.setVisibility(View.GONE);
+                binding.detailMainContent.setVisibility(View.GONE);
+                setOverlayElementsClickable(false);
+                break;
+            case MINI:
+                binding.detailMainContent.setVisibility(View.GONE);
+                binding.overlayLayout.setVisibility(View.VISIBLE);
+                binding.overlayLayout.setAlpha(1f);
+                setOverlayElementsClickable(true);
+                break;
+            case EXPANDED:
+            case QUEUE:
+                binding.overlayLayout.setVisibility(View.GONE);
+                binding.detailMainContent.setVisibility(View.VISIBLE);
+                binding.detailMainContent.setAlpha(1f);
+                setOverlayElementsClickable(false);
+                break;
+        }
+
+        if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui -> ui.render(state));
+        }
+    }
+
+    private void renderSlide(@Nullable final AppBarLayout.Behavior behavior,
+                             final float slideOffset) {
+        if (binding == null) {
+            return;
+        }
+
+        setOverlayElementsClickable(false);
+        if (slideOffset < 0f) {
+            binding.detailMainContent.setVisibility(View.GONE);
+            binding.overlayLayout.setVisibility(View.VISIBLE);
+            binding.overlayLayout.setAlpha(Math.max(0f, Math.min(1f, 1f + slideOffset)));
+            return;
+        }
+
+        final float clamped = Math.max(0f, Math.min(1f, slideOffset));
+        binding.overlayLayout.setVisibility(View.VISIBLE);
+        binding.detailMainContent.setVisibility(View.VISIBLE);
+        binding.overlayLayout.setAlpha(1f - clamped);
+        binding.detailMainContent.setAlpha(clamped);
+
+        if (behavior != null) {
+            behavior.setTopAndBottomOffset(
+                    (int) (-binding.detailThumbnailImageView.getHeight()
+                            * 2 * (1f - clamped) / 3));
+            binding.appBarLayout.requestLayout();
+        }
     }
 
     private void setOverlayElementsClickable(final boolean enable) {
