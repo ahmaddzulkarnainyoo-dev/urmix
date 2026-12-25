@@ -107,6 +107,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_ROOT_MINIMUM_HEIGHT = 85; // dp
     private static final int DETAIL_TITLE_TEXT_SIZE_TV = 16; // sp
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
+    private static final int MIN_AUDIO_ARTWORK_HEIGHT = 120; // dp
     private static final float QUEUE_PANEL_HEIGHT_FRACTION = 0.35f;
     private static final String PREF_AMBIENT_MOTION = "player_ambient_motion_enabled";
 
@@ -655,8 +656,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         final int padTop = binding.playbackControlRoot.getPaddingTop();
         final int topY = padTop + binding.topControls.getBottom();
         final int bottomY = padTop + binding.audioMetadataRow.getTop();
-        if (bottomY <= topY) {
+        if (bottomY - topY < DeviceUtils.dpToPx(MIN_AUDIO_ARTWORK_HEIGHT, context)) {
+            if (!audioLyricsExpanded) {
+                binding.albumArtContainer.setVisibility(View.INVISIBLE);
+            }
             return;
+        }
+        if (!audioLyricsExpanded) {
+            binding.albumArtContainer.setVisibility(View.VISIBLE);
         }
         final ConstraintLayout.LayoutParams topGuide =
                 (ConstraintLayout.LayoutParams) binding.albumArtTopGuide.getLayoutParams();
