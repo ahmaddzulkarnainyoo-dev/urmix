@@ -230,7 +230,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                             WindowInsetsCompat.Type.systemBars()
                                     | WindowInsetsCompat.Type.displayCutout());
                     view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                    view.post(this::updateAudioArtworkBounds);
+                    view.post(() -> {
+                        updateAudioArtworkBounds();
+                        if (isQueueVisible) {
+                            updateQueuePanelBounds(true);
+                        }
+                    });
                     return windowInsets;
                 });
         audioBoundsLayoutListener = (v, l, t, r, b, ol, ot, or, ob) -> {
@@ -1457,6 +1462,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         final int queueHeight = queueVisible
                 ? (int) (playerHeight * QUEUE_PANEL_HEIGHT_FRACTION) : MATCH_PARENT;
         final int contentHeight = queueVisible ? playerHeight - queueHeight : MATCH_PARENT;
+        final int windowHeight = queueVisible
+                ? Math.max(0, contentHeight - binding.playbackControlRoot.getPaddingTop())
+                : MATCH_PARENT;
 
         final RelativeLayout.LayoutParams panelParams =
                 (RelativeLayout.LayoutParams) binding.itemsListPanel.getLayoutParams();
@@ -1471,7 +1479,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         final RelativeLayout.LayoutParams windowParams =
                 (RelativeLayout.LayoutParams) binding.playbackWindowRoot.getLayoutParams();
-        windowParams.height = contentHeight;
+        windowParams.height = windowHeight;
         windowParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
         binding.playbackWindowRoot.setLayoutParams(windowParams);
 
