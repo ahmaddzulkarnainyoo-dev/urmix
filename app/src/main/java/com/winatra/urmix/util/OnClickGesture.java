@@ -5,6 +5,10 @@ import androidx.recyclerview.widget.RecyclerView;
 public interface OnClickGesture<T> {
     void selected(T selectedItem);
 
+    default void quickPlay(final T selectedItem) {
+        selected(selectedItem);
+    }
+
     default void held(final T selectedItem) {
         // Optional gesture
     }

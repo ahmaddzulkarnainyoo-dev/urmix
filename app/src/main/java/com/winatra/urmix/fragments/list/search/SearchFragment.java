@@ -120,6 +120,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     private NetworkStateObserver networkObserver;
     private OfflineBannerHelper offlineBanner;
     private boolean musicFilterChipsAvailable;
+    private final PlayerHolder.CurrentStreamListener currentStreamListener =
+            streamUrl -> {
+                if (infoListAdapter != null && getView() != null) {
+                    infoListAdapter.setActiveStreamUrl(streamUrl);
+                }
+            };
 
     private static final long MIN_MUSIC_STREAM_DURATION_SECONDS = 60;
     private static final long MAX_MUSIC_STREAM_DURATION_SECONDS = 15 * 60;
@@ -361,10 +367,14 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (!TextUtils.isEmpty(searchString)) {
             search(searchString, contentFilter, sortFilter);
         }
+        if (activity != null) {
+            activity.invalidateOptionsMenu();
+        }
     }
 
     private void updateMusicFilterChipSelection() {
-        final String selectedFilter = contentFilter.length == 0 ? "" : contentFilter[0];
+        final String rawFilter = contentFilter.length == 0 ? "" : contentFilter[0];
+        final String selectedFilter = "all".equals(rawFilter) ? "" : rawFilter;
         for (int i = 0; i < searchBinding.searchMusicFilters.getChildCount(); i++) {
             final Chip chip = (Chip) searchBinding.searchMusicFilters.getChildAt(i);
             chip.setChecked(selectedFilter.equals(chip.getTag()));
@@ -405,6 +415,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     public void onPause() {
         super.onPause();
 
+        PlayerHolder.getInstance().removeCurrentStreamListener(currentStreamListener);
         wasSearchFocused = searchEditText.hasFocus();
 
         if (searchDisposable != null) {
@@ -424,6 +435,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
         super.onResume();
         refreshActiveMusicTrack();
+        PlayerHolder.getInstance().addCurrentStreamListener(currentStreamListener);
 
         if (suggestionDisposable == null || suggestionDisposable.isDisposed()) {
             initSuggestionObserver();
@@ -752,7 +764,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         suggestionListAdapter.setListener(new SuggestionListAdapter.OnSuggestionItemSelected() {
             @Override
             public void onSuggestionItemSelected(final SuggestionItem item) {
-                search(item.query, new String[0], "");
+                search(item.query, contentFilter, sortFilter);
                 searchEditText.setText(item.query);
             }
 
@@ -806,11 +818,19 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                     }
                     if (actionId == EditorInfo.IME_ACTION_PREVIOUS) {
                         hideKeyboardSearch();
-                    } else if (event != null
-                            && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER
-                            || event.getAction() == EditorInfo.IME_ACTION_SEARCH)) {
-                        searchEditText.setText(getSearchEditString().trim());
-                        search(getSearchEditString(), new String[0], "");
+                        return true;
+                    }
+                    final boolean isImeSubmit = actionId == EditorInfo.IME_ACTION_SEARCH
+                            || actionId == EditorInfo.IME_ACTION_DONE
+                            || actionId == EditorInfo.IME_ACTION_GO;
+                    final boolean isEnterKey = event != null
+                            && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                            && event.getAction() == KeyEvent.ACTION_DOWN;
+                    if (isImeSubmit || isEnterKey) {
+                        final String trimmedQuery = getSearchEditString().trim();
+                        searchEditText.setText(trimmedQuery);
+                        searchEditText.setSelection(trimmedQuery.length());
+                        search(trimmedQuery, contentFilter, sortFilter);
                         return true;
                     }
                     return false;
@@ -1345,7 +1365,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                             || item instanceof PlaylistInfoItem)) {
                         return false;
                     }
-                    if (item instanceof StreamInfoItem) {
+                    if (isMusicSongSearch() && item instanceof StreamInfoItem) {
                         final long duration = ((StreamInfoItem) item).getDuration();
                         return duration >= MIN_MUSIC_STREAM_DURATION_SECONDS
                                 && duration <= MAX_MUSIC_STREAM_DURATION_SECONDS;

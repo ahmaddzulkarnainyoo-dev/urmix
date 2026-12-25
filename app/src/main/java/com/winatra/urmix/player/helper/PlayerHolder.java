@@ -25,6 +25,8 @@ import com.winatra.urmix.player.playqueue.PlayQueue;
 import com.winatra.urmix.util.NavigationHelper;
 
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.function.Consumer;
 
 public final class PlayerHolder {
@@ -43,7 +45,12 @@ public final class PlayerHolder {
     private static final boolean DEBUG = MainActivity.DEBUG;
     private static final String TAG = PlayerHolder.class.getSimpleName();
 
+    public interface CurrentStreamListener {
+        void onCurrentStreamChanged(@Nullable String streamUrl);
+    }
+
     @Nullable private PlayerServiceExtendedEventListener listener;
+    private final Set<CurrentStreamListener> currentStreamListeners = new CopyOnWriteArraySet<>();
 
     private final PlayerServiceConnection serviceConnection = new PlayerServiceConnection();
     private boolean bound;
@@ -105,6 +112,20 @@ public final class PlayerHolder {
 
     public int getQueuePosition() {
         return getPlayQueue().map(PlayQueue::getIndex).orElse(0);
+    }
+
+    public void addCurrentStreamListener(final CurrentStreamListener streamListener) {
+        currentStreamListeners.add(streamListener);
+    }
+
+    public void removeCurrentStreamListener(final CurrentStreamListener streamListener) {
+        currentStreamListeners.remove(streamListener);
+    }
+
+    private void notifyCurrentStreamChanged(@Nullable final String streamUrl) {
+        for (final CurrentStreamListener streamListener : currentStreamListeners) {
+            streamListener.onCurrentStreamChanged(streamUrl);
+        }
     }
 
     public void setListener(@Nullable final PlayerServiceExtendedEventListener newListener) {
@@ -346,6 +367,7 @@ public final class PlayerHolder {
                     if (listener != null) {
                         listener.onMetadataUpdate(info, queue);
                     }
+                    notifyCurrentStreamChanged(info != null ? info.getUrl() : null);
                 }
 
                 @Override
@@ -353,6 +375,7 @@ public final class PlayerHolder {
                     if (listener != null) {
                         listener.onServiceStopped();
                     }
+                    notifyCurrentStreamChanged(null);
                     unbind(getCommonContext());
                 }
             };
@@ -376,5 +399,6 @@ public final class PlayerHolder {
                 player.setFragmentListener(internalListener);
             }
         }
+        notifyCurrentStreamChanged(player == null ? null : getCurrentStreamUrl());
     };
 }

@@ -39,6 +39,7 @@ import com.winatra.urmix.util.OnClickGesture;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /*
@@ -136,6 +137,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     }
 
     public void setActiveStreamUrl(@Nullable final String activeStreamUrl) {
+        if (Objects.equals(this.activeStreamUrl, activeStreamUrl)) {
+            return;
+        }
         this.activeStreamUrl = activeStreamUrl;
         notifyDataSetChanged();
     }

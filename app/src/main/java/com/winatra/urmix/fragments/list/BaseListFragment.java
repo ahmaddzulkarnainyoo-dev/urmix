@@ -28,6 +28,7 @@ import com.winatra.urmix.fragments.OnScrollBelowItemsListener;
 import com.winatra.urmix.info_list.InfoListAdapter;
 import com.winatra.urmix.info_list.ItemViewMode;
 import com.winatra.urmix.info_list.dialog.InfoItemDialog;
+import com.winatra.urmix.player.playqueue.SinglePlayQueue;
 import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.OnClickGesture;
 import com.winatra.urmix.util.StateSaver;
@@ -260,6 +261,11 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
             }
 
             @Override
+            public void quickPlay(final StreamInfoItem selectedItem) {
+                onStreamQuickPlay(selectedItem);
+            }
+
+            @Override
             public void held(final StreamInfoItem selectedItem) {
                 showInfoItemDialog(selectedItem);
             }
@@ -378,6 +384,12 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
                 selectedItem.getServiceId(), selectedItem.getUrl(), selectedItem.getName(),
                 null, false);
+    }
+
+    protected void onStreamQuickPlay(final StreamInfoItem selectedItem) {
+        onItemSelected(selectedItem);
+        NavigationHelper.playOnBackgroundPlayer(
+                requireContext(), new SinglePlayQueue(selectedItem), true);
     }
 
     protected void onScrollToBottom() {

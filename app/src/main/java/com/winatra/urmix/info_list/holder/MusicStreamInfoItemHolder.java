@@ -89,7 +89,7 @@ public class MusicStreamInfoItemHolder extends StreamInfoItemHolder {
             if (itemPlayButton != null) {
                 itemPlayButton.setOnClickListener(view -> {
                     if (itemBuilder.getOnStreamSelectedListener() != null) {
-                        itemBuilder.getOnStreamSelectedListener().selected(item);
+                        itemBuilder.getOnStreamSelectedListener().quickPlay(item);
                     }
                 });
             }
