@@ -299,17 +299,15 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                 "music_albums", R.string.albums);
         addAvailableMusicFilter(musicFilters, availableFilters,
                 "music_artists", R.string.artists);
-        if (availableFilters.contains("users")) {
-            if (!musicFilters.containsKey("users")) {
-                musicFilters.put("users", R.string.artists);
-            }
+        if (availableFilters.contains("users")
+                && !availableFilters.contains("music_artists")) {
+            musicFilters.put("users", R.string.artists);
         }
         addAvailableMusicFilter(musicFilters, availableFilters,
                 "music_playlists", R.string.playlists);
-        if (availableFilters.contains("playlists")) {
-            if (!musicFilters.containsKey("playlists")) {
-                musicFilters.put("playlists", R.string.playlists);
-            }
+        if (availableFilters.contains("playlists")
+                && !availableFilters.contains("music_playlists")) {
+            musicFilters.put("playlists", R.string.playlists);
         }
         if (musicFilters.isEmpty()) {
             return;
