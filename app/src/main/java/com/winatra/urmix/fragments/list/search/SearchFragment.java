@@ -65,6 +65,8 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory;
 import com.winatra.urmix.fragments.BackPressable;
 import com.winatra.urmix.fragments.list.BaseListFragment;
+import com.winatra.urmix.info_list.dialog.InfoItemDialog;
+import com.winatra.urmix.info_list.dialog.StreamDialogDefaultEntry;
 import com.winatra.urmix.ktx.AnimationType;
 import com.winatra.urmix.ktx.ExceptionUtils;
 import com.winatra.urmix.local.history.HistoryRecordManager;
@@ -350,10 +352,17 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     }
 
     private void selectMusicFilter(final String filter, final Chip chip) {
+        final String rawFilter = contentFilter.length == 0 ? "" : contentFilter[0];
+        final String currentFilter = "all".equals(rawFilter) ? "" : rawFilter;
+        if (currentFilter.equals(filter)) {
+            chip.setChecked(true);
+            return;
+        }
         contentFilter = filter.isEmpty() ? new String[0] : new String[]{filter};
         filterItemCheckedId = -1;
         chip.setChecked(true);
-        updateMusicSearchVariant();
+        final boolean hasQuery = !TextUtils.isEmpty(searchString);
+        updateMusicSearchVariant(!hasQuery);
         updateMusicFilterChipSelection();
         if (service != null) {
             if (filter.isEmpty()) {
@@ -364,7 +373,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                         service.getServiceInfo().getName(), chip.getText()));
             }
         }
-        if (!TextUtils.isEmpty(searchString)) {
+        if (hasQuery) {
             search(searchString, contentFilter, sortFilter);
         }
         if (activity != null) {
@@ -382,10 +391,16 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     }
 
     private void updateMusicSearchVariant() {
+        updateMusicSearchVariant(true);
+    }
+
+    private void updateMusicSearchVariant(final boolean notifyIfPopulated) {
         final boolean isMusic = isMusicSongSearch();
         infoListAdapter.setUseMusicVariant(isMusic);
         infoListAdapter.setUseTopResultHero(isMusic);
-        infoListAdapter.notifyDataSetChanged();
+        if (notifyIfPopulated && !infoListAdapter.getItemsList().isEmpty()) {
+            infoListAdapter.notifyDataSetChanged();
+        }
     }
 
     private void refreshActiveMusicTrack() {
@@ -1055,6 +1070,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         lastSearchedString = this.searchString;
         this.searchString = theSearchString;
         infoListAdapter.clearStreamItemList();
+        if (searchBinding != null) {
+            searchBinding.itemsList.scrollToPosition(0);
+        }
         hideSuggestionsPanel();
         showMetaInfoInTextView(null, searchBinding.searchMetaInfoTextView,
                 searchBinding.searchMetaInfoSeparator, disposables);
@@ -1241,6 +1259,31 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     public void hideLoading() {
         super.hideLoading();
         showListFooter(false);
+    }
+
+    @Override
+    protected void showInfoItemDialog(final StreamInfoItem item) {
+        if (!isMusicSongSearch()) {
+            super.showInfoItemDialog(item);
+            return;
+        }
+        try {
+            new InfoItemDialog.Builder(getActivity(), getContext(), this, item, false)
+                    .addEnqueueEntriesIfNeeded()
+                    .addEntry(StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND)
+                    .addAllEntries(
+                            StreamDialogDefaultEntry.DOWNLOAD,
+                            StreamDialogDefaultEntry.APPEND_PLAYLIST,
+                            StreamDialogDefaultEntry.SHARE,
+                            StreamDialogDefaultEntry.OPEN_IN_BROWSER
+                    )
+                    .addPlayWithKodiEntryIfNeeded()
+                    .addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS)
+                    .create()
+                    .show();
+        } catch (final IllegalArgumentException e) {
+            InfoItemDialog.Builder.reportErrorDuringInitialization(e, item);
+        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////

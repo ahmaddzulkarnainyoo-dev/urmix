@@ -122,18 +122,21 @@
         android:id="@+id/suggestions_panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?android:attr/windowBackground"
+        android:background="@color/urmix_primary_background"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:orientation="vertical"
         android:visibility="gone"
-        tools:background="@android:color/transparent"
+        tools:background="@color/urmix_primary_background"
         tools:visibility="visible">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/suggestions_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="16dp"
             android:scrollbars="vertical"
             app:layoutManager="LinearLayoutManager"
             tools:listitem="@layout/item_search_suggestion" />
