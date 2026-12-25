@@ -53,7 +53,7 @@
         android:id="@+id/video_audio_group"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/file_name"
+        android:layout_below="@+id/download_type_label"
         android:layout_marginLeft="16dp"
         android:layout_marginBottom="6dp"
         android:background="@drawable/bg_home_glass_card"
@@ -83,11 +83,37 @@
             android:text="@string/caption_setting_title" />
     </RadioGroup>
 
+    <com.winatra.urmix.views.NewPipeTextView
+        android:id="@+id/download_type_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/file_name"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/settings_category_video_audio_title"
+        android:textColor="@color/urmix_home_text_muted"
+        android:textSize="13sp" />
+
+    <com.winatra.urmix.views.NewPipeTextView
+        android:id="@+id/download_quality_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/video_audio_group"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="4dp"
+        android:text="@string/settings_category_video_quality_title"
+        android:textColor="@color/urmix_home_text_muted"
+        android:textSize="13sp" />
+
     <Spinner
         android:id="@+id/quality_spinner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/video_audio_group"
+        android:layout_below="@+id/download_quality_label"
         android:layout_marginLeft="16dp"
         android:layout_marginRight="16dp"
         android:layout_marginBottom="12dp"
