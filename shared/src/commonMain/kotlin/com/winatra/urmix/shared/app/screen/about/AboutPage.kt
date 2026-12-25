@@ -70,7 +70,6 @@ import com.winatra.urmix.shared.generated.resources.view_on_github
 import com.winatra.urmix.shared.generated.resources.winatra_all_team
 import com.winatra.urmix.shared.generated.resources.winatra_all_team_description
 import com.winatra.urmix.shared.generated.resources.winatra_project_leader
-import com.winatra.urmix.shared.generated.resources.winatra_team_badge
 import com.winatra.urmix.shared.generated.resources.winatra_team_title
 import com.winatra.urmix.shared.generated.resources.winatra_telegram
 import org.jetbrains.compose.resources.painterResource
