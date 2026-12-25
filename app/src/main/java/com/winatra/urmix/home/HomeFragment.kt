@@ -20,8 +20,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.winatra.urmix.R
 import com.winatra.urmix.databinding.FragmentHomeBinding
-import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.player.helper.PlayerHolder
+import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.util.ExtractorHelper
 import com.winatra.urmix.util.NavigationHelper
 import com.winatra.urmix.util.ServiceHelper
