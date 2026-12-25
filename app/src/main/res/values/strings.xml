@@ -1078,12 +1078,17 @@
     <string name="player_lyrics_empty">No synced lyrics available for this track.</string>
     <string name="player_speed_menu">Playback speed</string>
 
-    <!-- URMIX Luxury Sidebar -->
-    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
-    <string name="drawer_section_library">LIBRARY</string>
-    <string name="drawer_section_explore">EXPLORE</string>
-    <string name="drawer_section_other">OTHER</string>
-    <string name="drawer_section_services">SELECT SERVICE</string>
+    <!-- URMIX Sidebar -->
+    <string name="drawer_source_prefix">Source: %1$s</string>
+    <string name="drawer_section_library">Library</string>
+    <string name="drawer_section_explore">Explore trends</string>
+    <string name="drawer_section_services">Select source</string>
+    <string name="drawer_kiosk_music">Music</string>
+    <string name="drawer_kiosk_podcasts">Podcasts</string>
+    <string name="drawer_kiosk_trending">Trending</string>
+    <string name="drawer_kiosk_live">Live</string>
+    <string name="drawer_kiosk_gaming">Gaming</string>
+    <string name="drawer_kiosk_movies">Movies &amp; shows</string>
 
     <!-- URMIX Search Results -->
     <string name="search_top_result">Top Result</string>

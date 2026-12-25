@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_tile_root"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/urmix_drawer_tile_height"
+    android:background="@drawable/bg_drawer_tile_normal"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical|start"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="12dp">
+
+    <ImageView
+        android:id="@+id/drawer_tile_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:scaleType="fitCenter"
+        tools:ignore="ContentDescription"
+        tools:src="@drawable/ic_tv" />
+
+    <TextView
+        android:id="@+id/drawer_tile_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/urmix_drawer_text"
+        android:textSize="14sp"
+        tools:text="Langganan" />
+
+</LinearLayout>

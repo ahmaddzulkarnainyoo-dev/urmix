@@ -13,11 +13,15 @@
     <dimen name="urmix_card_elevation">2dp</dimen>
     <dimen name="urmix_home_gutter">16dp</dimen>
 
-    <!-- URMIX Luxury Sidebar Dimensions -->
-    <dimen name="urmix_drawer_width">304dp</dimen>
-    <dimen name="urmix_drawer_corner_radius">24dp</dimen>
+    <!-- URMIX Sidebar Dimensions -->
+    <dimen name="urmix_drawer_width">312dp</dimen>
+    <dimen name="urmix_drawer_corner_radius">20dp</dimen>
     <dimen name="urmix_drawer_item_radius">14dp</dimen>
+    <dimen name="urmix_drawer_chip_radius">12dp</dimen>
     <dimen name="urmix_drawer_item_height">48dp</dimen>
+    <dimen name="urmix_drawer_tile_height">72dp</dimen>
+    <dimen name="urmix_drawer_margin">16dp</dimen>
+    <dimen name="urmix_drawer_gap">8dp</dimen>
 
     <!-- Menu Drawer Dimensions -->
     <dimen name="drawer_header_content_min_height">120dp</dimen>

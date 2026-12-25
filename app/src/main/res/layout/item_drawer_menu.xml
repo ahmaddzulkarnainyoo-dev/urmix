@@ -4,47 +4,50 @@
     android:id="@+id/drawer_item_root"
     android:layout_width="match_parent"
     android:layout_height="@dimen/urmix_drawer_item_height"
-    android:layout_marginStart="12dp"
-    android:layout_marginTop="2dp"
-    android:layout_marginEnd="12dp"
-    android:layout_marginBottom="2dp"
     android:background="@drawable/bg_drawer_item_normal"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="10dp"
+    android:paddingStart="14dp"
     android:paddingEnd="14dp">
-
-    <View
-        android:id="@+id/drawer_item_active_bar"
-        android:layout_width="3dp"
-        android:layout_height="20dp"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/bg_drawer_active_bar"
-        android:visibility="gone"
-        tools:visibility="visible" />
 
     <ImageView
         android:id="@+id/drawer_item_icon"
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_marginStart="4dp"
         android:scaleType="fitCenter"
         tools:ignore="ContentDescription"
-        tools:src="@drawable/ic_tv" />
+        tools:src="@drawable/ic_drawer_home_outline" />
 
     <TextView
         android:id="@+id/drawer_item_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/urmix_text_primary"
+        android:textColor="@color/urmix_drawer_text"
         android:textSize="14sp"
-        tools:text="Langganan" />
+        tools:text="Beranda" />
+
+    <TextView
+        android:id="@+id/drawer_item_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="22dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_drawer_badge"
+        android:gravity="center"
+        android:minWidth="22dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:textColor="@color/urmix_drawer_bg"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="3"
+        tools:visibility="visible" />
 
     <FrameLayout
         android:id="@+id/drawer_item_action_container"

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/navigation"
     android:layout_width="@dimen/urmix_drawer_width"
@@ -21,12 +22,14 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:overScrollMode="never"
-        android:paddingTop="8dp"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingStart="@dimen/urmix_drawer_margin"
+        android:paddingTop="4dp"
+        android:paddingEnd="@dimen/urmix_drawer_margin"
         android:paddingBottom="12dp"
         android:scrollbars="none" />
 
-    <!-- Subtle Luxury Footer -->
+    <!-- Fixed Thumb-Friendly Footer -->
     <LinearLayout
         android:id="@+id/drawer_footer"
         android:layout_width="match_parent"
@@ -36,38 +39,88 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
             android:background="@color/urmix_drawer_divider" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="52dp"
             android:orientation="horizontal"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="14dp">
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp">
 
-            <TextView
+            <LinearLayout
+                android:id="@+id/drawer_footer_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_drawer_item_normal"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/urmix_drawer_text_muted"
+                    tools:ignore="ContentDescription" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/settings"
+                    android:textColor="@color/urmix_drawer_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/drawer_footer_about"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_drawer_item_normal"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_info_outline"
+                    app:tint="@color/urmix_drawer_text_muted"
+                    tools:ignore="ContentDescription" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/tab_about"
+                    android:textColor="@color/urmix_drawer_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:letterSpacing="0.08"
-                android:text="URMIX"
-                android:textColor="@color/urmix_drawer_section_text"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText" />
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/drawer_footer_version"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/urmix_splash_footer"
-                android:textSize="11sp"
-                tools:text="v1.0.0" />
+                android:textColor="@color/urmix_drawer_text_muted"
+                android:textSize="12sp"
+                tools:text="v1.0.2" />
         </LinearLayout>
     </LinearLayout>
 

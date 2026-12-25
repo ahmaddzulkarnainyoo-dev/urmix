@@ -1,44 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_drawer_header_urmix"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:paddingStart="16dp"
-    android:paddingTop="18dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="16dp">
+    android:orientation="vertical"
+    android:paddingStart="@dimen/urmix_drawer_margin"
+    android:paddingTop="16dp"
+    android:paddingEnd="@dimen/urmix_drawer_margin"
+    android:paddingBottom="8dp">
 
-    <!-- Subtle ambient radial aura behind brand lockup -->
-    <View
-        android:id="@+id/drawer_header_aura"
-        android:layout_width="140dp"
-        android:layout_height="140dp"
-        android:layout_marginStart="-36dp"
-        android:layout_marginTop="-36dp"
-        android:background="@drawable/bg_drawer_header_aura"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Brand Lockup: Squircle Logo Badge + URMIX Wordmark & Tagline -->
+    <!-- Compact Brand Lockup: Real URMIX Logo + URMIX Wordmark -->
     <LinearLayout
         android:id="@+id/drawer_header_brand_group"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_drawer_logo_badge"
-            android:padding="6dp">
+            android:padding="5dp">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -47,88 +32,56 @@
                 tools:ignore="ContentDescription" />
         </FrameLayout>
 
-        <LinearLayout
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/drawer_header_newpipe_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/drawer_header_newpipe_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:letterSpacing="0.06"
-                android:maxLines="1"
-                android:text="@string/app_name"
-                android:textColor="@color/urmix_splash_wordmark"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:letterSpacing="0.03"
-                android:maxLines="1"
-                android:text="@string/drawer_brand_tagline"
-                android:textColor="@color/urmix_splash_footer"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:ellipsize="end"
+            android:letterSpacing="0.04"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="@color/urmix_drawer_text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Interactive Service Switcher Pill -->
+    <!-- Compact Source Selector Pill -->
     <LinearLayout
         android:id="@+id/drawer_header_action_button"
-        android:layout_width="0dp"
-        android:layout_height="44dp"
-        android:layout_marginTop="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/urmix_drawer_item_height"
+        android:layout_marginTop="14dp"
         android:background="@drawable/bg_drawer_service_pill"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/drawer_header_brand_group">
-
-        <ImageView
-            android:id="@+id/drawer_header_service_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:scaleType="fitCenter"
-            app:tint="@color/urmix_drawer_item_active_accent"
-            tools:ignore="ContentDescription"
-            tools:src="@drawable/ic_smart_display" />
+        android:paddingStart="14dp"
+        android:paddingEnd="12dp">
 
         <com.winatra.urmix.views.NewPipeTextView
             android:id="@+id/drawer_header_service_view"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="marquee_forever"
             android:maxLines="1"
             android:singleLine="true"
-            android:textColor="@color/urmix_text_primary"
+            android:textColor="@color/urmix_drawer_text"
             android:textSize="14sp"
-            android:textStyle="bold"
-            tools:text="YouTube" />
+            tools:text="Sumber: YouTube" />
 
         <ImageView
             android:id="@+id/drawer_arrow"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:src="@drawable/ic_arrow_drop_down"
-            app:tint="@color/urmix_text_secondary"
+            android:src="@drawable/ic_expand_more"
+            app:tint="@color/urmix_drawer_text_muted"
             tools:ignore="ContentDescription" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

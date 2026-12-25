@@ -961,12 +961,17 @@
     <string name="player_lyrics_empty">Lirik belum tersedia untuk lagu ini.</string>
     <string name="player_speed_menu">Kecepatan putar</string>
 
-    <!-- URMIX Luxury Sidebar -->
-    <string name="drawer_brand_tagline">Media &amp; Streaming</string>
-    <string name="drawer_section_library">PUSTAKA</string>
-    <string name="drawer_section_explore">JELAJAHI</string>
-    <string name="drawer_section_other">LAINNYA</string>
-    <string name="drawer_section_services">PILIH LAYANAN</string>
+    <!-- URMIX Sidebar -->
+    <string name="drawer_source_prefix">Sumber: %1$s</string>
+    <string name="drawer_section_library">Pustaka</string>
+    <string name="drawer_section_explore">Jelajahi tren</string>
+    <string name="drawer_section_services">Pilih sumber</string>
+    <string name="drawer_kiosk_music">Musik</string>
+    <string name="drawer_kiosk_podcasts">Siniar</string>
+    <string name="drawer_kiosk_trending">Sedang tren</string>
+    <string name="drawer_kiosk_live">Langsung</string>
+    <string name="drawer_kiosk_gaming">Permainan</string>
+    <string name="drawer_kiosk_movies">Film &amp; acara</string>
 
     <!-- URMIX Search Results -->
     <string name="search_top_result">Hasil Terbaik</string>
