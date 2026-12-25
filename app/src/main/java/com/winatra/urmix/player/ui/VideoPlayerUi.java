@@ -1171,7 +1171,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
-
         updateStreamRelatedViews();
 
         binding.titleTextView.setText(info.getName());

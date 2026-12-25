@@ -442,12 +442,18 @@ class HomeDataLoader(
         val hasContent = hasLocalContent ||
             (!fragment.isLocalOnly() && callbacks.trending().itemCount > 0)
         val publicStateVisible = !fragment.isLocalOnly() &&
-            (binding.homeTrendingSkeleton.visibility == View.VISIBLE ||
+            (
+                binding.homeTrendingSkeleton.visibility == View.VISIBLE ||
                 binding.homeTrendingStatusContainer.visibility == View.VISIBLE)
+            )
         binding.homeEmpty.visibility =
             if (
                 hasContent || publicStateVisible || !fragment.areLocalSectionsLoaded()
-            ) View.GONE else View.VISIBLE
+            ) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
     }
 
     companion object {

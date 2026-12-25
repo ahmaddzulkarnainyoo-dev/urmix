@@ -93,7 +93,8 @@ public class DownloadActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         final var fragment = getSupportFragmentManager().findFragmentByTag(MISSIONS_FRAGMENT_TAG);
-        if (fragment instanceof MissionsFragment && ((MissionsFragment) fragment).handleBackPressed()) {
+        if (fragment instanceof MissionsFragment
+                && ((MissionsFragment) fragment).handleBackPressed()) {
             return;
         }
         super.onBackPressed();
