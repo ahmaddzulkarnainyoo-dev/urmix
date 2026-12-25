@@ -1081,6 +1081,7 @@
     <!-- URMIX Search Results -->
     <string name="search_top_result">Top Result</string>
     <string name="search_now_playing">Now Playing</string>
+    <string name="more">@string/stream_actions_more</string>
 
     <!-- URMIX Playlist Redesign -->
     <string name="playlist_shuffle_play">Shuffle</string>

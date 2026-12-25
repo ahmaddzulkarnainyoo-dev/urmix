@@ -32,6 +32,10 @@
     <color name="urmix_home_text_title">#F3F6FC</color>
     <color name="urmix_home_text_muted">#8C97AB</color>
     <color name="urmix_home_skeleton_base">#131B2E</color>
+    <color name="urmix_home_bg">@color/urmix_home_bg_canvas</color>
+    <color name="urmix_home_text_primary">@color/urmix_home_text_title</color>
+    <color name="urmix_home_text_secondary">@color/urmix_home_text_muted</color>
+    <color name="urmix_home_accent_light">@color/urmix_home_accent_soft</color>
 
     <!-- URMIX luxury splash palette (Obsidian Blue Hi-Fi) -->
     <color name="urmix_splash_bg_deep">#060911</color>
