@@ -57,6 +57,7 @@ public final class InfoItemDialog {
                            @NonNull final StreamInfoItem info,
                            @NonNull final List<StreamDialogEntry> entries) {
 
+        dialog = new BottomSheetDialog(activity);
         final View contentView = View.inflate(activity, R.layout.dialog_stream_actions, null);
         final ImageView thumbnailView = contentView.findViewById(R.id.stream_action_thumbnail);
         CoilHelper.INSTANCE.loadThumbnail(thumbnailView, info.getThumbnails());
@@ -94,7 +95,6 @@ public final class InfoItemDialog {
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 56));
         }
 
-        dialog = new BottomSheetDialog(activity);
         dialog.setContentView(contentView);
 
     }
