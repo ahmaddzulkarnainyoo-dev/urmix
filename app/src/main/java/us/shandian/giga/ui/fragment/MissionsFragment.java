@@ -15,6 +15,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -59,6 +60,9 @@ public class MissionsFragment extends Fragment {
 
     private RecyclerView mList;
     private View mEmpty;
+    private TextView mFilterAll;
+    private TextView mFilterActive;
+    private TextView mFilterFinished;
     private MissionAdapter mAdapter;
     private GridLayoutManager mGridManager;
     private LinearLayoutManager mLinearManager;
@@ -102,7 +106,7 @@ public class MissionsFragment extends Fragment {
         View v = inflater.inflate(R.layout.missions, container, false);
 
         mPrefs = PreferenceManager.getDefaultSharedPreferences(requireActivity());
-        mLinear = mPrefs.getBoolean("linear", false);
+        mLinear = mPrefs.getBoolean("linear", true);
 
         // Bind the service
         mContext.bindService(new Intent(mContext, DownloadManagerService.class), mConnection, Context.BIND_AUTO_CREATE);
@@ -110,6 +114,10 @@ public class MissionsFragment extends Fragment {
         // Views
         mEmpty = v.findViewById(R.id.list_empty_view);
         mList = v.findViewById(R.id.mission_recycler);
+        mFilterAll = v.findViewById(R.id.filter_all);
+        mFilterActive = v.findViewById(R.id.filter_active);
+        mFilterFinished = v.findViewById(R.id.filter_finished);
+        setupFilterPills();
 
         // Init layouts managers
         mGridManager = new GridLayoutManager(getActivity(), SPAN_SIZE);
@@ -315,6 +323,51 @@ public class MissionsFragment extends Fragment {
         }
 
         if (mBinder != null) mBinder.enableNotifications(true);
+    }
+
+    private void setupFilterPills() {
+        if (mFilterAll != null) {
+            mFilterAll.setOnClickListener(v -> {
+                selectFilterPill(mFilterAll);
+                if (mList != null) mList.smoothScrollToPosition(0);
+            });
+        }
+        if (mFilterActive != null) {
+            mFilterActive.setOnClickListener(v -> {
+                selectFilterPill(mFilterActive);
+                scrollToSection(DownloadManager.SPECIAL_PENDING, 0);
+            });
+        }
+        if (mFilterFinished != null) {
+            mFilterFinished.setOnClickListener(v -> {
+                selectFilterPill(mFilterFinished);
+                int fallback = mAdapter != null && mAdapter.getItemCount() > 0 ? mAdapter.getItemCount() - 1 : 0;
+                scrollToSection(DownloadManager.SPECIAL_FINISHED, fallback);
+            });
+        }
+    }
+
+    private void selectFilterPill(@NonNull TextView selected) {
+        TextView[] pills = {mFilterAll, mFilterActive, mFilterFinished};
+        for (TextView pill : pills) {
+            if (pill == null) continue;
+            boolean isSelected = pill == selected;
+            pill.setBackgroundResource(isSelected ? R.drawable.bg_home_pill_primary : R.drawable.bg_home_pill);
+            pill.setTextColor(requireContext().getColor(
+                    isSelected ? R.color.urmix_home_text_title : R.color.urmix_home_text_muted));
+        }
+    }
+
+    private void scrollToSection(int specialType, int fallbackPosition) {
+        if (mList == null || mAdapter == null || mAdapter.getItemCount() == 0) return;
+        int targetPos = fallbackPosition;
+        for (int i = 0; i < mAdapter.getItemCount(); i++) {
+            if (mAdapter.getItemViewType(i) == specialType) {
+                targetPos = i;
+                break;
+            }
+        }
+        mList.smoothScrollToPosition(targetPos);
     }
 
     private void requestDownloadSaveAsResult(final ActivityResult result) {

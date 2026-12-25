@@ -1,16 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/urmix_primary_background"
     android:orientation="vertical">
+
+    <HorizontalScrollView
+        android:id="@+id/download_filter_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/filter_all"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_home_pill_primary"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="@string/download_filter_all"
+                android:textColor="@color/urmix_home_text_title"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/filter_active"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_home_pill"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="@string/download_filter_active"
+                android:textColor="@color/urmix_home_text_muted"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/filter_finished"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_home_pill"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="@string/download_filter_finished"
+                android:textColor="@color/urmix_home_text_muted"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <include
         android:id="@+id/list_empty_view"
-        layout="@layout/list_empty_view"
+        layout="@layout/download_empty_view"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/mission_recycler"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="18dp" />
 
 </LinearLayout>

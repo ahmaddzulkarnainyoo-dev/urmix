@@ -56,7 +56,11 @@
     <string name="error_snackbar_action">Lapor</string>
     <string name="what_device_headline">Info:</string>
     <string name="what_happened_headline">Yang terjadi:</string>
-    <string name="your_comment">Komentar Anda (dalam bahasa Inggris):</string>
+    <string name="your_comment">Catatan tambahan (opsional)</string>
+    <string name="error_comment_hint">Ceritakan apa yang sedang Anda lakukan sebelum masalah ini muncul…</string>
+    <string name="error_technical_details_subtitle">Info perangkat, versi aplikasi &amp; log error</string>
+    <string name="error_copied_toast">Detail teknis disalin ke clipboard</string>
+    <string name="error_open_in_browser">Buka di browser</string>
     <string name="error_details_headline">Detail:</string>
     <string name="detail_thumbnail_view_description">Putar video, durasi:</string>
     <string name="detail_likes_img_view_description">Suka</string>
@@ -509,7 +513,7 @@
     <string name="video_detail_by">Oleh %s</string>
     <string name="channel_created_by">Dibuat oleh %s</string>
     <string name="detail_sub_channel_thumbnail_view_description">Thumbnail avatar channel</string>
-    <string name="error_report_open_github_notice">Harap periksa apakah masalah yang sama sudah ada atau belum. Ketika laporan Anda ternyata sudah ada, Anda membuat kami menghabiskan waktu yang seharusnya bisa kami gunakan untuk meningkatkan aplikasi menjadi lebih baik.</string>
+    <string name="error_report_open_github_notice">Info perangkat dan log teknis akan dilampirkan otomatis. Jika melapor via GitHub, mohon periksa sekilas apakah masalah serupa sudah dilaporkan.</string>
     <string name="error_report_open_issue_button_text">Laporkan di GitHub</string>
     <string name="copy_for_github">Salin detail teknis</string>
     <string name="search_showing_result_for">Menampilkan hasil: %s</string>
@@ -955,4 +959,16 @@
     <!-- URMIX Search Results -->
     <string name="search_top_result">Hasil Terbaik</string>
     <string name="search_now_playing">Sedang Diputar</string>
+
+    <!-- URMIX Downloads -->
+    <string name="download_empty_title">Belum ada unduhan</string>
+    <string name="download_empty_subtitle">Video dan audio yang kamu unduh akan muncul di sini untuk diputar offline.</string>
+    <string name="download_filter_all">Semua</string>
+    <string name="download_filter_active">Berjalan</string>
+    <string name="download_filter_finished">Selesai</string>
+    <string name="download_status_finished">Selesai</string>
+    <string name="download_action_play">Putar atau buka</string>
+    <string name="download_action_pause">Jeda unduhan</string>
+    <string name="download_action_resume">Lanjutkan unduhan</string>
+    <string name="download_action_retry">Coba lagi</string>
 </resources>

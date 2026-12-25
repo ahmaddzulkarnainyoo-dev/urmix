@@ -25,6 +25,7 @@ import android.annotation.SuppressLint;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -40,6 +41,7 @@ import android.view.ViewGroup;
 import android.webkit.MimeTypeMap;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -88,7 +90,6 @@ import us.shandian.giga.get.MissionRecoveryInfo;
 import us.shandian.giga.service.DownloadManager;
 import us.shandian.giga.service.DownloadManagerService;
 import us.shandian.giga.ui.common.Deleter;
-import us.shandian.giga.ui.common.ProgressDrawable;
 import us.shandian.giga.util.Utility;
 
 public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callback {
@@ -126,7 +127,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         mDownloadManager = downloadManager;
 
         mInflater = LayoutInflater.from(mContext);
-        mLayout = R.layout.mission_item;
+        mLayout = R.layout.mission_item_linear;
 
         mHandler = new Handler(context.getMainLooper());
 
@@ -198,32 +199,39 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         h.item = item;
 
         Utility.FileType type = Utility.getFileType(item.mission.kind, item.mission.storage.getName());
+        String fileName = item.mission.storage.getName();
 
         h.icon.setImageResource(Utility.getIconForFileType(type));
-        h.name.setText(item.mission.storage.getName());
-
-        h.progress.setColors(Utility.getBackgroundForFileType(mContext, type), Utility.getForegroundForFileType(mContext, type));
+        h.name.setText(fileName);
+        bindFileTypeVisuals(h, type, fileName);
 
         if (h.item.mission instanceof DownloadMission) {
             DownloadMission mission = (DownloadMission) item.mission;
             String length = Utility.formatBytes(mission.getLength());
-            if (mission.running && !mission.isPsRunning()) length += " --.- kB/s";
+            if (mission.running && !mission.isPsRunning()) length += " · --.- kB/s";
 
             h.size.setText(length);
             h.pause.setTitle(mission.unknownLength ? R.string.stop : R.string.pause);
+            if (h.progressRow != null) h.progressRow.setVisibility(View.VISIBLE);
             updateProgress(h);
             mPendingDownloadsItems.add(h);
 
             h.date.setText("");
         } else {
-            h.progress.setMarquee(false);
-            h.status.setText("100%");
-            h.progress.setProgress(1.0f);
+            if (h.progressRow != null) h.progressRow.setVisibility(View.GONE);
+            h.status.setText(R.string.download_status_finished);
             h.size.setText(Utility.formatBytes(item.mission.length));
 
             DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault());
             Date date = new Date(item.mission.timestamp);
             h.date.setText(dateFormat.format(date));
+
+            if (h.quickAction != null) {
+                h.quickAction.setVisibility(View.VISIBLE);
+                h.quickAction.setImageResource(R.drawable.ic_play_arrow);
+                h.quickAction.setContentDescription(mContext.getString(R.string.download_action_play));
+                h.quickAction.setOnClickListener(v -> viewWithFileProvider(item.mission));
+            }
         }
     }
 
@@ -250,25 +258,34 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         // hide on error
         // show if current resource length is not fetched
         // show if length is unknown
-        h.progress.setMarquee(mission.isRecovering() || !hasError && (!mission.isInitialized() || mission.unknownLength));
+        boolean indeterminate = mission.isRecovering() || !hasError && (!mission.isInitialized() || mission.unknownLength);
+        if (h.progressBar != null) {
+            h.progressBar.setIndeterminate(indeterminate);
+        }
 
         double progress;
         if (mission.unknownLength) {
             progress = Double.NaN;
-            h.progress.setProgress(0.0f);
+            if (h.progressBar != null) h.progressBar.setProgress(0);
         } else {
             progress = done / length;
         }
 
         if (hasError) {
-            h.progress.setProgress(isNotFinite(progress) ? 1d : progress);
+            if (h.progressBar != null) {
+                h.progressBar.setProgress(isNotFinite(progress) ? 1000 : (int) Math.round(progress * 1000));
+            }
             h.status.setText(R.string.msg_error);
         } else if (isNotFinite(progress)) {
             h.status.setText(UNDEFINED_PROGRESS);
         } else {
-            h.status.setText(String.format("%.2f%%", progress * 100));
-            h.progress.setProgress(progress);
+            h.status.setText(String.format("%.1f%%", progress * 100));
+            if (h.progressBar != null) {
+                h.progressBar.setProgress((int) Math.max(0, Math.min(1000, Math.round(progress * 1000))));
+            }
         }
+
+        updateQuickAction(h, mission);
 
         @StringRes int state;
         String sizeStr = Utility.formatBytes(length).concat("  ");
@@ -815,7 +832,7 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
 
         h.status.setText(UNDEFINED_PROGRESS);
         h.size.setText(Utility.formatBytes(mission.getLength()));
-        h.progress.setMarquee(true);
+        if (h.progressBar != null) h.progressBar.setIndeterminate(true);
 
         mDownloadManager.resumeMission(mission);
     }
@@ -840,15 +857,95 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     }
 
 
+    private void bindFileTypeVisuals(@NonNull ViewHolderItem h, @NonNull Utility.FileType type, String fileName) {
+        int bgRes;
+        int tintColor;
+        String fallbackLabel;
+
+        switch (type) {
+            case MUSIC:
+                bgRes = R.drawable.bg_download_icon_audio;
+                tintColor = ContextCompat.getColor(mContext, R.color.urmix_home_accent_soft);
+                fallbackLabel = "AUDIO";
+                break;
+            case VIDEO:
+                bgRes = R.drawable.bg_download_icon_video;
+                tintColor = Color.parseColor("#38BDF8");
+                fallbackLabel = "VIDEO";
+                break;
+            default:
+                bgRes = R.drawable.bg_download_icon_other;
+                tintColor = ContextCompat.getColor(mContext, R.color.urmix_home_text_muted);
+                fallbackLabel = "FILE";
+                break;
+        }
+
+        if (h.iconContainer != null) {
+            h.iconContainer.setBackgroundResource(bgRes);
+        }
+        h.icon.setImageTintList(ColorStateList.valueOf(tintColor));
+
+        if (h.formatBadge != null) {
+            String ext = Utility.getFileExt(fileName);
+            String badge = (ext != null && ext.length() > 1)
+                    ? ext.substring(1).toUpperCase(Locale.ROOT)
+                    : fallbackLabel;
+            h.formatBadge.setText(badge);
+            h.formatBadge.setTextColor(tintColor);
+        }
+    }
+
+    private void updateQuickAction(@NonNull ViewHolderItem h, @NonNull DownloadMission mission) {
+        if (h.quickAction == null) return;
+
+        if (mission.hasInvalidStorage() || mission.errCode != ERROR_NOTHING) {
+            h.quickAction.setVisibility(View.VISIBLE);
+            h.quickAction.setImageResource(R.drawable.ic_refresh);
+            h.quickAction.setContentDescription(mContext.getString(R.string.download_action_retry));
+            h.quickAction.setOnClickListener(v -> {
+                if (mission.isPsRunning()) {
+                    mission.psContinue(true);
+                } else {
+                    mDownloadManager.tryRecover(mission);
+                    if (mission.storage.isInvalid() && mRecover != null) {
+                        mRecover.tryRecover(mission);
+                    } else {
+                        recoverMission(mission);
+                    }
+                }
+            });
+        } else if (mission.running && !mission.isPsRunning()) {
+            h.quickAction.setVisibility(View.VISIBLE);
+            h.quickAction.setImageResource(R.drawable.ic_pause);
+            h.quickAction.setContentDescription(mContext.getString(R.string.download_action_pause));
+            h.quickAction.setOnClickListener(v -> mDownloadManager.pauseMission(mission));
+        } else if (!mission.running && !mission.isPsFailed() && mission.urls.length > 0) {
+            h.quickAction.setVisibility(View.VISIBLE);
+            h.quickAction.setImageResource(R.drawable.ic_play_arrow);
+            h.quickAction.setContentDescription(mContext.getString(R.string.download_action_resume));
+            h.quickAction.setOnClickListener(v -> {
+                h.status.setText(UNDEFINED_PROGRESS);
+                mDownloadManager.resumeMission(mission);
+            });
+        } else {
+            h.quickAction.setVisibility(View.GONE);
+            h.quickAction.setOnClickListener(null);
+        }
+    }
+
     class ViewHolderItem extends RecyclerView.ViewHolder {
         DownloadManager.MissionItem item;
 
         TextView status;
         ImageView icon;
+        View iconContainer;
+        TextView formatBadge;
         TextView name;
         TextView size;
         TextView date;
-        ProgressDrawable progress;
+        View progressRow;
+        ProgressBar progressBar;
+        ImageView quickAction;
 
         PopupMenu popupMenu;
         MenuItem retry;
@@ -871,16 +968,16 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         ViewHolderItem(View view) {
             super(view);
 
-            progress = new ProgressDrawable();
-            itemView.findViewById(R.id.item_bkg).setBackground(progress);
-
             status = itemView.findViewById(R.id.item_status);
             name = itemView.findViewById(R.id.item_name);
             icon = itemView.findViewById(R.id.item_icon);
+            iconContainer = itemView.findViewById(R.id.item_icon_container);
+            formatBadge = itemView.findViewById(R.id.item_format_badge);
             size = itemView.findViewById(R.id.item_size);
             date = itemView.findViewById(R.id.item_date);
-
-            name.setSelected(true);
+            progressRow = itemView.findViewById(R.id.item_progress_row);
+            progressBar = itemView.findViewById(R.id.item_progress_bar);
+            quickAction = itemView.findViewById(R.id.item_quick_action);
 
             ImageView button = itemView.findViewById(R.id.item_more);
             popupMenu = buildPopup(button);
