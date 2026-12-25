@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_player_more_sheet"
+    android:orientation="vertical"
+    android:paddingTop="10dp"
+    android:paddingBottom="12dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_player_sheet_handle" />
+
+    <com.winatra.urmix.views.NewPipeTextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="10dp"
+        android:text="@string/player_more_options"
+        android:textColor="@color/urmix_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="@color/urmix_card_border" />
+
+    <LinearLayout
+        android:id="@+id/playerMoreAddToPlaylist"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_playlist_add" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/add_to_playlist" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerMorePlaybackSpeed"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_settings_backup_restore" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/player_speed_menu" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerMoreShare"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_share" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/share" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerMoreChapters"
+        style="@style/PlayerMoreSheetRow"
+        android:visibility="gone">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_art_track" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/chapters" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="24dp"
+        android:background="@color/urmix_card_border" />
+
+    <LinearLayout
+        android:id="@+id/playerMoreOpenBrowser"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_public" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/open_in_browser" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerMoreSleepTimer"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_watch_later" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/sleep_timer" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/playerMoreAmbientMotion"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="20dp">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_wb_sunny" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/player_ambient_motion" />
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/playerMoreAmbientMotionSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/player_ambient_motion" />
+    </LinearLayout>
+</LinearLayout>

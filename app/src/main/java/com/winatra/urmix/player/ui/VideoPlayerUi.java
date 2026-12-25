@@ -37,6 +37,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -312,6 +313,14 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     }
     private boolean isMainPlayerAudioFirstMode() {
         return this instanceof MainPlayerUi && !showVideoSurface;
+    }
+
+    private void setAudioIdleStatusVisible(final boolean visible) {
+        final View idleStatus = binding.getRoot().findViewById(R.id.audioIdleStatus);
+        if (idleStatus != null) {
+            idleStatus.setVisibility(isMainPlayerAudioFirstMode() && visible
+                    ? View.VISIBLE : View.GONE);
+        }
     }
 
     protected void initListeners() {
@@ -666,6 +675,11 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             binding.playbackSeekBar.setProgress(currentProgress);
         }
         binding.playbackCurrentTime.setText(getTimeString(currentProgress));
+        final ProgressBar idleProgress = binding.getRoot().findViewById(R.id.audioIdleProgress);
+        if (idleProgress != null && binding.playbackSeekBar.getMax() > 0) {
+            idleProgress.setProgress((int) ((long) currentProgress * 1000
+                    / binding.playbackSeekBar.getMax()));
+        }
     }
 
     /**
@@ -682,6 +696,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         // setMax/Min methods which is (max - min) / 20
         binding.playbackSeekBar.setKeyProgressIncrement(
                 PlayerHelper.retrieveSeekDurationFromPreferences(player));
+        final ProgressBar idleProgress = binding.getRoot().findViewById(R.id.audioIdleProgress);
+        if (idleProgress != null) {
+            idleProgress.setMax(1000);
+        }
     }
 
     @Override // seekbar listener
@@ -826,6 +844,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         showOrHideButtons();
         showSystemUIPartially();
         controlsVisibilityHandler.removeCallbacksAndMessages(null);
+        setAudioIdleStatusVisible(false);
         showHideShadow(true, duration);
         animate(binding.playbackControlRoot, true, duration);
     }
@@ -847,7 +866,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         controlsVisibilityHandler.postDelayed(() -> {
             showHideShadow(false, duration);
             animate(binding.playbackControlRoot, false, duration, AnimationType.ALPHA,
-                    0, this::hideSystemUIIfNeeded);
+                    0, () -> {
+                        setAudioIdleStatusVisible(true);
+                        hideSystemUIIfNeeded();
+                    });
         }, delay);
     }
 
@@ -1170,6 +1192,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.audioTitleTextView.setText(info.getName());
         binding.audioChannelTextView.setText(info.getUploaderName());
         binding.albumArtFull.setContentDescription(info.getName());
+        final TextView idleTitle = binding.getRoot().findViewById(R.id.audioIdleTitle);
+        if (idleTitle != null) {
+            idleTitle.setText(info.getName());
+        }
 
         this.seekbarPreviewThumbnailHolder.resetFrom(player.getContext(), info.getPreviewFrames());
     }

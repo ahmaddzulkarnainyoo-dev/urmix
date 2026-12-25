@@ -16,6 +16,7 @@ import static com.winatra.urmix.player.helper.PlayerHelper.globalScreenOrientati
 import static com.winatra.urmix.player.notification.NotificationConstants.ACTION_PLAY_PAUSE;
 
 import android.app.Activity;
+import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
@@ -30,12 +31,12 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -46,8 +47,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.appcompat.view.ContextThemeWrapper;
-import androidx.appcompat.widget.PopupMenu;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -59,6 +58,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.exoplayer2.ui.SubtitleView;
 import com.google.android.exoplayer2.video.VideoSize;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import com.winatra.urmix.App;
 import com.winatra.urmix.R;
@@ -108,18 +108,16 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_TITLE_TEXT_SIZE_TV = 16; // sp
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
     private static final float QUEUE_PANEL_HEIGHT_FRACTION = 0.35f;
-    private static final int MENU_ADD_TO_PLAYLIST = 1;
-    private static final int MENU_PLAYBACK_SPEED = 2;
-    private static final int MENU_SHARE = 3;
-    private static final int MENU_CHAPTERS = 4;
-    private static final int MENU_OPEN_BROWSER = 5;
-    private static final int MENU_SLEEP_TIMER = 6;
+    private static final String PREF_AMBIENT_MOTION = "player_ambient_motion_enabled";
 
     private boolean isFullscreen = false;
     private boolean isVerticalVideo = false;
     private boolean fragmentIsVisible = false;
     private boolean lastHasAudioLyrics = false;
     private boolean lastAudioLyricsExpanded = false;
+    private boolean audioAmbientMotionEnabled = true;
+    @Nullable
+    private ObjectAnimator audioAmbientAnimator;
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -144,6 +142,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public MainPlayerUi(@NonNull final Player player,
                         @NonNull final PlayerBinding playerBinding) {
         super(player, playerBinding);
+        audioAmbientMotionEnabled = player.getPrefs().getBoolean(PREF_AMBIENT_MOTION, true);
     }
 
     /**
@@ -351,6 +350,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     @Override
     public void destroy() {
+        stopAudioAmbientMotion();
         super.destroy();
 
         // Exit from fullscreen when user closes the player via notification
@@ -408,6 +408,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private void applyMainPlayerLayoutMode(final boolean audioFirst) {
         binding.fullScreenButton.setVisibility(View.GONE);
         binding.audioAmbientBackdrop.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        binding.audioIdleStatus.setVisibility(View.GONE);
         binding.audioHeaderRow.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
         binding.audioMetadataRow.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
         binding.audioUtilityBar.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
@@ -429,8 +430,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
         binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
         final ViewGroup.LayoutParams playPauseParams = binding.playPauseButton.getLayoutParams();
-        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 72 : 64, context);
-        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 20 : 18, context);
+        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 56 : 64, context);
+        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 16 : 18, context);
         playPauseParams.width = playButtonSize;
         playPauseParams.height = playButtonSize;
         binding.playPauseButton.setLayoutParams(playPauseParams);
@@ -515,6 +516,34 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.bottomSeekbarPreviewLayout.setLayoutParams(previewParams);
         updateAudioLyricsButtonAppearance();
         showOrHideButtons();
+        updateAudioAmbientMotion(audioFirst);
+    }
+
+    private void updateAudioAmbientMotion(final boolean audioFirst) {
+        if (!audioFirst || !audioAmbientMotionEnabled || !player.isPlaying()) {
+            stopAudioAmbientMotion();
+            return;
+        }
+        if (audioAmbientAnimator != null && audioAmbientAnimator.isRunning()) {
+            return;
+        }
+        audioAmbientAnimator = ObjectAnimator.ofFloat(
+                binding.audioAmbientBackdrop, View.ALPHA, 0.92f, 1.0f);
+        audioAmbientAnimator.setDuration(4200);
+        audioAmbientAnimator.setRepeatCount(ObjectAnimator.INFINITE);
+        audioAmbientAnimator.setRepeatMode(ObjectAnimator.REVERSE);
+        audioAmbientAnimator.setInterpolator(new DecelerateInterpolator());
+        audioAmbientAnimator.start();
+    }
+
+    private void stopAudioAmbientMotion() {
+        if (audioAmbientAnimator != null) {
+            audioAmbientAnimator.cancel();
+            audioAmbientAnimator = null;
+        }
+        if (binding != null && binding.audioAmbientBackdrop != null) {
+            binding.audioAmbientBackdrop.setAlpha(1.0f);
+        }
     }
 
     private void applyStackedSeekbarLayout(final boolean stacked) {
@@ -718,53 +747,83 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void showAudioMoreMenu() {
-        final ContextThemeWrapper themeWrapper = new ContextThemeWrapper(context,
-                R.style.DarkPopupMenu);
-        final PopupMenu menu = new PopupMenu(themeWrapper, binding.audioMoreMenuButton);
-        menu.getMenu().add(Menu.NONE, MENU_ADD_TO_PLAYLIST, 0, R.string.add_to_playlist);
-        menu.getMenu().add(Menu.NONE, MENU_PLAYBACK_SPEED, 1, R.string.player_speed_menu);
-        menu.getMenu().add(Menu.NONE, MENU_SHARE, 2, R.string.share);
-        final boolean hasChapters = !player.getCurrentStreamInfo()
-                .map(StreamInfo::getStreamSegments)
-                .map(List::isEmpty)
-                .orElse(true);
-        if (hasChapters) {
-            menu.getMenu().add(Menu.NONE, MENU_CHAPTERS, 3, R.string.chapters);
-        }
-        menu.getMenu().add(Menu.NONE, MENU_OPEN_BROWSER, 4, R.string.open_in_browser);
-        menu.getMenu().add(Menu.NONE, MENU_SLEEP_TIMER, 5, R.string.sleep_timer);
-        menu.setOnMenuItemClickListener(item -> {
-            switch (item.getItemId()) {
-                case MENU_ADD_TO_PLAYLIST:
-                    openAddToPlaylistDialog();
-                    return true;
-                case MENU_PLAYBACK_SPEED:
-                    onPlaybackSpeedClicked();
-                    return true;
-                case MENU_SHARE:
-                    final PlayQueueItem current = player.getCurrentItem();
-                    if (current != null) {
-                        ShareUtils.shareText(context, current.getTitle(),
-                                player.getVideoUrlAtCurrentTime(), current.getThumbnails());
-                    }
-                    return true;
-                case MENU_CHAPTERS:
-                    onSegmentsClicked();
-                    return true;
-                case MENU_OPEN_BROWSER:
-                    player.getCurrentStreamInfo().ifPresent(info ->
-                            ShareUtils.openUrlInBrowser(context, info.getOriginalUrl()));
-                    return true;
-                case MENU_SLEEP_TIMER:
-                    showSleepTimerDialog();
-                    return true;
-                default:
-                    return false;
-            }
+        getParentActivity().ifPresent(activity -> {
+            final BottomSheetDialog dialog = new BottomSheetDialog(activity);
+            final View sheet = activity.getLayoutInflater()
+                    .inflate(R.layout.player_more_sheet, null, false);
+            final View chapters = sheet.findViewById(R.id.playerMoreChapters);
+            final boolean hasChapters = !player.getCurrentStreamInfo()
+                    .map(StreamInfo::getStreamSegments)
+                    .map(List::isEmpty)
+                    .orElse(true);
+
+            chapters.setVisibility(hasChapters ? View.VISIBLE : View.GONE);
+            dialog.setContentView(sheet);
+            dialog.getBehavior().setSkipCollapsed(true);
+            dialog.setOnDismissListener(d -> isSomePopupMenuVisible = false);
+            isSomePopupMenuVisible = true;
+
+            final int sheetBottomPadding = sheet.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(sheet, (view, insets) -> {
+                final Insets systemBars = insets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                                | WindowInsetsCompat.Type.displayCutout());
+                view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                        view.getPaddingRight(), sheetBottomPadding + systemBars.bottom);
+                return insets;
+            });
+
+            sheet.findViewById(R.id.playerMoreAddToPlaylist).setOnClickListener(v -> {
+                dialog.dismiss();
+                openAddToPlaylistDialog();
+            });
+            sheet.findViewById(R.id.playerMorePlaybackSpeed).setOnClickListener(v -> {
+                dialog.dismiss();
+                onPlaybackSpeedClicked();
+            });
+            sheet.findViewById(R.id.playerMoreShare).setOnClickListener(v -> {
+                dialog.dismiss();
+                final PlayQueueItem current = player.getCurrentItem();
+                if (current != null) {
+                    ShareUtils.shareText(context, current.getTitle(),
+                            player.getVideoUrlAtCurrentTime(), current.getThumbnails());
+                }
+            });
+            chapters.setOnClickListener(v -> {
+                dialog.dismiss();
+                onSegmentsClicked();
+            });
+            sheet.findViewById(R.id.playerMoreOpenBrowser).setOnClickListener(v -> {
+                dialog.dismiss();
+                player.getCurrentStreamInfo().ifPresent(info ->
+                        ShareUtils.openUrlInBrowser(context, info.getOriginalUrl()));
+            });
+            sheet.findViewById(R.id.playerMoreSleepTimer).setOnClickListener(v -> {
+                dialog.dismiss();
+                showSleepTimerDialog();
+            });
+
+            final com.google.android.material.switchmaterial.SwitchMaterial ambientSwitch =
+                    sheet.findViewById(R.id.playerMoreAmbientMotionSwitch);
+            ambientSwitch.setChecked(audioAmbientMotionEnabled);
+            ambientSwitch.setOnCheckedChangeListener((button, checked) -> {
+                audioAmbientMotionEnabled = checked;
+                player.getPrefs().edit()
+                        .putBoolean(PREF_AMBIENT_MOTION, checked)
+                        .apply();
+                updateAudioAmbientMotion(isAudioFirstMode());
+            });
+            sheet.findViewById(R.id.playerMoreAmbientMotion).setOnClickListener(v ->
+                    ambientSwitch.toggle());
+
+            dialog.setOnShowListener(d -> {
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+            });
+            dialog.show();
+            ViewCompat.requestApplyInsets(sheet);
         });
-        menu.setOnDismissListener(m -> isSomePopupMenuVisible = false);
-        isSomePopupMenuVisible = true;
-        menu.show();
     }
 
     private void showSleepTimerDialog() {
@@ -923,12 +982,26 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     @Override
     public void onPlaying() {
         super.onPlaying();
+        updateAudioAmbientMotion(isAudioFirstMode());
         checkLandscape();
+    }
+
+    @Override
+    public void onPaused() {
+        super.onPaused();
+        stopAudioAmbientMotion();
+    }
+
+    @Override
+    public void onBlocked() {
+        super.onBlocked();
+        stopAudioAmbientMotion();
     }
 
     @Override
     public void onCompleted() {
         super.onCompleted();
+        stopAudioAmbientMotion();
         if (isFullscreen) {
             toggleFullscreen();
         }
