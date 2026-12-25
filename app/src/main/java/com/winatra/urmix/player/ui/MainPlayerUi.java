@@ -525,10 +525,13 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void updateAudioAmbientMotion(final boolean audioFirst) {
+        binding.audioWaveView.setVisibility(
+                audioFirst && audioAmbientMotionEnabled ? View.VISIBLE : View.GONE);
         if (!audioFirst || !audioAmbientMotionEnabled || !player.isPlaying()) {
             stopAudioAmbientMotion();
             return;
         }
+        binding.audioWaveView.setAnimating(true);
         if (audioAmbientAnimator != null && audioAmbientAnimator.isRunning()) {
             return;
         }
@@ -548,6 +551,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
         if (binding != null && binding.audioAmbientBackdrop != null) {
             binding.audioAmbientBackdrop.setAlpha(1.0f);
+        }
+        if (binding != null && binding.audioWaveView != null) {
+            binding.audioWaveView.setAnimating(false);
         }
     }
 
@@ -1460,15 +1466,21 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
 
         final int queueHeight = queueVisible
-                ? (int) (playerHeight * QUEUE_PANEL_HEIGHT_FRACTION) : MATCH_PARENT;
-        final int contentHeight = queueVisible ? playerHeight - queueHeight : MATCH_PARENT;
+                ? (int) ((playerHeight - binding.playbackControlRoot.getPaddingBottom())
+                        * QUEUE_PANEL_HEIGHT_FRACTION) : MATCH_PARENT;
+        final int contentHeight = queueVisible
+                ? playerHeight - binding.playbackControlRoot.getPaddingBottom() - queueHeight
+                : MATCH_PARENT;
         final int windowHeight = queueVisible
                 ? Math.max(0, contentHeight - binding.playbackControlRoot.getPaddingTop())
                 : MATCH_PARENT;
+        final int bottomInset = queueVisible
+                ? binding.playbackControlRoot.getPaddingBottom() : 0;
 
         final RelativeLayout.LayoutParams panelParams =
                 (RelativeLayout.LayoutParams) binding.itemsListPanel.getLayoutParams();
         panelParams.height = queueHeight;
+        panelParams.bottomMargin = bottomInset;
         if (queueVisible) {
             panelParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
             binding.itemsListPanel.setTranslationY(0);
@@ -1488,6 +1500,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         ambientParams.height = MATCH_PARENT;
         binding.audioAmbientBackdrop.setLayoutParams(ambientParams);
         setPlayerContentHeight(binding.albumArtContainer, contentHeight,
+                RelativeLayout.ALIGN_PARENT_BOTTOM);
+        setPlayerContentHeight(binding.audioWaveView, contentHeight,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
         setPlayerContentHeight(binding.surfaceView, contentHeight,
                 RelativeLayout.CENTER_IN_PARENT);
