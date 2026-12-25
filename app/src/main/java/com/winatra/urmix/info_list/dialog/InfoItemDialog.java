@@ -6,14 +6,18 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Build;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -57,7 +61,7 @@ public final class InfoItemDialog {
                            @NonNull final StreamInfoItem info,
                            @NonNull final List<StreamDialogEntry> entries) {
 
-        dialog = new BottomSheetDialog(activity);
+        dialog = new BottomSheetDialog(activity, R.style.UrmixBottomSheetDialogTheme);
         final View contentView = View.inflate(activity, R.layout.dialog_stream_actions, null);
         final ImageView thumbnailView = contentView.findViewById(R.id.stream_action_thumbnail);
         CoilHelper.INSTANCE.loadThumbnail(thumbnailView, info.getThumbnails());
@@ -74,6 +78,15 @@ public final class InfoItemDialog {
         }
 
         final LinearLayout actionContainer = contentView.findViewById(R.id.stream_action_container);
+        final int baseBottomPadding = actionContainer.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(actionContainer, (v, windowInsets) -> {
+            final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
+                    v.getPaddingRight(), baseBottomPadding + insets.bottom);
+            return windowInsets;
+        });
+
+        final LayoutInflater inflater = LayoutInflater.from(activity);
         int previousSection = -1;
         for (final StreamDialogEntry entry : entries) {
             final int section = sectionFor(entry.resource);
@@ -82,7 +95,8 @@ public final class InfoItemDialog {
                 previousSection = section;
             }
 
-            final View row = View.inflate(activity, R.layout.dialog_stream_action_row, null);
+            final View row = inflater.inflate(
+                    R.layout.dialog_stream_action_row, actionContainer, false);
             final ImageView icon = row.findViewById(R.id.stream_action_icon);
             icon.setImageResource(iconFor(entry.resource));
             ((TextView) row.findViewById(R.id.stream_action_label))
@@ -91,8 +105,7 @@ public final class InfoItemDialog {
                 entry.action.onClick(fragment, info);
                 dialog.dismiss();
             });
-            actionContainer.addView(row,
-                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 56));
+            actionContainer.addView(row);
         }
 
         dialog.setContentView(contentView);
@@ -112,8 +125,17 @@ public final class InfoItemDialog {
         label.setTextColor(ContextCompat.getColor(context, R.color.urmix_text_secondary));
         label.setTextSize(11);
         label.setAllCaps(true);
-        label.setPadding(20, 14, 20, 4);
+        label.setPadding(
+                dpToPx(context, 20),
+                dpToPx(context, 14),
+                dpToPx(context, 20),
+                dpToPx(context, 4));
         container.addView(label);
+    }
+
+    private static int dpToPx(final Context context, final int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, context.getResources().getDisplayMetrics()));
     }
 
     private static int sectionFor(final int resource) {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/stream_action_row"
     android:layout_width="match_parent"
     android:layout_height="56dp"
@@ -15,7 +16,7 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:contentDescription="@null"
-        android:tint="@color/urmix_text_secondary" />
+        app:tint="@color/urmix_text_secondary" />
 
     <com.winatra.urmix.views.NewPipeTextView
         android:id="@+id/stream_action_label"

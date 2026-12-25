@@ -22,8 +22,10 @@
 
         <ImageView
             android:id="@+id/stream_action_thumbnail"
-            android:layout_width="64dp"
-            android:layout_height="48dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_player_artwork"
+            android:clipToOutline="true"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:src="@drawable/placeholder_thumbnail_video" />
