@@ -1,44 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="10dp">
 
-    <RelativeLayout
-        android:id="@+id/sortButton"
-        android:layout_width="wrap_content"
+    <!-- Sort Mode Segmented Pills + Count -->
+    <LinearLayout
+        android:id="@+id/history_sort_group"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true">
-
-        <ImageView
-            android:id="@+id/sortButtonIcon"
-            android:layout_width="48dp"
-            android:layout_height="28dp"
-            android:layout_alignParentLeft="true"
-            android:layout_centerVertical="true"
-            android:layout_marginLeft="12dp"
-            android:layout_marginRight="12dp"
-            android:src="@drawable/ic_filter_list"
-            tools:ignore="ContentDescription,RtlHardcoded" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="10dp">
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:id="@+id/sortButtonText"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_toRightOf="@id/sortButtonIcon"
-            android:gravity="left|center"
-            android:text="@string/title_most_played"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:ignore="RtlHardcoded" />
-    </RelativeLayout>
+            android:id="@+id/sort_recent_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_home_pill_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/history_sort_recent"
+            android:textColor="@android:color/white"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
 
-    <include
-        android:id="@+id/playlist_control"
-        layout="@layout/playlist_control" />
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/sort_most_played_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/title_most_played"
+            android:textColor="@color/urmix_home_text_secondary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/history_count_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/urmix_home_text_muted"
+            android:textSize="12sp"
+            tools:text="18 item" />
+    </LinearLayout>
+
+    <!-- Modern Quick Playback Action Bar -->
+    <LinearLayout
+        android:id="@+id/history_control_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="invisible"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/history_ctrl_play_all_button"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_home_pill_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_playlist_play"
+                app:tint="@android:color/white"
+                tools:ignore="ContentDescription" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/play_all"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/history_ctrl_play_bg_button"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_headset"
+                app:tint="@color/urmix_home_accent_light"
+                tools:ignore="ContentDescription" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/controls_background_title"
+                android:textColor="@color/urmix_home_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/history_ctrl_play_popup_button"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_picture_in_picture"
+                app:tint="@color/urmix_home_accent_light"
+                tools:ignore="ContentDescription" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/history_action_floating"
+                android:textColor="@color/urmix_home_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 
 </LinearLayout>

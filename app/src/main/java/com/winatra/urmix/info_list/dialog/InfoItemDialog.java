@@ -4,16 +4,20 @@ import static com.winatra.urmix.MainActivity.DEBUG;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Build;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import com.winatra.urmix.App;
 import com.winatra.urmix.R;
@@ -26,6 +30,7 @@ import org.schabi.newpipe.extractor.stream.StreamType;
 import com.winatra.urmix.player.helper.PlayerHolder;
 import com.winatra.urmix.util.StreamTypeUtil;
 import com.winatra.urmix.util.external_communication.KoreUtils;
+import com.winatra.urmix.util.image.CoilHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,21 +50,21 @@ public final class InfoItemDialog {
      * To circumvent this, an {@link AlertDialog.Builder} is used in the constructor.
      * Its result is stored in this class variable to allow access via the {@link #show()} method.
      */
-    private final AlertDialog dialog;
+    private final BottomSheetDialog dialog;
 
     private InfoItemDialog(@NonNull final Activity activity,
                            @NonNull final Fragment fragment,
                            @NonNull final StreamInfoItem info,
                            @NonNull final List<StreamDialogEntry> entries) {
 
-        // Create the dialog's title
-        final View bannerView = View.inflate(activity, R.layout.dialog_title, null);
-        bannerView.setSelected(true);
+        final View contentView = View.inflate(activity, R.layout.dialog_stream_actions, null);
+        final ImageView thumbnailView = contentView.findViewById(R.id.stream_action_thumbnail);
+        CoilHelper.INSTANCE.loadThumbnail(thumbnailView, info.getThumbnails());
 
-        final TextView titleView = bannerView.findViewById(R.id.itemTitleView);
+        final TextView titleView = contentView.findViewById(R.id.stream_action_title);
         titleView.setText(info.getName());
 
-        final TextView detailsView = bannerView.findViewById(R.id.itemAdditionalDetails);
+        final TextView detailsView = contentView.findViewById(R.id.stream_action_uploader);
         if (info.getUploaderName() != null) {
             detailsView.setText(info.getUploaderName());
             detailsView.setVisibility(View.VISIBLE);
@@ -67,23 +72,74 @@ public final class InfoItemDialog {
             detailsView.setVisibility(View.GONE);
         }
 
-        // Get the entry's descriptions which are displayed in the dialog
-        final String[] items = entries.stream()
-                .map(entry -> entry.getString(activity)).toArray(String[]::new);
+        final LinearLayout actionContainer = contentView.findViewById(R.id.stream_action_container);
+        int previousSection = -1;
+        for (final StreamDialogEntry entry : entries) {
+            final int section = sectionFor(entry.resource);
+            if (section != previousSection) {
+                addSectionDivider(activity, actionContainer, section);
+                previousSection = section;
+            }
 
-        // Call an entry's action / onClick method when the entry is selected.
-        final DialogInterface.OnClickListener action = (d, index) ->
-            entries.get(index).action.onClick(fragment, info);
+            final View row = View.inflate(activity, R.layout.dialog_stream_action_row, null);
+            final ImageView icon = row.findViewById(R.id.stream_action_icon);
+            icon.setImageResource(iconFor(entry.resource));
+            ((TextView) row.findViewById(R.id.stream_action_label))
+                    .setText(entry.getString(activity));
+            row.setOnClickListener(v -> {
+                entry.action.onClick(fragment, info);
+                dialog.dismiss();
+            });
+            actionContainer.addView(row,
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 56));
+        }
 
-        dialog = new AlertDialog.Builder(activity)
-                .setCustomTitle(bannerView)
-                .setItems(items, action)
-                .create();
+        dialog = new BottomSheetDialog(activity);
+        dialog.setContentView(contentView);
 
     }
 
     public void show() {
         dialog.show();
+    }
+
+    private static void addSectionDivider(final Context context,
+                                          final LinearLayout container,
+                                          final int section) {
+        final TextView label = new TextView(context);
+        label.setText(section == 0 ? R.string.stream_actions_playback
+                : section == 1 ? R.string.stream_actions_save : R.string.stream_actions_more);
+        label.setTextColor(ContextCompat.getColor(context, R.color.urmix_text_secondary));
+        label.setTextSize(11);
+        label.setAllCaps(true);
+        label.setPadding(20, 14, 20, 4);
+        container.addView(label);
+    }
+
+    private static int sectionFor(final int resource) {
+        if (resource == R.string.enqueue_stream || resource == R.string.enqueue_next_stream
+                || resource == R.string.start_here_on_background
+                || resource == R.string.start_here_on_popup) {
+            return 0;
+        }
+        if (resource == R.string.download || resource == R.string.add_to_playlist) {
+            return 1;
+        }
+        return 2;
+    }
+
+    private static int iconFor(final int resource) {
+        if (resource == R.string.enqueue_stream) return R.drawable.ic_add;
+        if (resource == R.string.enqueue_next_stream) return R.drawable.ic_playlist_play;
+        if (resource == R.string.start_here_on_background) return R.drawable.ic_play_arrow;
+        if (resource == R.string.start_here_on_popup) return R.drawable.ic_picture_in_picture;
+        if (resource == R.string.download) return R.drawable.ic_file_download;
+        if (resource == R.string.add_to_playlist) return R.drawable.ic_playlist_add;
+        if (resource == R.string.share) return R.drawable.ic_share;
+        if (resource == R.string.open_in_browser) return R.drawable.ic_public;
+        if (resource == R.string.mark_as_watched) return R.drawable.ic_done;
+        if (resource == R.string.show_channel_details) return R.drawable.ic_person;
+        return R.drawable.ic_more_vert;
     }
 
     /**

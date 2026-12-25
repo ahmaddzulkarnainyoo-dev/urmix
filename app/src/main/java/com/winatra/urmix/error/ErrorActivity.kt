@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
@@ -86,19 +88,34 @@ class ErrorActivity : AppCompatActivity() {
         currentTimeStamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 
         binding.errorTechnicalDetailsToggle.setOnClickListener {
-            val showingDetails = binding.errorTechnicalDetails.visibility == android.view.View.VISIBLE
+            val showingDetails = binding.errorTechnicalDetails.visibility == View.VISIBLE
             binding.errorTechnicalDetails.visibility = if (showingDetails) {
-                android.view.View.GONE
+                View.GONE
             } else {
-                android.view.View.VISIBLE
+                View.VISIBLE
             }
-            binding.errorTechnicalDetailsToggle.setText(
+            binding.errorTechnicalDetailsTitle.setText(
                 if (showingDetails) {
                     R.string.error_show_technical_details
                 } else {
                     R.string.error_hide_technical_details
                 }
             )
+            binding.errorTechnicalDetailsChevron.setImageResource(
+                if (showingDetails) {
+                    R.drawable.ic_arrow_drop_down
+                } else {
+                    R.drawable.ic_arrow_drop_up
+                }
+            )
+        }
+
+        val browserUrl = errorInfo.openInBrowserUrl
+        if (!browserUrl.isNullOrBlank()) {
+            binding.errorOpenInBrowserButton.visibility = View.VISIBLE
+            binding.errorOpenInBrowserButton.setOnClickListener {
+                ShareUtils.openUrlInApp(this, browserUrl)
+            }
         }
 
         binding.errorReportEmailButton.setOnClickListener { _ ->
@@ -107,6 +124,7 @@ class ErrorActivity : AppCompatActivity() {
 
         binding.errorReportCopyButton.setOnClickListener { _ ->
             ShareUtils.copyToClipboard(this, buildMarkdown())
+            Toast.makeText(this, R.string.error_copied_toast, Toast.LENGTH_SHORT).show()
         }
 
         binding.errorReportGitHubButton.setOnClickListener { _ ->

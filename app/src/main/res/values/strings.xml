@@ -488,6 +488,9 @@
     <string name="audio_track">Audio track</string>
     <string name="hold_to_append">Hold to enqueue</string>
     <string name="show_channel_details">Show channel details</string>
+    <string name="stream_actions_playback">Playback</string>
+    <string name="stream_actions_save">Save</string>
+    <string name="stream_actions_more">More</string>
     <string name="enqueue_stream">Enqueue</string>
     <string name="enqueued">Enqueued</string>
     <string name="enqueue_next_stream">Enqueue next</string>
@@ -694,6 +697,15 @@
     <string name="download_action_pause">Pause download</string>
     <string name="download_action_resume">Resume download</string>
     <string name="download_action_retry">Retry download</string>
+    <string name="history_search_hint">Search history…</string>
+    <string name="history_sort_recent">Recently Played</string>
+    <string name="history_action_floating">Floating</string>
+    <string name="history_empty_title">No watch history yet</string>
+    <string name="history_empty_subtitle">Videos and music you play will appear here so you can easily pick up where you left off.</string>
+    <string name="history_search_empty_title">No matching history</string>
+    <string name="history_search_empty_subtitle">Try another keyword or clear your search filter.</string>
+    <string name="history_item_count">%d items</string>
+    <string name="history_play_count">%dx played</string>
     <string name="paused">paused</string>
     <string name="queued">queued</string>
     <string name="post_processing">post-processing</string>

@@ -2,6 +2,7 @@ package com.winatra.urmix.local.holder;
 
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -16,7 +17,6 @@ import com.winatra.urmix.local.LocalItemBuilder;
 import com.winatra.urmix.local.history.HistoryRecordManager;
 import com.winatra.urmix.util.DependentPreferenceHelper;
 import com.winatra.urmix.util.Localization;
-import com.winatra.urmix.util.ServiceHelper;
 import com.winatra.urmix.util.image.CoilHelper;
 import com.winatra.urmix.views.AnimatedProgressBar;
 
@@ -50,11 +50,13 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
     public final TextView itemDurationView;
     @Nullable
     public final TextView itemAdditionalDetails;
+    @Nullable
+    public final ImageButton itemMoreButton;
     private final AnimatedProgressBar itemProgressView;
 
     public LocalStatisticStreamItemHolder(final LocalItemBuilder itemBuilder,
                                           final ViewGroup parent) {
-        this(itemBuilder, R.layout.list_stream_item, parent);
+        this(itemBuilder, R.layout.list_history_stream_item, parent);
     }
 
     LocalStatisticStreamItemHolder(final LocalItemBuilder infoItemBuilder, final int layoutId,
@@ -66,17 +68,17 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         itemUploaderView = itemView.findViewById(R.id.itemUploaderView);
         itemDurationView = itemView.findViewById(R.id.itemDurationView);
         itemAdditionalDetails = itemView.findViewById(R.id.itemAdditionalDetails);
+        itemMoreButton = itemView.findViewById(R.id.itemMoreButton);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
     }
 
     private String getStreamInfoDetailLine(final StreamStatisticsEntry entry,
                                            final DateTimeFormatter dateTimeFormatter) {
+        final String playCount = itemBuilder.getContext().getString(
+                R.string.history_play_count, entry.getWatchCount());
         return Localization.concatenateStrings(
-                // watchCount
-                Localization.shortViewCount(itemBuilder.getContext(), entry.getWatchCount()),
-                dateTimeFormatter.format(entry.getLatestAccessDate()),
-                // serviceName
-                ServiceHelper.getNameOfServiceById(entry.getStreamEntity().getServiceId()));
+                playCount,
+                dateTimeFormatter.format(entry.getLatestAccessDate()));
     }
 
     @Override
@@ -94,8 +96,10 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         if (item.getStreamEntity().getDuration() > 0) {
             itemDurationView.
                     setText(Localization.getDurationString(item.getStreamEntity().getDuration()));
-            itemDurationView.setBackgroundColor(ContextCompat.getColor(itemBuilder.getContext(),
-                    R.color.duration_background_color));
+            if (itemMoreButton == null) {
+                itemDurationView.setBackgroundColor(ContextCompat.getColor(
+                        itemBuilder.getContext(), R.color.duration_background_color));
+            }
             itemDurationView.setVisibility(View.VISIBLE);
 
             if (DependentPreferenceHelper.getPositionsInListsEnabled(itemProgressView.getContext())
@@ -133,6 +137,14 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
             }
             return true;
         });
+
+        if (itemMoreButton != null) {
+            itemMoreButton.setOnClickListener(view -> {
+                if (itemBuilder.getOnItemSelectedListener() != null) {
+                    itemBuilder.getOnItemSelectedListener().held(item);
+                }
+            });
+        }
     }
 
     @Override

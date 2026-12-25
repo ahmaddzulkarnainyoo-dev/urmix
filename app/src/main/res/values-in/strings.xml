@@ -546,6 +546,9 @@
     <string name="show_memory_leaks">Tampilkan kebocoran memori</string>
     <string name="enqueued">Ditambahkan</string>
     <string name="enqueue_stream">Tambahkan</string>
+    <string name="stream_actions_playback">Pemutaran</string>
+    <string name="stream_actions_save">Simpan</string>
+    <string name="stream_actions_more">Lainnya</string>
     <string name="clear_cookie_summary">Hapus kuki yang disimpan oleh URMIX saat Anda memecahkan reCAPTCHA</string>
     <string name="recaptcha_cookies_cleared">Kuki reCAPTCHA telah dihapus</string>
     <string name="clear_cookie_title">Hapus kuki reCAPTCHA</string>
@@ -968,6 +971,16 @@
     <string name="download_filter_finished">Selesai</string>
     <string name="download_status_finished">Selesai</string>
     <string name="download_action_play">Putar atau buka</string>
+    <!-- URMIX History -->
+    <string name="history_search_hint">Cari di riwayat…</string>
+    <string name="history_sort_recent">Baru Diputar</string>
+    <string name="history_action_floating">Mengambang</string>
+    <string name="history_empty_title">Belum ada riwayat putar</string>
+    <string name="history_empty_subtitle">Video dan musik yang kamu putar akan muncul di sini agar mudah diputar ulang.</string>
+    <string name="history_search_empty_title">Riwayat tidak ditemukan</string>
+    <string name="history_search_empty_subtitle">Coba kata kunci lain atau hapus filter pencarian.</string>
+    <string name="history_item_count">%d item</string>
+    <string name="history_play_count">%dx diputar</string>
     <string name="download_action_pause">Jeda unduhan</string>
     <string name="download_action_resume">Lanjutkan unduhan</string>
     <string name="download_action_retry">Coba lagi</string>

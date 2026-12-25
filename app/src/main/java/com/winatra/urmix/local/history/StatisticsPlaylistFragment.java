@@ -3,16 +3,22 @@ package com.winatra.urmix.local.history;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.evernote.android.state.State;
 import com.google.android.material.snackbar.Snackbar;
@@ -23,7 +29,6 @@ import com.winatra.urmix.R;
 import com.winatra.urmix.database.LocalItem;
 import com.winatra.urmix.database.stream.StreamStatisticsEntry;
 import com.winatra.urmix.database.stream.model.StreamEntity;
-import com.winatra.urmix.databinding.PlaylistControlBinding;
 import com.winatra.urmix.databinding.StatisticPlaylistControlBinding;
 import com.winatra.urmix.error.ErrorInfo;
 import com.winatra.urmix.error.UserAction;
@@ -32,17 +37,18 @@ import com.winatra.urmix.fragments.list.playlist.PlaylistControlViewHolder;
 import com.winatra.urmix.info_list.dialog.InfoItemDialog;
 import com.winatra.urmix.info_list.dialog.StreamDialogDefaultEntry;
 import com.winatra.urmix.local.BaseLocalListFragment;
+import com.winatra.urmix.player.PlayerType;
 import com.winatra.urmix.player.playqueue.PlayQueue;
 import com.winatra.urmix.player.playqueue.SinglePlayQueue;
 import com.winatra.urmix.settings.HistorySettingsFragment;
 import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.OnClickGesture;
-import com.winatra.urmix.util.PlayButtonHelper;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -57,15 +63,39 @@ public class StatisticsPlaylistFragment
     @State
     Parcelable itemsListState;
     private StatisticSortMode sortMode = StatisticSortMode.LAST_PLAYED;
+    private final List<StreamStatisticsEntry> cachedResults = new ArrayList<>();
+    private String currentQuery = "";
 
     private StatisticPlaylistControlBinding headerBinding;
-    private PlaylistControlBinding playlistControlBinding;
+    @Nullable
+    private EditText searchInput;
+    @Nullable
+    private ImageButton searchClearButton;
+    @Nullable
+    private TextView emptyTitleView;
+    @Nullable
+    private TextView emptySubtitleView;
 
     /* Used for independent events */
     private Subscription databaseSubscription;
     private HistoryRecordManager recordManager;
 
     private List<StreamStatisticsEntry> processResult(final List<StreamStatisticsEntry> results) {
+        final List<StreamStatisticsEntry> filtered = new ArrayList<>();
+        final String query = currentQuery.trim().toLowerCase(Locale.ROOT);
+        for (final StreamStatisticsEntry entry : results) {
+            if (query.isEmpty()) {
+                filtered.add(entry);
+            } else {
+                final String title = entry.getStreamEntity().getTitle() != null
+                        ? entry.getStreamEntity().getTitle().toLowerCase(Locale.ROOT) : "";
+                final String uploader = entry.getStreamEntity().getUploader() != null
+                        ? entry.getStreamEntity().getUploader().toLowerCase(Locale.ROOT) : "";
+                if (title.contains(query) || uploader.contains(query)) {
+                    filtered.add(entry);
+                }
+            }
+        }
         final Comparator<StreamStatisticsEntry> comparator;
         switch (sortMode) {
             case LAST_PLAYED:
@@ -75,10 +105,10 @@ public class StatisticsPlaylistFragment
                 comparator = Comparator.comparingLong(StreamStatisticsEntry::getWatchCount);
                 break;
             default:
-                return null;
+                return filtered;
         }
-        Collections.sort(results, comparator.reversed());
-        return results;
+        Collections.sort(filtered, comparator.reversed());
+        return filtered;
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -95,7 +125,7 @@ public class StatisticsPlaylistFragment
     public View onCreateView(@NonNull final LayoutInflater inflater,
                              @Nullable final ViewGroup container,
                              @Nullable final Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_playlist, container, false);
+        return inflater.inflate(R.layout.fragment_history, container, false);
     }
 
     @Override
@@ -121,7 +151,42 @@ public class StatisticsPlaylistFragment
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
         if (!useAsFrontPage) {
-            setTitle(getString(R.string.title_last_played));
+            setTitle(getString(R.string.title_activity_history));
+        }
+        searchInput = rootView.findViewById(R.id.history_search_input);
+        searchClearButton = rootView.findViewById(R.id.history_search_clear);
+        emptyTitleView = rootView.findViewById(R.id.empty_state_message);
+        emptySubtitleView = rootView.findViewById(R.id.history_empty_subtitle);
+
+        if (searchInput != null) {
+            searchInput.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(final CharSequence s, final int start,
+                                              final int count, final int after) {
+                }
+
+                @Override
+                public void onTextChanged(final CharSequence s, final int start,
+                                          final int before, final int count) {
+                    currentQuery = s != null ? s.toString() : "";
+                    if (searchClearButton != null) {
+                        searchClearButton.setVisibility(
+                                currentQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                    }
+                    applyFilterAndSort();
+                }
+
+                @Override
+                public void afterTextChanged(final Editable s) {
+                }
+            });
+        }
+        if (searchClearButton != null) {
+            searchClearButton.setOnClickListener(v -> {
+                if (searchInput != null) {
+                    searchInput.setText("");
+                }
+            });
         }
     }
 
@@ -129,8 +194,7 @@ public class StatisticsPlaylistFragment
     protected Supplier<View> getListHeaderSupplier() {
         headerBinding = StatisticPlaylistControlBinding.inflate(activity.getLayoutInflater(),
                 itemsList, false);
-        playlistControlBinding = headerBinding.playlistControl;
-
+        updateSortPillsUi();
         return headerBinding::getRoot;
     }
 
@@ -200,7 +264,10 @@ public class StatisticsPlaylistFragment
         }
 
         headerBinding = null;
-        playlistControlBinding = null;
+        searchInput = null;
+        searchClearButton = null;
+        emptyTitleView = null;
+        emptySubtitleView = null;
 
         if (databaseSubscription != null) {
             databaseSubscription.cancel();
@@ -259,26 +326,93 @@ public class StatisticsPlaylistFragment
             return;
         }
 
-        playlistControlBinding.getRoot().setVisibility(View.VISIBLE);
+        cachedResults.clear();
+        cachedResults.addAll(result);
+
+        if (headerBinding != null) {
+            headerBinding.historyControlBar.setVisibility(
+                    result.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+            initControlListeners();
+        }
+
+        applyFilterAndSort();
+        hideLoading();
+    }
+
+    private void applyFilterAndSort() {
+        if (itemListAdapter == null) {
+            return;
+        }
 
         itemListAdapter.clearStreamItemList();
+        final List<StreamStatisticsEntry> processed = processResult(cachedResults);
 
-        if (result.isEmpty()) {
+        if (headerBinding != null) {
+            headerBinding.historyCountBadge.setText(
+                    getString(R.string.history_item_count, processed.size()));
+            updateSortPillsUi();
+        }
+
+        if (processed.isEmpty()) {
+            updateEmptyStateText(!cachedResults.isEmpty() && !currentQuery.trim().isEmpty());
             showEmptyState();
             return;
         }
 
-        itemListAdapter.addItems(processResult(result));
+        if (itemsList != null) {
+            itemsList.setVisibility(View.VISIBLE);
+        }
+        if (emptyStateView != null) {
+            emptyStateView.setVisibility(View.GONE);
+        }
+
+        itemListAdapter.addItems(processed);
         if (itemsListState != null && itemsList.getLayoutManager() != null) {
             itemsList.getLayoutManager().onRestoreInstanceState(itemsListState);
             itemsListState = null;
         }
+    }
 
-        PlayButtonHelper.initPlaylistControlClickListener(activity, playlistControlBinding, this);
+    private void updateEmptyStateText(final boolean isSearchEmpty) {
+        if (emptyTitleView != null) {
+            emptyTitleView.setText(isSearchEmpty
+                    ? R.string.history_search_empty_title : R.string.history_empty_title);
+        }
+        if (emptySubtitleView != null) {
+            emptySubtitleView.setText(isSearchEmpty
+                    ? R.string.history_search_empty_subtitle : R.string.history_empty_subtitle);
+        }
+    }
 
-        headerBinding.sortButton.setOnClickListener(view -> toggleSortMode());
+    private void initControlListeners() {
+        if (headerBinding == null || activity == null) {
+            return;
+        }
+        headerBinding.sortRecentPill.setOnClickListener(
+                v -> setSortMode(StatisticSortMode.LAST_PLAYED));
+        headerBinding.sortMostPlayedPill.setOnClickListener(
+                v -> setSortMode(StatisticSortMode.MOST_PLAYED));
 
-        hideLoading();
+        headerBinding.historyCtrlPlayAllButton.setOnClickListener(v ->
+                NavigationHelper.playOnMainPlayer(activity, getPlayQueue()));
+        headerBinding.historyCtrlPlayAllButton.setOnLongClickListener(v -> {
+            NavigationHelper.enqueueOnPlayer(activity, getPlayQueue(), PlayerType.MAIN);
+            return true;
+        });
+
+        headerBinding.historyCtrlPlayBgButton.setOnClickListener(v ->
+                NavigationHelper.playOnBackgroundPlayer(activity, getPlayQueue(), false));
+        headerBinding.historyCtrlPlayBgButton.setOnLongClickListener(v -> {
+            NavigationHelper.enqueueOnPlayer(activity, getPlayQueue(), PlayerType.AUDIO);
+            return true;
+        });
+
+        headerBinding.historyCtrlPlayPopupButton.setOnClickListener(v ->
+                NavigationHelper.playOnPopupPlayer(activity, getPlayQueue(), false));
+        headerBinding.historyCtrlPlayPopupButton.setOnLongClickListener(v -> {
+            NavigationHelper.enqueueOnPlayer(activity, getPlayQueue(), PlayerType.POPUP);
+            return true;
+        });
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -297,20 +431,31 @@ public class StatisticsPlaylistFragment
     // Utils
     //////////////////////////////////////////////////////////////////////////*/
 
-    private void toggleSortMode() {
-        if (sortMode == StatisticSortMode.LAST_PLAYED) {
-            sortMode = StatisticSortMode.MOST_PLAYED;
-            setTitle(getString(R.string.title_most_played));
-            headerBinding.sortButtonIcon.setImageResource(R.drawable.ic_history);
-            headerBinding.sortButtonText.setText(R.string.title_last_played);
-        } else {
-            sortMode = StatisticSortMode.LAST_PLAYED;
-            setTitle(getString(R.string.title_last_played));
-            headerBinding.sortButtonIcon.setImageResource(
-                R.drawable.ic_filter_list);
-            headerBinding.sortButtonText.setText(R.string.title_most_played);
+    private void setSortMode(final StatisticSortMode mode) {
+        if (sortMode == mode) {
+            return;
         }
-        startLoading(true);
+        sortMode = mode;
+        updateSortPillsUi();
+        applyFilterAndSort();
+    }
+
+    private void updateSortPillsUi() {
+        if (headerBinding == null || getContext() == null) {
+            return;
+        }
+        final boolean recentActive = sortMode == StatisticSortMode.LAST_PLAYED;
+        headerBinding.sortRecentPill.setBackgroundResource(
+                recentActive ? R.drawable.bg_home_pill_primary : R.drawable.bg_home_pill);
+        headerBinding.sortRecentPill.setTextColor(ContextCompat.getColor(
+                requireContext(),
+                recentActive ? android.R.color.white : R.color.urmix_home_text_secondary));
+
+        headerBinding.sortMostPlayedPill.setBackgroundResource(
+                recentActive ? R.drawable.bg_home_pill : R.drawable.bg_home_pill_primary);
+        headerBinding.sortMostPlayedPill.setTextColor(ContextCompat.getColor(
+                requireContext(),
+                recentActive ? R.color.urmix_home_text_secondary : android.R.color.white));
     }
 
     private PlayQueue getPlayQueueStartingAt(final StreamStatisticsEntry infoItem) {
