@@ -152,6 +152,7 @@
         android:layout_marginBottom="12dp"
         android:gravity="center"
         android:text="@string/audio_track_present_in_video"
+        android:textColor="@color/urmix_home_text_muted"
         android:textSize="12sp" />
 
     <com.winatra.urmix.views.NewPipeTextView
@@ -162,7 +163,9 @@
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
         android:layout_marginBottom="6dp"
-        android:text="@string/msg_threads" />
+        android:text="@string/msg_threads"
+        android:textColor="@color/urmix_home_text_muted"
+        android:textSize="13sp" />
 
     <LinearLayout
         android:id="@+id/threads_layout"
@@ -172,6 +175,11 @@
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
         android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_home_glass_card"
+        android:paddingLeft="8dp"
+        android:paddingTop="4dp"
+        android:paddingRight="8dp"
+        android:paddingBottom="4dp"
         android:orientation="horizontal">
 
         <com.winatra.urmix.views.NewPipeTextView
@@ -180,6 +188,7 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:paddingLeft="2dp"
+            android:textColor="@color/urmix_home_text_title"
             tools:ignore="RtlHardcoded,RtlSymmetry"
             tools:text="3" />
 
@@ -200,6 +209,7 @@
         android:layout_marginBottom="12dp"
         android:gravity="center"
         android:text="@string/streams_not_yet_supported_removed"
+        android:textColor="@color/urmix_home_text_muted"
         android:textSize="12sp" />
 
     </RelativeLayout>
