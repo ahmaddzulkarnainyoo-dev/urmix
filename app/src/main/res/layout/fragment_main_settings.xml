@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingBottom="28dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp">
+
+        <!-- Inline Search Trigger Pill -->
+        <LinearLayout
+            android:id="@+id/settings_search_pill"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_settings_search_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                app:tint="@color/urmix_home_accent_soft" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/settings_search_hint"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Group 1: Playback & Media -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.06"
+            android:text="@string/settings_group_playback"
+            android:textAllCaps="true"
+            android:textColor="@color/urmix_home_accent_soft"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_home_glass_card"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/row_video_audio"
+                layout="@layout/item_settings_dashboard_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="70dp"
+                android:background="?attr/separator_color" />
+
+            <include
+                android:id="@+id/row_downloads"
+                layout="@layout/item_settings_dashboard_row" />
+        </LinearLayout>
+
+        <!-- Group 2: Personalization & Content -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.06"
+            android:text="@string/settings_group_personalization"
+            android:textAllCaps="true"
+            android:textColor="@color/urmix_home_accent_soft"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_home_glass_card"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/row_appearance"
+                layout="@layout/item_settings_dashboard_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="70dp"
+                android:background="?attr/separator_color" />
+
+            <include
+                android:id="@+id/row_content"
+                layout="@layout/item_settings_dashboard_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="70dp"
+                android:background="?attr/separator_color" />
+
+            <include
+                android:id="@+id/row_notifications"
+                layout="@layout/item_settings_dashboard_row" />
+        </LinearLayout>
+
+        <!-- Group 3: Data & Storage -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.06"
+            android:text="@string/settings_group_data"
+            android:textAllCaps="true"
+            android:textColor="@color/urmix_home_accent_soft"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_home_glass_card"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/row_history"
+                layout="@layout/item_settings_dashboard_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="70dp"
+                android:background="?attr/separator_color" />
+
+            <include
+                android:id="@+id/row_backup_restore"
+                layout="@layout/item_settings_dashboard_row" />
+        </LinearLayout>
+
+        <!-- Group 4: Advanced (Debug only) -->
+        <LinearLayout
+            android:id="@+id/group_advanced_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.06"
+                android:text="@string/settings_group_advanced"
+                android:textAllCaps="true"
+                android:textColor="@color/urmix_home_accent_soft"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_home_glass_card"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/row_debug"
+                    layout="@layout/item_settings_dashboard_row" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/windowBackground"
     android:clipToPadding="false"
-    android:orientation="vertical"
-    android:background="?android:attr/windowBackground">
+    android:orientation="vertical">
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:background="?attr/toolbar_shadow" />
+        android:layout_height="1dp"
+        android:background="?attr/separator_color" />
 
     <LinearLayout
         android:id="@+id/empty_state_view"
@@ -18,25 +19,42 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
+        android:padding="32dp"
         android:visibility="gone"
-        tools:visibility="gone">
+        tools:visibility="visible">
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_settings_icon_badge">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                app:tint="@color/urmix_home_accent_soft" />
+        </FrameLayout>
 
         <com.winatra.urmix.views.NewPipeTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="10dp"
-            android:fontFamily="monospace"
-            android:text="╰(°●°╰)"
-            android:textSize="35sp"
-            tools:ignore="HardcodedText,UnusedAttribute" />
+            android:gravity="center"
+            android:text="@string/settings_search_empty_title"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <com.winatra.urmix.views.NewPipeTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/search_no_results"
-            android:textSize="24sp" />
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/settings_search_empty_subtitle"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13.5sp" />
 
     </LinearLayout>
 
@@ -45,5 +63,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
+        android:paddingVertical="8dp"
         android:scrollbars="vertical" />
 </LinearLayout>

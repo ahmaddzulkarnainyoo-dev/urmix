@@ -166,8 +166,12 @@ public class SettingsActivity extends AppCompatActivity implements
     @Override
     public boolean onPreferenceStartFragment(@NonNull final PreferenceFragmentCompat caller,
                                              final Preference preference) {
-        showSettingsFragment(instantiateFragment(preference.getFragment()));
+        openSettingsFragment(preference.getFragment());
         return true;
+    }
+
+    public void openSettingsFragment(@NonNull final String fragmentClassName) {
+        showSettingsFragment(instantiateFragment(fragmentClassName));
     }
 
     private Fragment instantiateFragment(@NonNull final String className) {
