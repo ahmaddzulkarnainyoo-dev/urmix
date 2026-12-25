@@ -54,6 +54,9 @@ class SplashActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         applyFooterInsets(binding.splashFooter)
+        binding.splashInstagram.setOnClickListener {
+            ShareUtils.openUrlInBrowser(this, getString(R.string.winatra_instagram_url))
+        }
         clipEmblemToCircle(binding.splashEmblemContainer)
         startSplashChoreography(binding)
     }

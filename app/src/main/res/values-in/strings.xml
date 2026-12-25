@@ -932,6 +932,8 @@
     <string name="splash_tagline">Cara streaming yang mengutamakan audio.</string>
     <string name="splash_footer_developer">Dikembangkan oleh WINATRA</string>
     <string name="splash_footer_built_on">Dibangun di atas NewPipe Core</string>
+    <string name="splash_instagram">Instagram · @winatra.official</string>
+    <string name="splash_instagram_accessibility">Buka Instagram WINATRA</string>
     <string name="force_update_dialog_title">Pembaruan diperlukan</string>
     <string name="force_update_dialog_message">URMIX memerlukan pembaruan sebelum kamu bisa melanjutkan.&#10;&#10;Pasang versi terbaru agar tetap bisa menikmati URMIX.</string>
     <string name="force_update_dialog_update">Perbarui</string>
@@ -1004,4 +1006,9 @@
     <string name="download_action_pause">Jeda unduhan</string>
     <string name="download_action_resume">Lanjutkan unduhan</string>
     <string name="download_action_retry">Coba lagi</string>
+
+    <!-- URMIX Playlist Redesign -->
+    <string name="playlist_shuffle_play">Acak</string>
+    <string name="playlist_filter_hint">Cari di dalam playlist…</string>
+    <string name="playlist_empty_subtitle">Coba muat ulang atau periksa koneksi Anda.</string>
 </resources>

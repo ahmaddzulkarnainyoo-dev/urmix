@@ -1,87 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="10dp"
     android:visibility="invisible"
     tools:visibility="visible">
 
+    <!-- Primary Row: Play All (Dominant CTA) + Shuffle -->
     <LinearLayout
-        android:id="@+id/playlist_ctrl_play_bg_button"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/playlist_ctrl_height"
-        android:layout_weight="1"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_headset"
-            android:drawablePadding="4dp"
-            android:gravity="center_vertical"
-            android:text="@string/controls_background_title"
-            android:textColor="?attr/colorAccent"
-            android:textSize="@dimen/channel_rss_title_size" />
+        <LinearLayout
+            android:id="@+id/playlist_ctrl_play_all_button"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1.2"
+            android:background="@drawable/bg_home_pill_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingHorizontal="14dp">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_playlist_play"
+                android:drawablePadding="8dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:text="@string/play_all"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:drawableTint="@android:color/white" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/playlist_ctrl_shuffle_button"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="0.9"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_shuffle"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:text="@string/playlist_shuffle_play"
+                android:textColor="@android:color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:drawableTint="@color/urmix_home_accent_soft" />
+        </LinearLayout>
     </LinearLayout>
 
-    <View
-        android:layout_width="1dp"
-        android:layout_height="match_parent"
-        android:layout_marginTop="@dimen/playlist_ctrl_separator_margin"
-        android:layout_marginBottom="@dimen/playlist_ctrl_separator_margin"
-        android:background="?attr/colorAccent"
-        android:clickable="false" />
-
+    <!-- Secondary Row: Background Audio + Popup PiP -->
     <LinearLayout
-        android:id="@+id/playlist_ctrl_play_all_button"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_playlist_play"
-            android:drawablePadding="4dp"
-            android:gravity="center_vertical"
-            android:text="@string/play_all"
-            android:textColor="?attr/colorAccent"
-            android:textSize="@dimen/channel_rss_title_size" />
-    </LinearLayout>
+        <LinearLayout
+            android:id="@+id/playlist_ctrl_play_bg_button"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingHorizontal="10dp">
 
-    <View
-        android:layout_width="1dp"
-        android:layout_height="match_parent"
-        android:layout_marginTop="@dimen/playlist_ctrl_separator_margin"
-        android:layout_marginBottom="@dimen/playlist_ctrl_separator_margin"
-        android:background="?attr/colorAccent"
-        android:clickable="false" />
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_headset"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:text="@string/controls_background_title"
+                android:textColor="@color/urmix_home_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:drawableTint="@color/urmix_home_accent_soft" />
+        </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/playlist_ctrl_play_popup_button"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center">
+        <LinearLayout
+            android:id="@+id/playlist_ctrl_play_popup_button"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_home_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingHorizontal="10dp">
 
-        <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_picture_in_picture"
-            android:drawablePadding="4dp"
-            android:gravity="center_vertical"
-            android:text="@string/controls_popup_title"
-            android:textColor="?attr/colorAccent"
-            android:textSize="@dimen/channel_rss_title_size" />
+            <com.winatra.urmix.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_picture_in_picture"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:text="@string/controls_popup_title"
+                android:textColor="@color/urmix_home_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:drawableTint="@color/urmix_home_accent_soft" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/urmix_home_bg_canvas">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/items_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="88dp"
         android:scrollbars="vertical"
         tools:listitem="@layout/list_stream_mini_item" />
 
@@ -22,32 +26,49 @@
 
     <LinearLayout
         android:id="@+id/empty_state_view"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
+        android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="90dp"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="80dp"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="10dp"
-            android:fontFamily="monospace"
-            android:text="(ಠ_ಠ)"
-            android:textSize="35sp"
-            tools:ignore="HardcodedText,UnusedAttribute" />
+        <FrameLayout
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/bg_settings_icon_badge">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/empty_view_no_videos"
+                android:src="@drawable/ic_playlist_play"
+                app:tint="@color/urmix_home_accent_soft" />
+        </FrameLayout>
 
         <com.winatra.urmix.views.NewPipeTextView
             android:id="@+id/empty_state_message"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
             android:text="@string/empty_view_no_videos"
-            android:textSize="24sp" />
+            android:textColor="@android:color/white"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
+        <com.winatra.urmix.views.NewPipeTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/playlist_empty_subtitle"
+            android:textColor="@color/urmix_home_text_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!--ERROR PANEL-->
@@ -60,11 +81,5 @@
         android:layout_marginTop="50dp"
         android:visibility="gone"
         tools:visibility="visible" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_alignParentTop="true"
-        android:background="?attr/toolbar_shadow" />
 
 </RelativeLayout>

@@ -21,6 +21,7 @@
     <string name="github_url">https://github.com/Winatra/URMIX</string>
     <string name="donation_url">https://saweria.co/winatra</string>
     <string name="website_url">https://winatra.com/urmix</string>
+    <string name="winatra_instagram_url">https://www.instagram.com/winatra.official/</string>
     <string name="privacy_policy_url">https://winatra.com/urmix/privacy</string>
     <string name="faq_url">https://winatra.com/urmix/faq</string>
     <string name="service_kiosk_string">%1$s/%2$s</string>

@@ -1029,6 +1029,8 @@
     <string name="splash_tagline">The audio-first way to stream.</string>
     <string name="splash_footer_developer">Developed by WINATRA</string>
     <string name="splash_footer_built_on">Built on NewPipe Core</string>
+    <string name="splash_instagram">Instagram · @winatra.official</string>
+    <string name="splash_instagram_accessibility">Open WINATRA on Instagram</string>
 
     <!-- URMIX Forced Update (remote config §1.2) -->
     <string name="force_update_dialog_title">Update required</string>
@@ -1079,4 +1081,9 @@
     <!-- URMIX Search Results -->
     <string name="search_top_result">Top Result</string>
     <string name="search_now_playing">Now Playing</string>
+
+    <!-- URMIX Playlist Redesign -->
+    <string name="playlist_shuffle_play">Shuffle</string>
+    <string name="playlist_filter_hint">Search in playlist…</string>
+    <string name="playlist_empty_subtitle">Try refreshing or check your connection.</string>
 </resources>

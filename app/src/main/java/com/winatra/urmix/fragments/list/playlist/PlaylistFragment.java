@@ -7,7 +7,9 @@ import static com.winatra.urmix.util.ServiceHelper.getServiceById;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -46,6 +48,7 @@ import com.winatra.urmix.info_list.dialog.InfoItemDialog;
 import com.winatra.urmix.info_list.dialog.StreamDialogDefaultEntry;
 import com.winatra.urmix.local.dialog.PlaylistDialog;
 import com.winatra.urmix.local.playlist.RemotePlaylistManager;
+import com.winatra.urmix.player.PlayerType;
 import com.winatra.urmix.player.playqueue.PlayQueue;
 import com.winatra.urmix.player.playqueue.PlaylistPlayQueue;
 import com.winatra.urmix.util.ExtractorHelper;
@@ -58,6 +61,8 @@ import com.winatra.urmix.util.text.TextEllipsizer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -90,6 +95,10 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
 
     private long streamCount;
     private long playlistOverallDurationSeconds;
+
+    private final List<StreamInfoItem> allLoadedItems = new ArrayList<>();
+    private String currentFilterQuery = "";
+    private TextWatcher filterTextWatcher;
 
     public static PlaylistFragment getInstance(final int serviceId, final String url,
                                                final String name) {
@@ -131,6 +140,7 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         headerBinding = PlaylistHeaderBinding
                 .inflate(activity.getLayoutInflater(), itemsList, false);
         playlistControlBinding = headerBinding.playlistControl;
+        setupFilterBar();
 
         return headerBinding::getRoot;
     }
@@ -185,8 +195,13 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
     public void onDestroyView() {
         // FASE 5 §12.3: cancel the header artwork request of the destroyed view.
         if (headerBinding != null) {
+            if (filterTextWatcher != null) {
+                headerBinding.playlistFilterInput.removeTextChangedListener(filterTextWatcher);
+            }
             CoilHelper.disposeRequests(headerBinding.uploaderAvatarView);
+            CoilHelper.disposeRequests(headerBinding.playlistHeroArtwork);
         }
+        filterTextWatcher = null;
         headerBinding = null;
         playlistControlBinding = null;
 
@@ -271,25 +286,56 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
     @Override
     public void showLoading() {
         super.showLoading();
-        animate(headerBinding.getRoot(), false, 200);
+        allLoadedItems.clear();
+        currentFilterQuery = "";
+        if (headerBinding != null) {
+            headerBinding.playlistFilterInput.setText("");
+            headerBinding.playlistFilterContainer.setVisibility(View.GONE);
+            CoilUtils.dispose(headerBinding.uploaderAvatarView);
+            CoilUtils.dispose(headerBinding.playlistHeroArtwork);
+            animate(headerBinding.getRoot(), false, 200);
+            animate(headerBinding.uploaderLayout, false, 200);
+        }
         animateHideRecyclerViewAllowingScrolling(itemsList);
-
-        CoilUtils.dispose(headerBinding.uploaderAvatarView);
-        animate(headerBinding.uploaderLayout, false, 200);
     }
 
     @Override
     public void handleNextItems(final ListExtractor.InfoItemsPage result) {
         super.handleNextItems(result);
-        setStreamCountAndOverallDuration(result.getItems(), !result.hasNextPage());
+        final List<StreamInfoItem> newItems = result.getItems();
+        allLoadedItems.addAll(newItems);
+        if (headerBinding != null) {
+            headerBinding.playlistFilterContainer.setVisibility(
+                    allLoadedItems.size() > 1 ? View.VISIBLE : View.GONE);
+        }
+        if (!currentFilterQuery.isEmpty()) {
+            applyPlaylistFilter(currentFilterQuery);
+        }
+        setStreamCountAndOverallDuration(newItems, !result.hasNextPage());
     }
 
     @Override
     public void handleResult(@NonNull final PlaylistInfo result) {
         super.handleResult(result);
 
+        allLoadedItems.clear();
+        allLoadedItems.addAll(result.getRelatedItems());
+        playlistOverallDurationSeconds = 0;
+
         animate(headerBinding.getRoot(), true, 100);
         animate(headerBinding.uploaderLayout, true, 300);
+
+        if (!result.getThumbnails().isEmpty()) {
+            CoilHelper.INSTANCE.loadThumbnail(
+                    headerBinding.playlistHeroArtwork, result.getThumbnails());
+        } else if (!result.getRelatedItems().isEmpty()) {
+            CoilHelper.INSTANCE.loadThumbnail(
+                    headerBinding.playlistHeroArtwork,
+                    result.getRelatedItems().get(0).getThumbnails());
+        }
+
+        headerBinding.playlistFilterContainer.setVisibility(
+                allLoadedItems.size() > 1 ? View.VISIBLE : View.GONE);
         headerBinding.uploaderLayout.setOnClickListener(null);
         // If we have an uploader put them into the UI
         if (!TextUtils.isEmpty(result.getUploaderName())) {
@@ -368,6 +414,89 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
                 .subscribe(getPlaylistBookmarkSubscriber());
 
         PlayButtonHelper.initPlaylistControlClickListener(activity, playlistControlBinding, this);
+        setupShuffleButton();
+    }
+
+    private void setupShuffleButton() {
+        if (playlistControlBinding == null || activity == null) {
+            return;
+        }
+        playlistControlBinding.playlistCtrlShuffleButton.setVisibility(View.VISIBLE);
+        playlistControlBinding.playlistCtrlShuffleButton.setOnClickListener(v -> {
+            final int count = infoListAdapter.getItemsList().size();
+            if (count <= 0) {
+                return;
+            }
+            final int startIndex = count > 1 ? new Random().nextInt(count) : 0;
+            final PlayQueue queue = getPlayQueue(startIndex);
+            queue.shuffle();
+            NavigationHelper.playOnMainPlayer(activity, queue);
+        });
+        playlistControlBinding.playlistCtrlShuffleButton.setOnLongClickListener(v -> {
+            final int count = infoListAdapter.getItemsList().size();
+            if (count <= 0) {
+                return true;
+            }
+            final PlayQueue queue = getPlayQueue(0);
+            queue.shuffle();
+            NavigationHelper.enqueueOnPlayer(activity, queue, PlayerType.MAIN);
+            return true;
+        });
+    }
+
+    private void setupFilterBar() {
+        if (headerBinding == null) {
+            return;
+        }
+        filterTextWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(final CharSequence s, final int start,
+                                          final int count, final int after) { }
+
+            @Override
+            public void onTextChanged(final CharSequence s, final int start,
+                                      final int before, final int count) {
+                final String query = s == null ? "" : s.toString().trim();
+                currentFilterQuery = query;
+                if (headerBinding != null) {
+                    headerBinding.playlistFilterClear.setVisibility(
+                            query.isEmpty() ? View.GONE : View.VISIBLE);
+                }
+                applyPlaylistFilter(query);
+            }
+
+            @Override
+            public void afterTextChanged(final Editable s) { }
+        };
+        headerBinding.playlistFilterInput.addTextChangedListener(filterTextWatcher);
+        headerBinding.playlistFilterClear.setOnClickListener(v -> {
+            if (headerBinding != null) {
+                headerBinding.playlistFilterInput.setText("");
+            }
+        });
+    }
+
+    private void applyPlaylistFilter(@NonNull final String query) {
+        if (infoListAdapter == null) {
+            return;
+        }
+        final String lower = query.toLowerCase(Locale.ROOT);
+        final List<StreamInfoItem> filtered = new ArrayList<>();
+        for (final StreamInfoItem item : allLoadedItems) {
+            if (lower.isEmpty()) {
+                filtered.add(item);
+                continue;
+            }
+            final String title = item.getName() != null
+                    ? item.getName().toLowerCase(Locale.ROOT) : "";
+            final String uploader = item.getUploaderName() != null
+                    ? item.getUploaderName().toLowerCase(Locale.ROOT) : "";
+            if (title.contains(lower) || uploader.contains(lower)) {
+                filtered.add(item);
+            }
+        }
+        infoListAdapter.clearStreamItemList();
+        infoListAdapter.addInfoItemList(filtered);
     }
 
     public PlayQueue getPlayQueue() {
