@@ -12,6 +12,10 @@ public class FinishedMission extends Mission {
         length = mission.length;
         timestamp = mission.timestamp;
         kind = mission.kind;
+        title = mission.title;
+        uploader = mission.uploader;
+        duration = mission.duration;
+        thumbnailUrl = mission.thumbnailUrl;
         storage = mission.storage;
     }
 

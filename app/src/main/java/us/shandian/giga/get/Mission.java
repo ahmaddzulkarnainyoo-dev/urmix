@@ -35,6 +35,14 @@ public abstract class Mission implements Serializable {
     public char kind;
 
     /**
+     * Human-readable metadata captured at download time
+     */
+    public String title;
+    public String uploader;
+    public long duration;
+    public String thumbnailUrl;
+
+    /**
      * The downloaded file
      */
     public StoredFileHelper storage;

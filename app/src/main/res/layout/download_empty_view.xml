@@ -19,7 +19,7 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             android:src="@drawable/ic_file_download"
-            app:tint="@color/urmix_home_accent_soft" />
+            app:tint="@color/urmix_home_text_muted" />
     </FrameLayout>
 
     <com.winatra.urmix.views.NewPipeTextView
@@ -38,7 +38,20 @@
         android:layout_marginTop="6dp"
         android:gravity="center"
         android:lineSpacingExtra="3dp"
-        android:text="@string/download_empty_subtitle"
+        android:text="@string/download_empty_subtitle_v2"
         android:textColor="@color/urmix_home_text_muted"
         android:textSize="13sp" />
+
+    <com.winatra.urmix.views.NewPipeTextView
+        android:id="@+id/download_empty_cta"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_download_cta_primary"
+        android:gravity="center"
+        android:paddingHorizontal="28dp"
+        android:text="@string/download_empty_cta"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 </LinearLayout>

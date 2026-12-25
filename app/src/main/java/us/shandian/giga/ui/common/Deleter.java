@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.view.View;
 
+import androidx.core.content.ContextCompat;
 import androidx.core.os.HandlerCompat;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -13,6 +14,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.winatra.urmix.R;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import kotlin.Pair;
@@ -68,11 +70,23 @@ public class Deleter {
         show();
     }
 
-    private void forget() {
-        mIterator.unHide(items.remove(0).getFirst());
-        mAdapter.applyChanges();
+    public void appendAll(List<Mission> list, boolean alsoDeleteFile) {
+        if (list == null || list.isEmpty()) return;
+        mHandler.removeCallbacksAndMessages(COMMIT);
+        commit();
 
+        for (Mission item : list) {
+            mIterator.hide(item);
+            items.add(new Pair<>(item, alsoDeleteFile));
+        }
         show();
+    }
+
+    private void forget() {
+        while (!items.isEmpty()) {
+            mIterator.unHide(items.remove(0).getFirst());
+        }
+        mAdapter.applyChanges();
     }
 
     private void show() {
@@ -93,17 +107,17 @@ public class Deleter {
                 .findFirst();
 
         String msg;
-        if (fileToBeDeleted.isPresent()) {
-            msg = mContext.getString(R.string.file_deleted)
-                    .concat(":\n")
-                    .concat(fileToBeDeleted.get());
+        if (items.size() > 1) {
+            msg = mContext.getString(R.string.download_files_deleted_snackbar, items.size());
+        } else if (fileToBeDeleted.isPresent()) {
+            msg = mContext.getString(R.string.download_file_deleted_snackbar);
         } else {
             msg = mContext.getString(R.string.entry_deleted);
         }
 
         snackbar = Snackbar.make(mView, msg, Snackbar.LENGTH_INDEFINITE);
-        snackbar.setAction(R.string.undo, s -> forget());
-        snackbar.setActionTextColor(Color.YELLOW);
+        snackbar.setAction(R.string.download_undo, s -> forget());
+        snackbar.setActionTextColor(ContextCompat.getColor(mContext, R.color.urmix_home_accent_soft));
         snackbar.show();
 
         HandlerCompat.postDelayed(mHandler, this::commit, COMMIT, TIMEOUT);
@@ -121,18 +135,12 @@ public class Deleter {
             mIterator.unHide(mission);
             mDownloadManager.deleteMission(mission, alsoDeleteFile);
 
-            if (mission instanceof FinishedMission) {
+            if (mission instanceof FinishedMission && mission.storage != null) {
                 mContext.sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, mission.storage.getUri()));
             }
-            break;
         }
 
-        if (items.size() < 1) {
-            pause();
-            return;
-        }
-
-        show();
+        pause();
     }
 
     public void pause() {

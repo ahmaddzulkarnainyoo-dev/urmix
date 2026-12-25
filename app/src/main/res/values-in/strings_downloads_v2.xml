@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_tab_all">Semua</string>
+    <string name="download_tab_audio">Audio</string>
+    <string name="download_tab_video">Video</string>
+
+    <string name="download_storage_used">%1$s dipakai URMIX</string>
+    <string name="download_storage_free">%1$s kosong</string>
+
+    <string name="download_play_all">Putar semua</string>
+    <string name="download_shuffle">Acak</string>
+
+    <plurals name="download_file_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d file</item>
+    </plurals>
+
+    <string name="download_sort_newest">Terbaru</string>
+    <string name="download_sort_oldest">Terlama</string>
+    <string name="download_sort_name">Nama A-Z</string>
+    <string name="download_sort_size">Ukuran terbesar</string>
+
+    <string name="download_section_active">Sedang diunduh (%d)</string>
+    <string name="download_section_failed">Gagal</string>
+    <string name="download_section_finished">Selesai</string>
+    <string name="download_pause_all">Jeda semua</string>
+    <string name="download_resume_all">Lanjutkan semua</string>
+    <string name="download_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="download_progress_detail">%1$d%% · %2$s dari %3$s · %4$s</string>
+    <string name="download_progress_detail_no_eta">%1$d%% · %2$s dari %3$s</string>
+
+    <string name="download_empty_cta">Cari lagu</string>
+    <string name="download_empty_subtitle_v2">Lagu yang diunduh bisa diputar tanpa internet.</string>
+
+    <string name="download_selected_count">%d dipilih</string>
+    <string name="download_select_all">Pilih semua</string>
+    <string name="download_deselect_all">Batal pilih</string>
+    <string name="download_action_to_playlist">Ke playlist</string>
+    <string name="download_action_share">Bagikan</string>
+    <string name="download_action_delete_size">Hapus %s</string>
+
+    <string name="download_menu_play_next">Putar berikutnya</string>
+    <string name="download_menu_add_playlist">Tambah ke playlist</string>
+    <string name="download_menu_like">Sukai</string>
+    <string name="download_menu_liked">Disukai</string>
+    <string name="download_menu_share_file">Bagikan file</string>
+    <string name="download_menu_file_info">Info file</string>
+    <string name="download_menu_delete_device">Hapus dari perangkat</string>
+
+    <string name="download_mini_player_subtitle">Diputar dari Unduhan</string>
+    <string name="download_wifi_only_menu">Unduh hanya via Wi-Fi</string>
+    <string name="download_search_hint">Cari unduhan…</string>
+
+    <string name="download_file_deleted_snackbar">File dihapus</string>
+    <string name="download_files_deleted_snackbar">%d file dihapus</string>
+    <string name="download_undo">Urungkan</string>
+    <string name="download_added_play_next">Ditambahkan ke putar berikutnya</string>
+    <string name="download_no_source_playlist">File lokal tidak memiliki tautan untuk playlist</string>
+
+    <string name="download_info_title">Judul</string>
+    <string name="download_info_artist">Artis / Kanal</string>
+    <string name="download_info_duration">Durasi</string>
+    <string name="download_info_size">Ukuran</string>
+    <string name="download_info_format">Format</string>
+    <string name="download_info_date">Tanggal</string>
+    <string name="download_info_path">Lokasi</string>
+    <string name="download_unknown">Tidak diketahui</string>
+</resources>

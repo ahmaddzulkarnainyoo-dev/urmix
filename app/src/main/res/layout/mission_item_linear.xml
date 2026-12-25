@@ -3,155 +3,125 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingVertical="5dp">
+    android:paddingVertical="4dp">
 
     <LinearLayout
         android:id="@+id/item_bkg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_home_glass_card"
-        android:orientation="vertical"
-        android:padding="14dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <CheckBox
+            android:id="@+id/item_checkbox"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginEnd="6dp"
+            android:buttonTint="@color/urmix_accent"
+            android:clickable="false"
+            android:focusable="false"
+            android:visibility="gone" />
 
-            <FrameLayout
-                android:id="@+id/item_icon_container"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_download_icon_audio">
-
-                <ImageView
-                    android:id="@+id/item_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    app:tint="@color/urmix_home_accent_soft" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/item_name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:lineSpacingExtra="2dp"
-                    android:maxLines="2"
-                    android:text="XXX.xx"
-                    android:textColor="@color/urmix_home_text_title"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/item_format_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/bg_download_badge_pill"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp"
-                        android:singleLine="true"
-                        android:text="MP3"
-                        android:textColor="@color/urmix_home_accent_soft"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/item_size"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:singleLine="true"
-                        android:text="100.00 MB"
-                        android:textColor="@color/urmix_home_text_muted"
-                        android:textSize="12sp" />
-
-                    <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/item_date"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:singleLine="true"
-                        android:text=""
-                        android:textColor="@color/urmix_home_text_muted"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </LinearLayout>
+        <FrameLayout
+            android:id="@+id/item_icon_container"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_download_icon_audio">
 
             <ImageView
-                android:id="@+id/item_quick_action"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_home_pill"
-                android:contentDescription="@string/download_action_play"
-                android:padding="9dp"
+                android:id="@+id/item_thumbnail"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/item_icon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_play_arrow"
-                app:tint="@color/urmix_home_text_title" />
-
-            <ImageView
-                android:id="@+id/item_more"
-                android:layout_width="36dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/more"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_more_vert"
-                app:tint="@color/urmix_home_text_muted" />
-        </LinearLayout>
+                app:tint="@color/urmix_home_accent_soft" />
+        </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/item_progress_row"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone">
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/item_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/urmix_home_text_title"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/item_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/urmix_home_text_muted"
+                android:textSize="12sp" />
 
             <ProgressBar
                 android:id="@+id/item_progress_bar"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="0dp"
-                android:layout_height="5dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="6dp"
                 android:max="1000"
                 android:progress="0"
-                android:progressDrawable="@drawable/bg_download_progress" />
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/item_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:singleLine="true"
-                android:text="0%"
-                android:textColor="@color/urmix_home_accent_soft"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:progressDrawable="@drawable/bg_download_progress"
+                android:visibility="gone" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/item_quick_action"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/pause"
+            android:padding="6dp"
+            android:src="@drawable/ic_pause"
+            android:visibility="gone"
+            app:tint="@color/urmix_home_text_title" />
+
+        <ImageView
+            android:id="@+id/item_cancel_action"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cancel"
+            android:padding="7dp"
+            android:src="@drawable/ic_close"
+            android:visibility="gone"
+            app:tint="@color/urmix_home_text_muted" />
+
+        <ImageView
+            android:id="@+id/item_more"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/more"
+            android:padding="6dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/urmix_home_text_muted" />
+
     </LinearLayout>
+
 </FrameLayout>

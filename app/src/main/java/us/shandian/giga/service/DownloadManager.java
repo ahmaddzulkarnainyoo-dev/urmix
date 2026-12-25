@@ -531,6 +531,14 @@ public class DownloadManager {
         }
     }
 
+    public boolean isWaitingForWifi(@NonNull DownloadMission mission) {
+        return !mission.running
+                && mission.enqueued
+                && mission.errCode == ERROR_NOTHING
+                && mPrefMeteredDownloads
+                && mLastNetworkStatus == NetworkState.MeteredOperating;
+    }
+
     public boolean canRecoverMission(DownloadMission mission) {
         if (mission == null) return false;
 

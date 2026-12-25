@@ -45,6 +45,7 @@ import com.winatra.urmix.player.helper.LockManager;
 import com.winatra.urmix.streams.io.StoredDirectoryHelper;
 import com.winatra.urmix.streams.io.StoredFileHelper;
 import com.winatra.urmix.util.Localization;
+import com.winatra.urmix.util.image.ImageStrategy;
 
 import java.io.File;
 import java.io.IOException;
@@ -410,7 +411,13 @@ public class DownloadManagerService extends Service {
 
         final DownloadMission mission = new DownloadMission(urls, storage, kind, ps);
         mission.threadCount = threads;
-        mission.source = streamInfo.getUrl();
+        if (streamInfo != null) {
+            mission.source = streamInfo.getUrl();
+            mission.title = streamInfo.getName();
+            mission.uploader = streamInfo.getUploaderName();
+            mission.duration = streamInfo.getDuration();
+            mission.thumbnailUrl = ImageStrategy.choosePreferredImage(streamInfo.getThumbnails());
+        }
         mission.nearLength = nearLength;
         mission.recoveryInfo = recovery.toArray(new MissionRecoveryInfo[0]);
 

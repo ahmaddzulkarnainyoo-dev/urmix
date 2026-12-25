@@ -2,20 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
     android:paddingHorizontal="4dp"
     android:paddingTop="14dp"
     android:paddingBottom="6dp">
 
     <com.winatra.urmix.views.NewPipeTextView
         android:id="@+id/item_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/urmix_home_text_muted"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <com.winatra.urmix.views.NewPipeTextView
+        android:id="@+id/header_action"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:letterSpacing="0.06"
-        android:text="relative header"
-        android:textAllCaps="true"
-        android:textColor="@color/urmix_home_text_muted"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:background="?attr/selectableItemBackground"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/urmix_home_accent_soft"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
 </LinearLayout>
