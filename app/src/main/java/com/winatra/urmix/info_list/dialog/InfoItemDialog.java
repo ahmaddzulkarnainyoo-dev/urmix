@@ -129,16 +129,36 @@ public final class InfoItemDialog {
     }
 
     private static int iconFor(final int resource) {
-        if (resource == R.string.enqueue_stream) return R.drawable.ic_add;
-        if (resource == R.string.enqueue_next_stream) return R.drawable.ic_playlist_play;
-        if (resource == R.string.start_here_on_background) return R.drawable.ic_play_arrow;
-        if (resource == R.string.start_here_on_popup) return R.drawable.ic_picture_in_picture;
-        if (resource == R.string.download) return R.drawable.ic_file_download;
-        if (resource == R.string.add_to_playlist) return R.drawable.ic_playlist_add;
-        if (resource == R.string.share) return R.drawable.ic_share;
-        if (resource == R.string.open_in_browser) return R.drawable.ic_public;
-        if (resource == R.string.mark_as_watched) return R.drawable.ic_done;
-        if (resource == R.string.show_channel_details) return R.drawable.ic_person;
+        if (resource == R.string.enqueue_stream) {
+            return R.drawable.ic_add;
+        }
+        if (resource == R.string.enqueue_next_stream) {
+            return R.drawable.ic_playlist_play;
+        }
+        if (resource == R.string.start_here_on_background) {
+            return R.drawable.ic_play_arrow;
+        }
+        if (resource == R.string.start_here_on_popup) {
+            return R.drawable.ic_picture_in_picture;
+        }
+        if (resource == R.string.download) {
+            return R.drawable.ic_file_download;
+        }
+        if (resource == R.string.add_to_playlist) {
+            return R.drawable.ic_playlist_add;
+        }
+        if (resource == R.string.share) {
+            return R.drawable.ic_share;
+        }
+        if (resource == R.string.open_in_browser) {
+            return R.drawable.ic_public;
+        }
+        if (resource == R.string.mark_as_watched) {
+            return R.drawable.ic_done;
+        }
+        if (resource == R.string.show_channel_details) {
+            return R.drawable.ic_person;
+        }
         return R.drawable.ic_more_vert;
     }
 
