@@ -51,7 +51,7 @@
 
     <RadioGroup
         android:id="@+id/video_audio_group"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/download_type_label"
         android:layout_marginLeft="16dp"
@@ -65,21 +65,30 @@
 
         <RadioButton
             android:id="@+id/video_button"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:checked="true"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/video" />
 
         <RadioButton
             android:id="@+id/audio_button"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/audio" />
 
         <RadioButton
             android:id="@+id/subtitle_button"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/caption_setting_title" />
     </RadioGroup>
 
