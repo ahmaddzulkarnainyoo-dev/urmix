@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -68,10 +67,11 @@ import com.winatra.urmix.shared.generated.resources.urmix_about_banner
 import com.winatra.urmix.shared.generated.resources.urmix_attribution
 import com.winatra.urmix.shared.generated.resources.urmix_team_badge
 import com.winatra.urmix.shared.generated.resources.view_on_github
-import com.winatra.urmix.shared.generated.resources.winatra_member_ahmddzlkrn
-import com.winatra.urmix.shared.generated.resources.winatra_member_imamyahyaaaaa
-import com.winatra.urmix.shared.generated.resources.winatra_team_members
 import com.winatra.urmix.shared.generated.resources.winatra_team_title
+import com.winatra.urmix.shared.generated.resources.winatra_project_leader
+import com.winatra.urmix.shared.generated.resources.winatra_all_team
+import com.winatra.urmix.shared.generated.resources.winatra_all_team_description
+import com.winatra.urmix.shared.generated.resources.winatra_telegram
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -161,77 +161,71 @@ fun AboutPageContent(
 
         // URMIX WINATRA team header (blueprint v1.0.2 §8)
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = spaceLarge),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spaceLarge),
+                verticalArrangement = Arrangement.spacedBy(spaceXSmall)
             ) {
-                Column(
-                    modifier = Modifier.padding(spaceLarge),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.winatra_team_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(spaceXSmall))
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.winatra_team_members),
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(spaceXSmall))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        TeamMemberAvatar(
-                            initial = "A",
-                            handle = stringResource(Res.string.winatra_member_ahmddzlkrn)
-                        )
-                        TeamMemberAvatar(
-                            initial = "I",
-                            handle = stringResource(Res.string.winatra_member_imamyahyaaaaa)
-                        )
+                Text(text = stringResource(Res.string.winatra_team_title), style = MaterialTheme.typography.titleMedium)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spaceXSmall)) {
+                    WinatraTeam.projectLeaders.forEach { leader ->
+                        Card(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(spaceXSmall),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                TeamMemberAvatar(initial = leader.name.removePrefix("@").first().uppercase(), handle = leader.name)
+                                Text(
+                                    text = stringResource(Res.string.winatra_project_leader),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    textAlign = TextAlign.Center
+                                )
+                                TextButton(onClick = { leader.instagramUrl?.let(onOpenUrl) }) {
+                                    Text(text = stringResource(Res.string.social_instagram_title))
+                                }
+                            }
+                        }
                     }
-                    Spacer(modifier = Modifier.height(spaceXSmall))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TextButton(onClick = { onOpenUrl(Constants.URL_INSTAGRAM) }) {
-                            Image(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(Res.drawable.instagram),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                            )
-                            Spacer(modifier = Modifier.width(spaceXSmall))
-                            Text(text = stringResource(Res.string.social_instagram_title))
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(spaceLarge)) {
+                        Text(text = stringResource(Res.string.winatra_all_team), style = MaterialTheme.typography.titleMedium)
+                        Text(text = stringResource(Res.string.winatra_all_team_description), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.height(spaceXSmall))
+                        WinatraTeam.members.chunked(3).forEach { rowMembers ->
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                rowMembers.forEach { member ->
+                                    Text(
+                                        modifier = Modifier.weight(1f).padding(vertical = spaceXSmall),
+                                        text = member.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
                         }
-                        TextButton(onClick = { onOpenUrl(Constants.URL_GITHUB) }) {
-                            Image(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(Res.drawable.github),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                            )
-                            Spacer(modifier = Modifier.width(spaceXSmall))
-                            Text(text = stringResource(Res.string.social_github_title))
-                        }
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    TextButton(onClick = { onOpenUrl(WinatraTeam.instagramUrl) }) {
+                        Text(text = stringResource(Res.string.social_instagram_title))
+                    }
+                    TextButton(onClick = { onOpenUrl(WinatraTeam.telegramUrl) }) {
+                        Text(text = stringResource(Res.string.winatra_telegram))
+                    }
+                    TextButton(onClick = { onOpenUrl(Constants.URL_GITHUB) }) {
+                        Text(text = stringResource(Res.string.social_github_title))
                     }
                 }
             }
         }
-
         // Additional URMIX links
         items(items = links, key = { link -> link.url }) { link ->
             LinkListItem(

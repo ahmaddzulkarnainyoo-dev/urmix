@@ -29,8 +29,12 @@
     <string name="read_full_license">Baca lisensi</string>
     <string name="faq_description">Jika Anda mengalami kesulitan menggunakan aplikasi, pastikan untuk memeriksa jawaban atas pertanyaan umum ini!</string>
     <string name="winatra_team_title">Tim WINATRA</string>
-    <string name="winatra_team_members">Dikembangkan oleh @ahmddzlkrn dan @imamyahyaaaaa. Ikuti kabar terbaru lewat Instagram resmi WINATRA.</string>
+    <string name="winatra_team_members">Dikembangkan oleh Tim WINATRA, dipimpin oleh @ahmddzlkrn dan @imamyahyaaaaa</string>
     <string name="winatra_team_instagram">Instagram resmi WINATRA</string>
+    <string name="winatra_project_leader">Pemimpin proyek</string>
+    <string name="winatra_all_team">Seluruh tim</string>
+    <string name="winatra_all_team_description">Dikerjakan bersama seluruh tim WINATRA.</string>
+    <string name="winatra_telegram">Grup Telegram</string>
     <string name="winatra_member_ahmddzlkrn">@ahmddzlkrn</string>
     <string name="winatra_member_imamyahyaaaaa">@imamyahyaaaaa</string>
     <string name="social_instagram_title">Instagram</string>
