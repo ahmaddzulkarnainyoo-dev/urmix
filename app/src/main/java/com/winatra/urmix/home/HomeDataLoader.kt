@@ -14,9 +14,9 @@ import com.winatra.urmix.databinding.FragmentHomeBinding
 import com.winatra.urmix.databinding.ItemHomeQuickPlayBinding
 import com.winatra.urmix.local.feed.FeedDatabaseManager
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
+import com.winatra.urmix.util.DisplayMetadata
 import com.winatra.urmix.util.ExtractorHelper
 import com.winatra.urmix.util.NavigationHelper
-import com.winatra.urmix.util.DisplayMetadata
 import com.winatra.urmix.util.image.CoilHelper
 import com.winatra.urmix.util.image.ImageStrategy
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
