@@ -55,7 +55,11 @@ class HomeFragment : Fragment() {
     private var quickPlayLoaded = false
     private var madeForYouLoaded = false
     private val currentStreamListener = PlayerHolder.CurrentStreamListener {
-        activity?.runOnUiThread { updatePlayingAura() }
+        activity?.runOnUiThread {
+            updatePlayingAura()
+            _binding?.homeHeaderWaves?.setPlaying(it != null)
+            _binding?.homeVibeWaves?.setPlaying(it != null)
+        }
     }
 
     override fun onCreateView(
@@ -107,8 +111,14 @@ class HomeFragment : Fragment() {
         }
         setupQuickActions()
         setupSwipeRefresh()
+        binding.homeHeaderWaves.setAnimating(true)
+        binding.homeVibeWaves.setAnimating(true)
+        val hasCurrentStream = PlayerHolder.getInstance().getCurrentStreamUrl() != null
+        binding.homeHeaderWaves.setPlaying(hasCurrentStream)
+        binding.homeVibeWaves.setPlaying(hasCurrentStream)
         ambientAnimator = UrmixMotion.startAmbientBreathing(binding.homeAmbientAura)
         UrmixMotion.attachScrollParallax(binding.homeScroll, binding.homeAmbientAura)
+        UrmixMotion.attachScrollParallax(binding.homeScroll, binding.homeHeaderWaves, 0.5f)
         UrmixMotion.animateSectionEntrance(
             listOf(
                 binding.homeGreeting,

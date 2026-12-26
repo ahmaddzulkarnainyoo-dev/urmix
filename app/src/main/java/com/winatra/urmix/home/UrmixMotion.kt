@@ -106,12 +106,12 @@ object UrmixMotion {
         }
     }
 
-    fun attachScrollParallax(scrollView: NestedScrollView, auraView: View) {
+    fun attachScrollParallax(scrollView: NestedScrollView, auraView: View, factor: Float = 0.25f) {
         scrollView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
             val density = auraView.resources.displayMetrics.density
             val maxFadeDistance = 220f * density
             val progress = (scrollY / maxFadeDistance).coerceIn(0f, 1f)
-            auraView.translationY = -scrollY * 0.25f
+            auraView.translationY = -scrollY * factor
             auraView.alpha = 1f - (progress * 0.75f)
         }
     }

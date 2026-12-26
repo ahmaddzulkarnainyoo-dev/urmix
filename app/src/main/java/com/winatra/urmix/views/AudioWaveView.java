@@ -5,6 +5,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.app.ActivityManager;
 import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -13,20 +16,29 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
-/** Lightweight ambient synthwave lines for the audio-first player. */
+/** Reusable low-cost synthwave layer for the home header, mood cards and player. */
 public final class AudioWaveView extends View {
-    private static final int WAVE_STEPS = 40;
+    private static final int WAVE_STEPS = 48;
     private static final long FRAME_INTERVAL_MS = 33L;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
+    private final boolean reducedDetail;
+    private LinearGradient gradient;
     private boolean animating;
+    private boolean playing = true;
+    private float amplitudeFactor = 1f;
+    private float targetAmplitude = 1f;
+    private long amplitudeTransitionAt;
     private float waveCenterY = -1f;
+    private long startedAt = SystemClock.uptimeMillis();
 
     public AudioWaveView(final Context context, @Nullable final AttributeSet attrs) {
         super(context, attrs);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.5f * getResources().getDisplayMetrics().density);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        reducedDetail = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice();
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
     }
 
     public static boolean areSystemAnimationsEnabled(final Context context) {
@@ -45,7 +57,22 @@ public final class AudioWaveView extends View {
             return;
         }
         animating = effectiveEnabled;
+        if (effectiveEnabled) startedAt = SystemClock.uptimeMillis();
         invalidate();
+    }
+
+    public void setPlaying(final boolean value) {
+        playing = value;
+        targetAmplitude = value ? 1f : .8f;
+        amplitudeTransitionAt = SystemClock.uptimeMillis();
+        invalidate();
+    }
+
+    @Override
+    protected void onSizeChanged(final int width, final int height, final int oldWidth, final int oldHeight) {
+        gradient = new LinearGradient(0f, 0f, Math.max(1, width), 0f,
+                new int[]{0xff3B5BFF, 0xff4FD8E8, 0xff9B6BFF}, null, Shader.TileMode.CLAMP);
+        paint.setShader(gradient);
     }
 
     public void setWaveCenterY(final float centerY) {
@@ -66,13 +93,24 @@ public final class AudioWaveView extends View {
 
         final float baseCenterY = waveCenterY > 0f ? waveCenterY : height * 0.60f;
         final boolean canAnimate = animating && areSystemAnimationsEnabled(getContext());
-        final float time = canAnimate ? SystemClock.uptimeMillis() / 1000f : 0f;
-        drawWave(canvas, width, baseCenterY, height * 0.020f,
-                time * 0.55f, 0x6677D7FF);
-        drawWave(canvas, width, baseCenterY + height * 0.014f, height * 0.026f,
-                time * 0.42f + 1.8f, 0x557B61FF);
-        drawWave(canvas, width, baseCenterY - height * 0.014f, height * 0.015f,
-                time * 0.68f + 3.2f, 0x4489F7FF);
+        final float time = canAnimate ? (SystemClock.uptimeMillis() - startedAt) / 1000f : 0f;
+        final float phase = (float) (time * Math.PI * 2d / 8d);
+        final float transition = Math.min(1f, (SystemClock.uptimeMillis() - amplitudeTransitionAt) / 600f);
+        amplitudeFactor += (targetAmplitude - amplitudeFactor) * transition;
+        final float amplitude = height * 0.20f * amplitudeFactor;
+        paint.setShadowLayer(reducedDetail ? 0f : 5f, 0f, 0f, 0xff4FD8E8);
+        paint.setStrokeWidth(Math.max(1f, height * .012f));
+        drawWave(canvas, width, baseCenterY, amplitude, phase, 0f);
+        drawWave(canvas, width, baseCenterY + height * .04f, amplitude * .78f, phase + 1.7f, .8f);
+        drawWave(canvas, width, baseCenterY - height * .04f, amplitude * .62f, phase + 3.1f, 1.4f);
+        if (!reducedDetail) {
+            paint.setShadowLayer(0f, 0f, 0f, 0);
+            paint.setStrokeWidth(Math.max(.6f, height * .005f));
+            for (int i = 0; i < 7; i++) {
+                drawWave(canvas, width, baseCenterY + (i - 3) * height * .025f,
+                        amplitude * (.30f + i % 3 * .04f), phase + i * .45f, i * .37f);
+            }
+        }
 
         if (canAnimate && getVisibility() == VISIBLE) {
             postInvalidateDelayed(FRAME_INTERVAL_MS);
@@ -80,13 +118,12 @@ public final class AudioWaveView extends View {
     }
 
     private void drawWave(final Canvas canvas, final float width, final float centerY,
-                          final float amplitude, final float phase, final int color) {
-        paint.setColor(color);
+                          final float amplitude, final float phase, final float phaseOffset) {
         path.reset();
         for (int i = 0; i <= WAVE_STEPS; i++) {
             final float x = width * i / WAVE_STEPS;
             final float position = (float) (i * Math.PI * 2 / WAVE_STEPS);
-            final float y = centerY + (float) Math.sin(position + phase) * amplitude
+            final float y = centerY + (float) Math.sin(position + phase + phaseOffset) * amplitude
                     + (float) Math.sin(position * 0.48f - phase * 0.7f) * amplitude * 0.35f;
             if (i == 0) {
                 path.moveTo(x, y);

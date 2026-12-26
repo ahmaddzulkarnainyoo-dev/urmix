@@ -26,6 +26,13 @@
                 android:layout_height="300dp"
                 android:background="@drawable/bg_home_ambient_top" />
 
+            <com.winatra.urmix.views.AudioWaveView
+                android:id="@+id/home_header_waves"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:alpha="0.72"
+                android:importantForAccessibility="no" />
+
         <LinearLayout
             android:id="@+id/home_content_root"
             android:layout_width="match_parent"
@@ -229,6 +236,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
+
+                        <com.winatra.urmix.views.AudioWaveView
+                            android:id="@+id/home_vibe_waves"
+                            android:layout_width="48dp"
+                            android:layout_height="132dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/home_vibe_chill"
