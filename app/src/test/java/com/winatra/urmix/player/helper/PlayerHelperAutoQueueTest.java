@@ -23,6 +23,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class PlayerHelperAutoQueueTest {
+    private static PlayQueueItem queueItem(final String url) {
+        final StreamInfo info = mock(StreamInfo.class);
+        when(info.getUrl()).thenReturn(url);
+        when(info.getStreamType()).thenReturn(StreamType.VIDEO_STREAM);
+        return new PlayQueueItem(info);
+    }
+
     private static StreamInfoItem streamItem(final String url) {
         return new StreamInfoItem(0, url, "Track " + url, StreamType.VIDEO_STREAM);
     }
@@ -70,7 +77,7 @@ public class PlayerHelperAutoQueueTest {
         when(info.getRelatedItems()).thenReturn(related);
 
         final List<PlayQueueItem> existing = List.of(
-                new PlayQueueItem(streamItem("https://example.com/watch?v=existing"))
+                queueItem("https://example.com/watch?v=existing")
         );
 
         final PlayQueue result = PlayerHelper.autoQueueOf(info, existing);
@@ -94,7 +101,7 @@ public class PlayerHelperAutoQueueTest {
         ));
 
         final List<PlayQueueItem> existing = List.of(
-                new PlayQueueItem(streamItem("https://example.com/watch?v=only"))
+                queueItem("https://example.com/watch?v=only")
         );
 
         assertNull(PlayerHelper.autoQueueOf(info, existing));
@@ -129,7 +136,7 @@ public class PlayerHelperAutoQueueTest {
     public void slidingWindowAllowsOldTracksWhileBlockingRecentTracks() {
         final List<PlayQueueItem> existing = new ArrayList<>();
         for (int i = 0; i < 45; i++) {
-            existing.add(new PlayQueueItem(streamItem("https://example.com/watch?v=" + i)));
+            existing.add(queueItem("https://example.com/watch?v=" + i));
         }
 
         final StreamInfo info = mock(StreamInfo.class);
