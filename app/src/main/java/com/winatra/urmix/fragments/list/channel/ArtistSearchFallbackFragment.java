@@ -26,6 +26,7 @@ import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -81,9 +82,8 @@ public class ArtistSearchFallbackFragment extends BaseListInfoFragment<InfoItem,
     private List<String> getContentFilters() {
         try {
             final StreamingService service = NewPipe.getService(serviceId);
-            final List<String> available = service.getSearchQHFactory()
-                    .getAvailableContentFilters();
-            if (available.contains(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
+            final String[] available = service.getSearchQHFactory().getAvailableContentFilter();
+            if (Arrays.asList(available).contains(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
                 return Collections.singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS);
             }
         } catch (final Exception ignored) {

@@ -1550,6 +1550,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
     }
 
+    public boolean isItemsListVisible() {
+        return isQueueVisible;
+    }
+
     private void updateQueuePanelBounds(final boolean queueVisible) {
         final RelativeLayout.LayoutParams panelParams =
                 (RelativeLayout.LayoutParams) binding.itemsListPanel.getLayoutParams();

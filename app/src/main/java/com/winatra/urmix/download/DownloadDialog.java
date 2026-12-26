@@ -358,15 +358,15 @@ public class DownloadDialog extends BottomSheetDialogFragment
         final int checkedId = dialogBinding.videoAudioGroup.getCheckedRadioButtonId();
         if (checkedId == R.id.audio_button
                 && selectedAudioIndex >= 0
-                && selectedAudioIndex < getWrappedAudioStreams().size()) {
+                && selectedAudioIndex < getWrappedAudioStreams().getStreamsList().size()) {
             size = getWrappedAudioStreams().getSizeInBytes(selectedAudioIndex);
         } else if (checkedId == R.id.video_button
                 && selectedVideoIndex >= 0
-                && selectedVideoIndex < wrappedVideoStreams.size()) {
+                && selectedVideoIndex < wrappedVideoStreams.getStreamsList().size()) {
             size = wrappedVideoStreams.getSizeInBytes(selectedVideoIndex);
         } else if (checkedId == R.id.subtitle_button
                 && selectedSubtitleIndex >= 0
-                && selectedSubtitleIndex < wrappedSubtitleStreams.size()) {
+                && selectedSubtitleIndex < wrappedSubtitleStreams.getStreamsList().size()) {
             size = wrappedSubtitleStreams.getSizeInBytes(selectedSubtitleIndex);
         }
         if (size > 0) {
