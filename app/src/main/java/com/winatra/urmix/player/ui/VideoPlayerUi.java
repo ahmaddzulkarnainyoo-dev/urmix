@@ -18,7 +18,6 @@ import static com.winatra.urmix.player.helper.PlayerHelper.retrieveSeekDurationF
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -55,7 +54,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.widget.ImageViewCompat;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -1134,11 +1132,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.shuffleButton.setImageResource(shuffled
                 ? R.drawable.urmix_player_shuffle_active
                 : R.drawable.urmix_player_shuffle);
-        final int tintColor = ContextCompat.getColor(context, shuffled
-                ? R.color.urmix_player_accent
-                : R.color.urmix_player_text_muted);
-        ImageViewCompat.setImageTintList(
-                binding.shuffleButton, ColorStateList.valueOf(tintColor));
+        binding.shuffleButton.setColorFilter(ContextCompat.getColor(context, shuffled
+                ? R.color.urmix_player_accent : R.color.urmix_player_text_muted));
         binding.shuffleButton.setImageAlpha(255);
     }
 
@@ -1147,11 +1142,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         final int resId = active
                 ? R.drawable.urmix_player_repeat_active : R.drawable.urmix_player_repeat;
         binding.repeatButton.setImageResource(resId);
-        final int tintColor = ContextCompat.getColor(context, active
-                ? R.color.urmix_player_accent
-                : R.color.urmix_player_text_muted);
-        ImageViewCompat.setImageTintList(
-                binding.repeatButton, ColorStateList.valueOf(tintColor));
+        binding.repeatButton.setColorFilter(ContextCompat.getColor(context, active
+                ? R.color.urmix_player_accent : R.color.urmix_player_text_muted));
         binding.repeatButton.setImageAlpha(255);
     }
 
@@ -1161,7 +1153,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Other player listeners
     //////////////////////////////////////////////////////////////////////////*/
     //region Other player listeners
-
     @Override
     public void onPlaybackParametersChanged(@NonNull final PlaybackParameters playbackParameters) {
         super.onPlaybackParametersChanged(playbackParameters);
@@ -1180,7 +1171,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Metadata & stream related views
     //////////////////////////////////////////////////////////////////////////*/
     //region Metadata & stream related views
-
     @Override
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
@@ -1284,7 +1274,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Popup menus ("popup" means that they pop up, not that they belong to the popup player)
     //////////////////////////////////////////////////////////////////////////*/
     //region Popup menus ("popup" means that they pop up, not that they belong to the popup player)
-
     private void buildQualityMenu() {
         if (qualityPopupMenu == null) {
             return;
@@ -1562,7 +1551,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Captions (text tracks)
     //////////////////////////////////////////////////////////////////////////*/
     //region Captions (text tracks)
-
     @Override
     public void onTextTracksChanged(@NonNull final Tracks currentTracks) {
         super.onTextTracksChanged(currentTracks);
@@ -1817,7 +1805,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Click listeners
     //////////////////////////////////////////////////////////////////////////*/
     //region Click listeners
-
     /**
      * Create on-click listener which manages the player controls after the view on-click action.
      *
@@ -1931,7 +1918,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // Video size
     //////////////////////////////////////////////////////////////////////////*/
     //region Video size
-
     protected void setResizeMode(@AspectRatioFrameLayout.ResizeMode final int resizeMode) {
         binding.surfaceView.setResizeMode(resizeMode);
         binding.resizeTextView.setText(PlayerHelper.resizeTypeOf(context, resizeMode));
@@ -1957,7 +1943,6 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     // SurfaceHolderCallback helpers
     //////////////////////////////////////////////////////////////////////////*/
     //region SurfaceHolderCallback helpers
-
     /**
      * Connects the video surface to the exo player. This can be called anytime without the risk for
      * issues to occur, since the player will run just fine when no surface is connected. Therefore

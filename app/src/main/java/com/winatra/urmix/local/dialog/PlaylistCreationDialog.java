@@ -92,7 +92,8 @@ public final class PlaylistCreationDialog extends PlaylistDialog {
                                     Snackbar.make(anchor, message, Snackbar.LENGTH_LONG)
                                             .setAction(R.string.undo, v ->
                                                     playlistManager.deletePlaylist(playlistId)
-                                                            .observeOn(AndroidSchedulers.mainThread())
+                                                            .observeOn(
+                                                                    AndroidSchedulers.mainThread())
                                                             .subscribe(() -> { }, err -> { }))
                                             .show();
                                 } else {

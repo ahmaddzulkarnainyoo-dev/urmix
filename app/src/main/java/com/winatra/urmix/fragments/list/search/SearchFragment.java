@@ -437,7 +437,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
         final Integer pos = scrollPosByFilter.get(key);
         final Integer offset = scrollOffsetByFilter.get(key);
-        if (pos != null && searchBinding.itemsList.getLayoutManager() instanceof LinearLayoutManager) {
+        if (pos != null
+                && searchBinding.itemsList.getLayoutManager() instanceof LinearLayoutManager) {
             final LinearLayoutManager lm =
                     (LinearLayoutManager) searchBinding.itemsList.getLayoutManager();
             searchBinding.itemsList.post(() -> lm.scrollToPositionWithOffset(

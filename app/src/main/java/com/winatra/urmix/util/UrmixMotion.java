@@ -23,6 +23,8 @@ public final class UrmixMotion {
 
     /**
      * Returns true when system animator scale is non-zero and animators are enabled.
+     * @param context Context used to read the system animator scale, or null.
+     * @return true when system animations are enabled.
      */
     public static boolean areAnimatorsEnabled(@Nullable final Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O

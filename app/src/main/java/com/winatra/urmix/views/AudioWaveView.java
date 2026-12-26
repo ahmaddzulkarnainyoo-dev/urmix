@@ -39,14 +39,18 @@ public final class AudioWaveView extends View {
         super(context, attrs);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        reducedDetail = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice();
+        reducedDetail = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE))
+                .isLowRamDevice();
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
     }
 
     public static boolean areSystemAnimationsEnabled(final Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            final PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-            if (power != null && power.isPowerSaveMode()) return false;
+            final PowerManager power = (PowerManager) context.getSystemService(
+                    Context.POWER_SERVICE);
+            if (power != null && power.isPowerSaveMode()) {
+                return false;
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return ValueAnimator.areAnimatorsEnabled();
@@ -64,7 +68,9 @@ public final class AudioWaveView extends View {
             return;
         }
         animating = effectiveEnabled;
-        if (effectiveEnabled) startedAt = SystemClock.uptimeMillis();
+        if (effectiveEnabled) {
+            startedAt = SystemClock.uptimeMillis();
+        }
         invalidate();
     }
 
@@ -76,7 +82,8 @@ public final class AudioWaveView extends View {
     }
 
     @Override
-    protected void onSizeChanged(final int width, final int height, final int oldWidth, final int oldHeight) {
+    protected void onSizeChanged(final int width, final int height,
+                                 final int oldWidth, final int oldHeight) {
         gradient = new LinearGradient(0f, 0f, Math.max(1, width), 0f,
                 new int[]{0xff3B5BFF, 0xff4FD8E8, 0xff9B6BFF}, null, Shader.TileMode.CLAMP);
         paint.setShader(gradient);
@@ -103,7 +110,8 @@ public final class AudioWaveView extends View {
                 && areSystemAnimationsEnabled(getContext());
         final float time = canAnimate ? (SystemClock.uptimeMillis() - startedAt) / 1000f : 0f;
         final float phase = (float) (time * Math.PI * 2d / 8d);
-        final float transition = Math.min(1f, (SystemClock.uptimeMillis() - amplitudeTransitionAt) / 600f);
+        final float transition = Math.min(1f,
+                (SystemClock.uptimeMillis() - amplitudeTransitionAt) / 600f);
         amplitudeFactor += (targetAmplitude - amplitudeFactor) * transition;
         final float amplitude = height * 0.20f * amplitudeFactor;
         paint.setShadowLayer(reducedDetail ? 0f : 5f, 0f, 0f, 0xff4FD8E8);
@@ -130,7 +138,9 @@ public final class AudioWaveView extends View {
         super.onVisibilityChanged(changedView, visibility);
         animating = visibility == VISIBLE && requestedAnimating
                 && areSystemAnimationsEnabled(getContext());
-        if (animating) startedAt = SystemClock.uptimeMillis();
+        if (animating) {
+            startedAt = SystemClock.uptimeMillis();
+        }
         invalidate();
     }
 

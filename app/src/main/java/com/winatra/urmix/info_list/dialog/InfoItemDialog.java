@@ -31,7 +31,6 @@ import com.winatra.urmix.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
-import com.winatra.urmix.player.helper.PlayerHolder;
 import com.winatra.urmix.util.StreamTypeUtil;
 import com.winatra.urmix.util.external_communication.KoreUtils;
 import com.winatra.urmix.util.image.CoilHelper;

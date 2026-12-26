@@ -81,7 +81,8 @@ public class ArtistSearchFallbackFragment extends BaseListInfoFragment<InfoItem,
     private List<String> getContentFilters() {
         try {
             final StreamingService service = NewPipe.getService(serviceId);
-            final List<String> available = service.getSearchQHFactory().getAvailableContentFilters();
+            final List<String> available = service.getSearchQHFactory()
+                    .getAvailableContentFilters();
             if (available.contains(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
                 return Collections.singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS);
             }
