@@ -383,8 +383,11 @@ class HomeFragment : Fragment() {
     private fun setupCarousel(list: RecyclerView, adapter: HomeCarouselAdapter) {
         list.layoutManager = LinearLayoutManager(
             requireContext(),
-            if (adapter === trendingAdapter) LinearLayoutManager.VERTICAL
-            else LinearLayoutManager.HORIZONTAL,
+            if (adapter === trendingAdapter) {
+                LinearLayoutManager.VERTICAL
+            } else {
+                LinearLayoutManager.HORIZONTAL
+            },
             false
         )
         list.adapter = adapter
