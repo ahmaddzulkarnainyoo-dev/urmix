@@ -9,6 +9,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.app.ActivityManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.AttributeSet;
@@ -26,6 +27,7 @@ public final class AudioWaveView extends View {
     private final boolean reducedDetail;
     private LinearGradient gradient;
     private boolean animating;
+    private boolean requestedAnimating;
     private boolean playing = true;
     private float amplitudeFactor = 1f;
     private float targetAmplitude = 1f;
@@ -42,6 +44,10 @@ public final class AudioWaveView extends View {
     }
 
     public static boolean areSystemAnimationsEnabled(final Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            final PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (power != null && power.isPowerSaveMode()) return false;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return ValueAnimator.areAnimatorsEnabled();
         }
@@ -52,6 +58,7 @@ public final class AudioWaveView extends View {
     }
 
     public void setAnimating(final boolean enabled) {
+        requestedAnimating = enabled;
         final boolean effectiveEnabled = enabled && areSystemAnimationsEnabled(getContext());
         if (animating == effectiveEnabled) {
             return;
@@ -92,7 +99,8 @@ public final class AudioWaveView extends View {
         }
 
         final float baseCenterY = waveCenterY > 0f ? waveCenterY : height * 0.60f;
-        final boolean canAnimate = animating && areSystemAnimationsEnabled(getContext());
+        final boolean canAnimate = animating && getVisibility() == VISIBLE
+                && areSystemAnimationsEnabled(getContext());
         final float time = canAnimate ? (SystemClock.uptimeMillis() - startedAt) / 1000f : 0f;
         final float phase = (float) (time * Math.PI * 2d / 8d);
         final float transition = Math.min(1f, (SystemClock.uptimeMillis() - amplitudeTransitionAt) / 600f);
@@ -115,6 +123,15 @@ public final class AudioWaveView extends View {
         if (canAnimate && getVisibility() == VISIBLE) {
             postInvalidateDelayed(FRAME_INTERVAL_MS);
         }
+    }
+
+    @Override
+    protected void onVisibilityChanged(final View changedView, final int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        animating = visibility == VISIBLE && requestedAnimating
+                && areSystemAnimationsEnabled(getContext());
+        if (animating) startedAt = SystemClock.uptimeMillis();
+        invalidate();
     }
 
     private void drawWave(final Canvas canvas, final float width, final float centerY,
