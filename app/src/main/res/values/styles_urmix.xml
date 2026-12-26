@@ -11,6 +11,8 @@
         <item name="android:textColor">@color/urmix_text</item>
     </style>
 
+    <style name="UrmixText.TitleMedium" parent="UrmixText.Title" />
+
     <style name="UrmixText.Body">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">@dimen/urmix_text_body</item>
@@ -22,6 +24,8 @@
         <item name="android:textSize">@dimen/urmix_text_body</item>
         <item name="android:textColor">@color/urmix_text_muted</item>
     </style>
+
+    <style name="UrmixText.BodySmall" parent="UrmixText.Caption" />
 
     <style name="UrmixText.Caption">
         <item name="android:fontFamily">sans-serif</item>

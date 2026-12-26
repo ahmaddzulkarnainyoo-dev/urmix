@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="bg_urmix_thumbnail" type="drawable">@drawable/bg_home_thumbnail_rounded</item>
+    <item name="bg_urmix_pill_surface" type="drawable">@drawable/bg_home_pill</item>
+</resources>
