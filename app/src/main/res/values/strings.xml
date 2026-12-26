@@ -1105,4 +1105,16 @@
     <string name="playlist_filter_hint">Search in playlist…</string>
     <string name="playlist_empty_subtitle">Try refreshing or check your connection.</string>
     <string name="channel_no_content">No content available for this channel</string>
+
+    <!-- URMIX Stage 3 Search -->
+    <string name="filter_videos">Videos</string>
+    <string name="search_clear_history">Clear all</string>
+    <string name="search_delete_history_item">Remove from history</string>
+    <string name="search_history_header">Recent searches</string>
+    <string name="search_no_results_hint">Try a different keyword or filter</string>
+    <string name="search_go_to_downloads">Downloads</string>
+    <string name="search_retry">Retry</string>
+    <string name="search_song_type">Song</string>
+    <string name="search_video_type">Video</string>
+    <string name="search_downloaded">Downloaded</string>
 </resources>

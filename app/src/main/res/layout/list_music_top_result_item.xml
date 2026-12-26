@@ -5,43 +5,29 @@
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="12dp"
-    android:layout_marginTop="2dp"
-    android:layout_marginEnd="12dp"
-    android:layout_marginBottom="6dp"
-    android:background="@drawable/bg_music_top_result"
+    android:layout_marginStart="@dimen/urmix_margin"
+    android:layout_marginTop="@dimen/urmix_space_2"
+    android:layout_marginEnd="@dimen/urmix_margin"
+    android:layout_marginBottom="@dimen/urmix_space_2"
+    android:background="@drawable/bg_urmix_card"
     android:clickable="true"
     android:clipToOutline="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:padding="12dp">
+    android:minHeight="112dp"
+    android:padding="@dimen/urmix_margin">
 
-    <com.winatra.urmix.views.NewPipeTextView
-        android:id="@+id/itemTopResultBadge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_music_top_badge"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="2dp"
-        android:text="@string/search_top_result"
-        android:textColor="#93C5FD"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/itemThumbnailView"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_player_artwork"
-        android:clipToOutline="true"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:contentDescription="@string/detail_thumbnail_view_description"
         android:scaleType="centerCrop"
         android:src="@drawable/placeholder_thumbnail_video"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/itemTopResultBadge" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/UrmixThumbnailShape" />
 
     <ImageView
         android:id="@+id/itemNowPlayingIcon"
@@ -49,133 +35,120 @@
         android:layout_height="28dp"
         android:background="@drawable/bg_music_play_pill"
         android:contentDescription="@string/search_now_playing"
-        android:padding="6dp"
-        android:src="@drawable/ic_volume_up"
+        android:padding="5dp"
+        android:src="@drawable/ic_equalizer"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/itemThumbnailView"
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         app:layout_constraintStart_toStartOf="@id/itemThumbnailView"
         app:layout_constraintTop_toTopOf="@id/itemThumbnailView"
-        app:tint="@color/urmix_text_primary"
+        app:tint="@color/urmix_text"
         tools:visibility="visible" />
 
     <com.winatra.urmix.views.NewPipeTextView
-        android:id="@+id/itemVideoTitleView"
-        android:layout_width="0dp"
+        android:id="@+id/itemTopResultBadge"
+        style="@style/UrmixText.Caption"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="@color/urmix_text_primary"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginStart="@dimen/urmix_margin"
+        android:text="@string/search_top_result"
+        android:textColor="@color/urmix_accent_text"
+        app:layout_constraintBottom_toTopOf="@id/itemVideoTitleView"
         app:layout_constraintStart_toEndOf="@id/itemThumbnailView"
-        app:layout_constraintTop_toTopOf="@id/itemThumbnailView"
-        tools:text="Amazing Grace" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
 
     <com.winatra.urmix.views.NewPipeTextView
-        android:id="@+id/itemUploaderView"
+        android:id="@+id/itemVideoTitleView"
+        style="@style/UrmixText.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="@dimen/urmix_margin"
         android:layout_marginTop="2dp"
+        android:layout_marginEnd="@dimen/urmix_space_2"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/urmix_text_secondary"
-        android:textSize="13sp"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:maxLines="2"
+        app:layout_constraintBottom_toTopOf="@id/itemSubtitleRow"
+        app:layout_constraintEnd_toStartOf="@id/itemPlayButton"
         app:layout_constraintStart_toEndOf="@id/itemThumbnailView"
-        app:layout_constraintTop_toBottomOf="@id/itemVideoTitleView"
-        tools:text="Sussan Rich" />
+        app:layout_constraintTop_toBottomOf="@id/itemTopResultBadge"
+        tools:text="Amazing Grace" />
+
+    <LinearLayout
+        android:id="@+id/itemSubtitleRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/urmix_margin"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="@dimen/urmix_space_2"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/itemPlayButton"
+        app:layout_constraintStart_toEndOf="@id/itemThumbnailView"
+        app:layout_constraintTop_toBottomOf="@id/itemVideoTitleView">
+
+        <ImageView
+            android:id="@+id/itemDownloadedIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="@dimen/urmix_space_1"
+            android:contentDescription="@string/search_downloaded"
+            android:src="@drawable/ic_file_download"
+            android:visibility="gone"
+            app:tint="@color/urmix_accent_text"
+            tools:visibility="visible" />
+
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/itemUploaderView"
+            style="@style/UrmixText.BodyMuted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Song · Sussan Rich · 4:10" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/itemPlayButton"
+        android:layout_width="@dimen/urmix_touch_min"
+        android:layout_height="@dimen/urmix_touch_min"
+        android:background="@drawable/bg_urmix_button_primary"
+        android:contentDescription="@string/play"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_play_arrow"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/urmix_text" />
 
     <com.winatra.urmix.views.NewPipeTextView
         android:id="@+id/itemDurationView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/bg_music_duration_chip"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="1dp"
-        android:textColor="@color/urmix_text_secondary"
-        android:textSize="11sp"
-        app:layout_constraintStart_toEndOf="@id/itemThumbnailView"
-        app:layout_constraintTop_toBottomOf="@id/itemUploaderView"
-        tools:text="05:05" />
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.winatra.urmix.views.NewPipeTextView
         android:id="@+id/itemAdditionalDetails"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/urmix_text_secondary"
-        android:textSize="11sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/itemDurationView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/itemDurationView"
-        app:layout_goneMarginStart="14dp"
-        tools:text="2.4M views • 4 years ago" />
-
-    <LinearLayout
-        android:id="@+id/itemPlayButton"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_music_play_pill_ripple"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="18dp"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/itemThumbnailView">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_play_arrow"
-            app:tint="@color/urmix_text_primary" />
-
-        <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="@string/play"
-            android:textColor="@color/urmix_text_primary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/itemMoreButton"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_marginStart="10dp"
-        android:background="@drawable/bg_player_mode_pill_ripple"
-        android:contentDescription="@string/more_options"
-        android:padding="7dp"
-        android:src="@drawable/ic_more_vert"
-        app:layout_constraintBottom_toBottomOf="@id/itemPlayButton"
-        app:layout_constraintStart_toEndOf="@id/itemPlayButton"
-        app:layout_constraintTop_toTopOf="@id/itemPlayButton"
-        app:tint="@color/urmix_text_primary" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.winatra.urmix.views.AnimatedProgressBar
         android:id="@+id/itemProgressView"
         style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="0dp"
-        android:layout_height="3dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="2dp"
         android:progressDrawable="?progress_horizontal_drawable"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/itemPlayButton" />
+        app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
+        app:layout_constraintStart_toStartOf="@id/itemThumbnailView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -31,6 +31,7 @@ class OfflineBannerHelper(
 ) {
     private val messageView: TextView = bannerRoot.findViewById(R.id.offline_banner_message)
     private val retryButton: Button = bannerRoot.findViewById(R.id.offline_banner_retry)
+    private val downloadsButton: Button? = bannerRoot.findViewById(R.id.offline_banner_downloads)
 
     private var retryDisposable: Disposable? = null
 
@@ -58,8 +59,16 @@ class OfflineBannerHelper(
         messageView.text = message
     }
 
+    fun setOnDownloadsClick(onDownloads: Runnable?) {
+        downloadsButton?.isVisible = onDownloads != null
+        downloadsButton?.setOnClickListener(
+            if (onDownloads != null) View.OnClickListener { onDownloads.run() } else null
+        )
+    }
+
     fun dispose() {
         retryButton.setOnClickListener(null)
+        downloadsButton?.setOnClickListener(null)
         retryDisposable?.dispose()
     }
 

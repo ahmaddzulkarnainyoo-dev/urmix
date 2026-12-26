@@ -95,6 +95,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private boolean useTopResultHero = false;
     @Nullable
     private String activeStreamUrl;
+    private java.util.Set<String> downloadedStreamUrls = java.util.Collections.emptySet();
     private boolean showFooter = false;
 
     private ItemViewMode itemMode = ItemViewMode.LIST;
@@ -141,6 +142,16 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             return;
         }
         this.activeStreamUrl = activeStreamUrl;
+        notifyDataSetChanged();
+    }
+
+    public void setDownloadedStreamUrls(@Nullable final java.util.Set<String> urls) {
+        final java.util.Set<String> next =
+                urls == null ? java.util.Collections.emptySet() : urls;
+        if (this.downloadedStreamUrls.equals(next)) {
+            return;
+        }
+        this.downloadedStreamUrls = next;
         notifyDataSetChanged();
     }
 
@@ -372,7 +383,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     // If header is present, offset the items by -1
                     infoItemList.get(hasHeader() ? position - 1 : position), recordManager);
             if (holder instanceof MusicStreamInfoItemHolder) {
-                ((MusicStreamInfoItemHolder) holder).setActiveStreamUrl(activeStreamUrl);
+                final MusicStreamInfoItemHolder musicHolder = (MusicStreamInfoItemHolder) holder;
+                musicHolder.setActiveStreamUrl(activeStreamUrl);
+                musicHolder.setDownloadedStreamUrls(downloadedStreamUrls);
             }
         }
     }

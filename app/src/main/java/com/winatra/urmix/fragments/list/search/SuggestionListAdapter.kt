@@ -38,6 +38,11 @@ class SuggestionListAdapter :
         holder.binding.suggestionInsert.setOnClickListener {
             listener?.onSuggestionItemInserted(currentItem)
         }
+        holder.binding.suggestionDelete.visibility =
+            if (currentItem.fromHistory) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.suggestionDelete.setOnClickListener {
+            listener?.onSuggestionItemDeleted(currentItem)
+        }
     }
 
     interface OnSuggestionItemSelected {
@@ -46,6 +51,8 @@ class SuggestionListAdapter :
         fun onSuggestionItemInserted(item: SuggestionItem)
 
         fun onSuggestionItemLongClick(item: SuggestionItem)
+
+        fun onSuggestionItemDeleted(item: SuggestionItem)
     }
 
     class SuggestionItemHolder(val binding: ItemSearchSuggestionBinding) :

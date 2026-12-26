@@ -34,10 +34,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.TooltipCompat;
-import androidx.collection.SparseArrayCompat;
 import androidx.core.text.HtmlCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
@@ -60,7 +60,6 @@ import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.playlist.PlaylistInfoItem;
 import org.schabi.newpipe.extractor.search.SearchExtractor;
 import org.schabi.newpipe.extractor.search.SearchInfo;
-import org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeSearchQueryHandlerFactory;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory;
 import com.winatra.urmix.fragments.BackPressable;
@@ -77,19 +76,24 @@ import com.winatra.urmix.util.DeviceUtils;
 import com.winatra.urmix.util.ExtractorHelper;
 import com.winatra.urmix.util.KeyboardUtil;
 import com.winatra.urmix.util.NavigationHelper;
-import com.winatra.urmix.util.ServiceHelper;
 import com.winatra.urmix.util.network.NetworkStateObserver;
 import com.winatra.urmix.view.OfflineBannerHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
+import us.shandian.giga.get.FinishedMission;
+import us.shandian.giga.get.sqlite.FinishedMissionStore;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
@@ -168,7 +172,18 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @State
     boolean wasSearchFocused = false;
 
-    private final SparseArrayCompat<String> menuItemToFilterName = new SparseArrayCompat<>();
+    @State
+    HashMap<String, String> queryByFilter = new HashMap<>();
+
+    @State
+    HashMap<String, Integer> scrollPosByFilter = new HashMap<>();
+
+    @State
+    HashMap<String, Integer> scrollOffsetByFilter = new HashMap<>();
+
+    @State
+    String pendingScrollRestoreFilter = null;
+
     private StreamingService service;
     @Nullable
     private Page nextPage;
@@ -304,6 +319,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             musicFilters.put("tracks", R.string.songs);
         }
         addAvailableMusicFilter(musicFilters, availableFilters,
+                YoutubeSearchQueryHandlerFactory.VIDEOS, R.string.filter_videos);
+        addAvailableMusicFilter(musicFilters, availableFilters,
                 "music_albums", R.string.albums);
         addAvailableMusicFilter(musicFilters, availableFilters,
                 "music_artists", R.string.artists);
@@ -358,9 +375,23 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             chip.setChecked(true);
             return;
         }
+        saveFilterState(currentFilter);
         contentFilter = filter.isEmpty() ? new String[0] : new String[]{filter};
         filterItemCheckedId = -1;
         chip.setChecked(true);
+
+        final String restoredQuery = queryByFilter.get(filter);
+        if (restoredQuery != null) {
+            searchString = restoredQuery;
+            if (searchEditText != null) {
+                searchEditText.setText(restoredQuery);
+                searchEditText.setSelection(restoredQuery.length());
+            }
+            pendingScrollRestoreFilter = filter;
+        } else {
+            pendingScrollRestoreFilter = null;
+        }
+
         final boolean hasQuery = !TextUtils.isEmpty(searchString);
         updateMusicSearchVariant(!hasQuery);
         updateMusicFilterChipSelection();
@@ -376,8 +407,39 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (hasQuery) {
             search(searchString, contentFilter, sortFilter);
         }
-        if (activity != null) {
-            activity.invalidateOptionsMenu();
+    }
+
+    private void saveFilterState(@NonNull final String filterKey) {
+        if (!TextUtils.isEmpty(searchString)) {
+            queryByFilter.put(filterKey, searchString);
+        }
+        if (searchBinding != null
+                && searchBinding.itemsList.getLayoutManager() instanceof LinearLayoutManager) {
+            final LinearLayoutManager lm =
+                    (LinearLayoutManager) searchBinding.itemsList.getLayoutManager();
+            final int firstPos = lm.findFirstVisibleItemPosition();
+            if (firstPos != RecyclerView.NO_POSITION) {
+                final View firstChild = lm.findViewByPosition(firstPos);
+                final int offset = firstChild != null ? firstChild.getTop() : 0;
+                scrollPosByFilter.put(filterKey, firstPos);
+                scrollOffsetByFilter.put(filterKey, offset);
+            }
+        }
+    }
+
+    private void restoreFilterScrollIfPending() {
+        final String key = pendingScrollRestoreFilter;
+        pendingScrollRestoreFilter = null;
+        if (key == null || searchBinding == null) {
+            return;
+        }
+        final Integer pos = scrollPosByFilter.get(key);
+        final Integer offset = scrollOffsetByFilter.get(key);
+        if (pos != null && searchBinding.itemsList.getLayoutManager() instanceof LinearLayoutManager) {
+            final LinearLayoutManager lm =
+                    (LinearLayoutManager) searchBinding.itemsList.getLayoutManager();
+            searchBinding.itemsList.post(() -> lm.scrollToPositionWithOffset(
+                    pos, offset != null ? offset : 0));
         }
     }
 
@@ -450,6 +512,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
         super.onResume();
         refreshActiveMusicTrack();
+        refreshDownloadedStreamUrls();
         PlayerHolder.getInstance().addCurrentStreamListener(currentStreamListener);
 
         if (suggestionDisposable == null || suggestionDisposable.isDisposed()) {
@@ -545,6 +608,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         offlineBanner = new OfflineBannerHelper(
                 rootView.findViewById(R.id.offline_banner),
                 () -> search(searchString, contentFilter, sortFilter));
+        offlineBanner.setOnDownloadsClick(() -> NavigationHelper.openDownloads(activity));
         networkObserver = new NetworkStateObserver(
                 requireContext().getApplicationContext(),
                 this::retrySearchOnReconnect);
@@ -552,6 +616,11 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (!networkObserver.isOnline()) {
             offlineBanner.show();
         }
+
+        searchBinding.emptyStateRetry.setOnClickListener(v -> reloadContent());
+        searchBinding.emptyStateDownloads.setOnClickListener(
+                v -> NavigationHelper.openDownloads(activity));
+        searchBinding.searchHistoryClearAll.setOnClickListener(v -> clearAllSearchHistory());
 
         searchBinding.suggestionsList.setAdapter(suggestionListAdapter);
         // animations are just strange and useless, since the suggestions keep changing too much
@@ -602,6 +671,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         searchString = searchEditText != null
                 ? getSearchEditString().trim()
                 : searchString;
+        final String rawFilter = contentFilter.length == 0 ? "" : contentFilter[0];
+        saveFilterState("all".equals(rawFilter) ? "" : rawFilter);
         super.onSaveInstanceState(bundle);
     }
 
@@ -640,65 +711,15 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             supportActionBar.setDisplayHomeAsUpEnabled(true);
         }
 
-        int itemId = 0;
-        boolean isFirstItem = true;
-        final Context c = getContext();
-
         if (service == null) {
             Log.w(TAG, "onCreateOptionsMenu() called with null service");
             updateService();
         }
-
-        for (final String filter : service.getSearchQHFactory().getAvailableContentFilter()) {
-            if (filter.equals(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)) {
-                final MenuItem musicItem = menu.add(2,
-                        itemId++,
-                        0,
-                        "YouTube Music");
-                musicItem.setEnabled(false);
-            } else if (filter.equals(PeertubeSearchQueryHandlerFactory.SEPIA_VIDEOS)) {
-                final MenuItem sepiaItem = menu.add(2,
-                        itemId++,
-                        0,
-                        "Sepia Search");
-                sepiaItem.setEnabled(false);
-            }
-            menuItemToFilterName.put(itemId, filter);
-            final MenuItem item = menu.add(1,
-                    itemId++,
-                    0,
-                    ServiceHelper.getTranslatedFilterString(filter, c));
-            if (Arrays.asList(contentFilter).contains(filter)) {
-                item.setChecked(true);
-                filterItemCheckedId = item.getItemId();
-                isFirstItem = false;
-            } else if (isFirstItem) {
-                item.setChecked(true);
-                filterItemCheckedId = item.getItemId();
-                isFirstItem = false;
-            }
-        }
-        menu.setGroupCheckable(1, true, true);
-
-        restoreFilterChecked(menu, filterItemCheckedId);
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
-        final var filter = Collections.singletonList(menuItemToFilterName.get(item.getItemId()));
-        changeContentFilter(item, filter);
-        return true;
-    }
-
-    private void restoreFilterChecked(final Menu menu, final int itemId) {
-        if (itemId != -1) {
-            final MenuItem item = menu.findItem(itemId);
-            if (item == null) {
-                return;
-            }
-
-            item.setChecked(true);
-        }
+        return super.onOptionsItemSelected(item);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -793,6 +814,13 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             public void onSuggestionItemLongClick(final SuggestionItem item) {
                 if (item.fromHistory) {
                     showDeleteSuggestionDialog(item);
+                }
+            }
+
+            @Override
+            public void onSuggestionItemDeleted(final SuggestionItem item) {
+                if (item.fromHistory) {
+                    deleteHistoryQuery(item.query);
                 }
             }
         });
@@ -915,18 +943,67 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                 .setMessage(R.string.delete_item_search_history)
                 .setCancelable(true)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    final Disposable onDelete = historyRecordManager.deleteSearchHistory(query)
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .subscribe(
-                                    howManyDeleted -> suggestionPublisher
-                                            .onNext(getSearchEditString()),
-                                    throwable -> showSnackBarError(new ErrorInfo(throwable,
-                                            UserAction.DELETE_FROM_HISTORY,
-                                            "Deleting item failed")));
-                    disposables.add(onDelete);
-                })
+                .setPositiveButton(R.string.delete, (dialog, which) -> deleteHistoryQuery(query))
                 .show();
+    }
+
+    private void deleteHistoryQuery(@NonNull final String query) {
+        if (historyRecordManager == null) {
+            return;
+        }
+        final Disposable onDelete = historyRecordManager.deleteSearchHistory(query)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        howManyDeleted -> suggestionPublisher
+                                .onNext(getSearchEditString()),
+                        throwable -> showSnackBarError(new ErrorInfo(throwable,
+                                UserAction.DELETE_FROM_HISTORY,
+                                "Deleting item failed")));
+        disposables.add(onDelete);
+    }
+
+    private void clearAllSearchHistory() {
+        if (historyRecordManager == null) {
+            return;
+        }
+        final Disposable onClear = historyRecordManager.deleteCompleteSearchHistory()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        howManyDeleted -> suggestionPublisher
+                                .onNext(getSearchEditString()),
+                        throwable -> showSnackBarError(new ErrorInfo(throwable,
+                                UserAction.DELETE_FROM_HISTORY,
+                                "Clearing search history failed")));
+        disposables.add(onClear);
+    }
+
+    private void refreshDownloadedStreamUrls() {
+        final Context context = getContext();
+        if (context == null || infoListAdapter == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        disposables.add(Observable.fromCallable(() -> {
+                    final Set<String> urls = new HashSet<>();
+                    try (FinishedMissionStore store = new FinishedMissionStore(appContext)) {
+                        for (final FinishedMission mission : store.loadFinishedMissions()) {
+                            if (!TextUtils.isEmpty(mission.source)) {
+                                urls.add(mission.source);
+                            }
+                        }
+                    }
+                    return urls;
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        urls -> {
+                            if (infoListAdapter != null) {
+                                infoListAdapter.setDownloadedStreamUrls(urls);
+                            }
+                        },
+                        ignored -> {
+                        }));
     }
 
     @Override
@@ -1186,33 +1263,6 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     // Utils
     //////////////////////////////////////////////////////////////////////////*/
 
-    private void changeContentFilter(final MenuItem item, final List<String> theContentFilter) {
-        filterItemCheckedId = item.getItemId();
-        item.setChecked(true);
-
-        if (service != null) {
-            final boolean isNotFiltered = theContentFilter.isEmpty()
-                    || "all".equals(theContentFilter.get(0));
-            if (isNotFiltered) {
-                searchEditText.setHint(
-                        getString(R.string.search_with_service_name,
-                                service.getServiceInfo().getName()));
-            } else {
-                searchEditText.setHint(getString(R.string.search_with_service_name_and_filter,
-                        service.getServiceInfo().getName(),
-                        item.getTitle()));
-            }
-        }
-
-        contentFilter = theContentFilter.toArray(new String[0]);
-        updateMusicSearchVariant();
-        updateMusicFilterChipSelection();
-
-        if (!TextUtils.isEmpty(searchString)) {
-            search(searchString, contentFilter, sortFilter);
-        }
-    }
-
     private void setQuery(final int theServiceId,
                           final String theSearchString,
                           final String[] theContentFilter,
@@ -1239,6 +1289,11 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (DEBUG) {
             Log.d(TAG, "handleSuggestions() called with: suggestions = [" + suggestions + "]");
         }
+        if (searchBinding != null) {
+            final boolean hasHistory = suggestions.stream().anyMatch(item -> item.fromHistory);
+            searchBinding.searchHistoryHeaderRow.setVisibility(
+                    hasHistory ? View.VISIBLE : View.GONE);
+        }
         suggestionListAdapter.submitList(suggestions,
                 () -> {
                     if (searchBinding != null) {
@@ -1256,9 +1311,65 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     //////////////////////////////////////////////////////////////////////////*/
 
     @Override
+    public void showLoading() {
+        super.showLoading();
+        if (searchBinding != null) {
+            searchBinding.loadingProgressBar.setVisibility(View.GONE);
+            searchBinding.searchSkeletonInclude.getRoot().setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
     public void hideLoading() {
+        if (searchBinding != null) {
+            searchBinding.searchSkeletonInclude.getRoot().setVisibility(View.GONE);
+        }
         super.hideLoading();
         showListFooter(false);
+    }
+
+    @Override
+    public void showEmptyState() {
+        if (searchBinding != null) {
+            searchBinding.searchSkeletonInclude.getRoot().setVisibility(View.GONE);
+            final boolean isOffline = networkObserver != null && !networkObserver.isOnline();
+            searchBinding.emptyStateDownloads.setVisibility(isOffline ? View.VISIBLE : View.GONE);
+            populateEmptyStateSuggestions();
+        }
+        super.showEmptyState();
+    }
+
+    private void populateEmptyStateSuggestions() {
+        if (searchBinding == null || getContext() == null) {
+            return;
+        }
+        final var chipGroup = searchBinding.emptyStateSuggestions;
+        chipGroup.removeAllViews();
+        final List<SuggestionItem> currentSuggestions = suggestionListAdapter.getCurrentList();
+        int added = 0;
+        for (final SuggestionItem suggestion : currentSuggestions) {
+            if (TextUtils.isEmpty(suggestion.query)
+                    || suggestion.query.equalsIgnoreCase(searchString)) {
+                continue;
+            }
+            final Chip chip = (Chip) LayoutInflater.from(requireContext())
+                    .inflate(R.layout.chip, chipGroup, false);
+            chip.setText(suggestion.query);
+            chip.setCheckable(false);
+            chip.setOnClickListener(v -> {
+                if (searchEditText != null) {
+                    searchEditText.setText(suggestion.query);
+                    searchEditText.setSelection(suggestion.query.length());
+                }
+                search(suggestion.query, contentFilter, sortFilter);
+            });
+            chipGroup.addView(chip);
+            added++;
+            if (added >= 4) {
+                break;
+            }
+        }
+        chipGroup.setVisibility(added > 0 ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -1332,6 +1443,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
 
         super.handleResult(result);
+        restoreFilterScrollIfPending();
     }
 
     private void handleSearchSuggestion() {
@@ -1442,14 +1554,10 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     public void onSuggestionItemSwiped(@NonNull final RecyclerView.ViewHolder viewHolder) {
         final int position = viewHolder.getBindingAdapterPosition();
+        if (position == RecyclerView.NO_POSITION) {
+            return;
+        }
         final String query = suggestionListAdapter.getCurrentList().get(position).query;
-        final Disposable onDelete = historyRecordManager.deleteSearchHistory(query)
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(
-                        howManyDeleted -> suggestionPublisher
-                                .onNext(getSearchEditString()),
-                        throwable -> showSnackBarError(new ErrorInfo(throwable,
-                                UserAction.DELETE_FROM_HISTORY, "Deleting item failed")));
-        disposables.add(onDelete);
+        deleteHistoryQuery(query);
     }
 }

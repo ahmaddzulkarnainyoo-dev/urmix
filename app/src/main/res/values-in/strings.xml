@@ -1040,4 +1040,16 @@
     <string name="playlist_filter_hint">Cari di dalam playlist…</string>
     <string name="playlist_empty_subtitle">Coba muat ulang atau periksa koneksi Anda.</string>
     <string name="channel_no_content">Belum ada konten yang tersedia untuk kanal ini</string>
+
+    <!-- URMIX Stage 3 Search -->
+    <string name="filter_videos">Video</string>
+    <string name="search_clear_history">Hapus semua</string>
+    <string name="search_delete_history_item">Hapus dari riwayat</string>
+    <string name="search_history_header">Pencarian terakhir</string>
+    <string name="search_no_results_hint">Coba kata kunci atau filter lain</string>
+    <string name="search_go_to_downloads">Unduhan</string>
+    <string name="search_retry">Coba lagi</string>
+    <string name="search_song_type">Lagu</string>
+    <string name="search_video_type">Video</string>
+    <string name="search_downloaded">Terunduh</string>
 </resources>

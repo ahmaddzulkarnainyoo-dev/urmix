@@ -272,6 +272,24 @@ public final class Localization {
     }
 
     /**
+     * Format a duration in seconds using colon separators (e.g. {@code 4:10} or {@code 1:04:10}),
+     * independent of locale-specific time separators such as {@code 04.10}.
+     *
+     * @param duration the duration in seconds
+     * @return formatted duration string with colons
+     */
+    public static String getColonDurationString(final long duration) {
+        final long safe = Math.max(duration, 0);
+        final long hours = safe / 3600;
+        final long minutes = (safe % 3600) / 60;
+        final long seconds = safe % 60;
+        if (hours > 0) {
+            return String.format(java.util.Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
+        }
+        return String.format(java.util.Locale.US, "%d:%02d", minutes, seconds);
+    }
+
+    /**
      * Get a readable text for a duration in the format {@code hours:minutes:seconds+}. If the given
      * duration is incomplete, a plus is appended to the duration string.
      *
