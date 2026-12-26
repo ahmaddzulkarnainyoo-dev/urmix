@@ -56,6 +56,26 @@ public class LocalPlaylistManager {
         )).subscribeOn(Schedulers.io());
     }
 
+    public Maybe<Long> createPlaylistReturningId(final String name,
+                                                 final List<StreamEntity> streams) {
+        if (streams.isEmpty()) {
+            return Maybe.empty();
+        }
+        return Maybe.fromCallable(() -> database.runInTransaction(() -> {
+            final List<Long> streamIds = streamTable.upsertAll(streams);
+            final PlaylistEntity newPlaylist = new PlaylistEntity(name, false,
+                    streamIds.get(0), -1);
+            final long playlistId = playlistTable.insert(newPlaylist);
+            insertJoinEntities(playlistId, streamIds, 0);
+            return playlistId;
+        })).subscribeOn(Schedulers.io());
+    }
+
+    public Completable deletePlaylist(final long playlistId) {
+        return Completable.fromRunnable(() -> playlistTable.deletePlaylist(playlistId))
+                .subscribeOn(Schedulers.io());
+    }
+
     public Maybe<List<Long>> appendToPlaylist(final long playlistId,
                                               final List<StreamEntity> streams) {
         return playlistStreamTable.getMaximumIndexOf(playlistId)

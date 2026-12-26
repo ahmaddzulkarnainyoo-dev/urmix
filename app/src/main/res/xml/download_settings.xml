@@ -79,4 +79,18 @@
         app:singleLineTitle="false"
         app:iconSpaceReserved="false" />
 
+    <PreferenceCategory
+        android:title="@string/download_settings_advanced"
+        app:iconSpaceReserved="false">
+
+        <SeekBarPreference
+            android:defaultValue="3"
+            android:key="@string/default_download_threads"
+            android:max="32"
+            android:title="@string/msg_threads"
+            app:iconSpaceReserved="false"
+            app:min="1"
+            app:showSeekBarValue="true" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

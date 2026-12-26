@@ -1381,15 +1381,15 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         try {
             new InfoItemDialog.Builder(getActivity(), getContext(), this, item, false)
                     .addEnqueueEntriesIfNeeded()
-                    .addEntry(StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND)
                     .addAllEntries(
-                            StreamDialogDefaultEntry.DOWNLOAD,
                             StreamDialogDefaultEntry.APPEND_PLAYLIST,
-                            StreamDialogDefaultEntry.SHARE,
-                            StreamDialogDefaultEntry.OPEN_IN_BROWSER
+                            StreamDialogDefaultEntry.DOWNLOAD,
+                            StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS,
+                            StreamDialogDefaultEntry.SHARE
                     )
+                    .addEntry(StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND)
+                    .addEntry(StreamDialogDefaultEntry.OPEN_IN_BROWSER)
                     .addPlayWithKodiEntryIfNeeded()
-                    .addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS)
                     .create()
                     .show();
         } catch (final IllegalArgumentException e) {

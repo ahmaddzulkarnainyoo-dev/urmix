@@ -1,193 +1,174 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/UrmixSheetContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_download_bottom_sheet"
-    android:orientation="vertical"
-    android:paddingTop="10dp"
-    android:paddingBottom="20dp">
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp">
 
-    <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="14dp"
-        android:background="#33FFFFFF" />
+    <View style="@style/UrmixSheetHandle" />
 
-    <com.winatra.urmix.views.NewPipeTextView
-        android:id="@+id/sheet_title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp"
-        android:textColor="@color/urmix_home_text_title"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="@dimen/urmix_space_2"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/urmix_margin"
+        android:paddingEnd="@dimen/urmix_margin"
+        android:paddingBottom="@dimen/urmix_space_3">
+
+        <ImageView
+            android:id="@+id/sheet_thumbnail"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_urmix_thumbnail"
+            android:clipToOutline="true"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/urmix_space_3"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/sheet_title"
+                style="@style/UrmixText.TitleMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/sheet_artist"
+                style="@style/UrmixText.BodySmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginBottom="6dp"
-        android:background="@color/urmix_home_glass_border" />
+        android:background="@color/urmix_border_subtle" />
 
     <LinearLayout
         android:id="@+id/sheet_play_next"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
-            android:src="@drawable/ic_playlist_play"
-            app:tint="@color/urmix_home_text_title" />
+            android:src="@drawable/ic_playlist_play" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/download_menu_play_next"
-            android:textColor="@color/urmix_home_text_title"
-            android:textSize="15sp" />
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_play_next" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/sheet_enqueue"
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
+
+        <ImageView
+            style="@style/UrmixSheetRowIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_add" />
+
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_enqueue" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/sheet_add_playlist"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
-            android:src="@drawable/ic_playlist_add"
-            app:tint="@color/urmix_home_text_title" />
+            android:src="@drawable/ic_playlist_add" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/download_menu_add_playlist"
-            android:textColor="@color/urmix_home_text_title"
-            android:textSize="15sp" />
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_add_playlist" />
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/sheet_like"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        android:id="@+id/sheet_view_artist"
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:id="@+id/sheet_like_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
-            android:src="@drawable/ic_heart"
-            app:tint="@color/urmix_home_text_title" />
+            android:src="@drawable/ic_person" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:id="@+id/sheet_like_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/download_menu_like"
-            android:textColor="@color/urmix_home_text_title"
-            android:textSize="15sp" />
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_view_artist" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/sheet_share"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
-            android:src="@drawable/ic_share"
-            app:tint="@color/urmix_home_text_title" />
+            android:src="@drawable/ic_share" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/download_menu_share_file"
-            android:textColor="@color/urmix_home_text_title"
-            android:textSize="15sp" />
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_share_file" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/sheet_info"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
-            android:src="@drawable/ic_info_outline"
-            app:tint="@color/urmix_home_text_title" />
+            android:src="@drawable/ic_info_outline" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/download_menu_file_info"
-            android:textColor="@color/urmix_home_text_title"
-            android:textSize="15sp" />
+            style="@style/UrmixSheetRowLabel"
+            android:text="@string/download_menu_file_info" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginVertical="6dp"
-        android:background="@color/urmix_home_glass_border" />
+        android:layout_marginVertical="@dimen/urmix_space_1"
+        android:background="@color/urmix_border_subtle" />
 
     <LinearLayout
         android:id="@+id/sheet_delete"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        style="@style/UrmixSheetRow"
+        android:paddingHorizontal="@dimen/urmix_margin">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            style="@style/UrmixSheetRowIcon"
             android:contentDescription="@null"
             android:src="@drawable/ic_delete"
-            app:tint="#F87171" />
+            app:tint="@color/urmix_danger" />
 
         <com.winatra.urmix.views.NewPipeTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            style="@style/UrmixSheetRowLabel"
             android:text="@string/download_menu_delete_device"
-            android:textColor="#F87171"
-            android:textSize="15sp" />
+            android:textColor="@color/urmix_danger" />
     </LinearLayout>
 </LinearLayout>

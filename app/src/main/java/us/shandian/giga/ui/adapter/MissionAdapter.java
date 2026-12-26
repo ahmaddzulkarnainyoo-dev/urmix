@@ -111,7 +111,9 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
         void onSelectionChanged(int count, long totalBytes, boolean allSelected);
         void onPlayFinishedMission(@NonNull FinishedMission mission, @NonNull List<FinishedMission> visibleFinished);
         void onPlayNextMission(@NonNull FinishedMission mission);
+        void onEnqueueMission(@NonNull FinishedMission mission);
         void onAddToPlaylist(@NonNull Mission mission);
+        void onViewArtist(@NonNull FinishedMission mission);
         void onStateUpdated(int visibleFinishedCount, int totalItemCount, long totalUsedBytes);
     }
 
@@ -730,29 +732,42 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
     }
 
     private void showFinishedItemBottomSheet(@NonNull FinishedMission mission) {
-        BottomSheetDialog dialog = new BottomSheetDialog(mContext);
+        BottomSheetDialog dialog = new BottomSheetDialog(mContext, R.style.UrmixBottomSheetDialogTheme);
         View sheetView = mInflater.inflate(R.layout.download_item_bottom_sheet, null);
         dialog.setContentView(sheetView);
+
+        ImageView thumbView = sheetView.findViewById(R.id.sheet_thumbnail);
+        if (!TextUtils.isEmpty(mission.thumbnailUrl)) {
+            CoilHelper.INSTANCE.loadThumbnail(thumbView, mission.thumbnailUrl);
+        }
 
         TextView titleView = sheetView.findViewById(R.id.sheet_title);
         titleView.setText(getDisplayTitle(mission));
 
+        TextView artistView = sheetView.findViewById(R.id.sheet_artist);
+        if (!TextUtils.isEmpty(mission.uploader)) {
+            artistView.setText(mission.uploader);
+            artistView.setVisibility(View.VISIBLE);
+        } else {
+            artistView.setVisibility(View.GONE);
+        }
+
         View playNext = sheetView.findViewById(R.id.sheet_play_next);
+        View enqueueRow = sheetView.findViewById(R.id.sheet_enqueue);
         View addPlaylist = sheetView.findViewById(R.id.sheet_add_playlist);
-        View likeRow = sheetView.findViewById(R.id.sheet_like);
-        ImageView likeIcon = sheetView.findViewById(R.id.sheet_like_icon);
-        TextView likeText = sheetView.findViewById(R.id.sheet_like_text);
+        View viewArtistRow = sheetView.findViewById(R.id.sheet_view_artist);
         View shareRow = sheetView.findViewById(R.id.sheet_share);
         View infoRow = sheetView.findViewById(R.id.sheet_info);
         View deleteRow = sheetView.findViewById(R.id.sheet_delete);
 
-        String likeKey = getLikeKey(mission);
-        boolean isLiked = mLikedPrefs.getBoolean(likeKey, false);
-        updateLikeRow(likeIcon, likeText, isLiked);
-
         playNext.setOnClickListener(v -> {
             dialog.dismiss();
             if (mCallbacks != null) mCallbacks.onPlayNextMission(mission);
+        });
+
+        enqueueRow.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (mCallbacks != null) mCallbacks.onEnqueueMission(mission);
         });
 
         addPlaylist.setOnClickListener(v -> {
@@ -760,11 +775,14 @@ public class MissionAdapter extends Adapter<ViewHolder> implements Handler.Callb
             if (mCallbacks != null) mCallbacks.onAddToPlaylist(mission);
         });
 
-        likeRow.setOnClickListener(v -> {
-            boolean newLiked = !mLikedPrefs.getBoolean(likeKey, false);
-            mLikedPrefs.edit().putBoolean(likeKey, newLiked).apply();
-            updateLikeRow(likeIcon, likeText, newLiked);
-        });
+        if (TextUtils.isEmpty(mission.source)) {
+            viewArtistRow.setVisibility(View.GONE);
+        } else {
+            viewArtistRow.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (mCallbacks != null) mCallbacks.onViewArtist(mission);
+            });
+        }
 
         shareRow.setOnClickListener(v -> {
             dialog.dismiss();

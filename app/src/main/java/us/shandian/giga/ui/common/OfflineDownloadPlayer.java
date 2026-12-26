@@ -81,6 +81,16 @@ public class OfflineDownloadPlayer {
         mQueue.add(insertIndex, mission);
     }
 
+    public void addToQueue(@NonNull FinishedMission mission) {
+        if (mQueue.isEmpty()) {
+            mQueue.add(mission);
+            mCurrentIndex = 0;
+            startCurrent();
+            return;
+        }
+        mQueue.add(mission);
+    }
+
     public void togglePlayPause() {
         if (mMediaPlayer == null) {
             if (mCurrentIndex >= 0 && mCurrentIndex < mQueue.size()) {

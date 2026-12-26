@@ -1,30 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/UrmixSheetContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_player_more_sheet"
-    android:orientation="vertical"
-    android:paddingTop="10dp">
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp">
 
-    <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/bg_player_sheet_handle" />
+    <View style="@style/UrmixSheetHandle" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/urmix_space_2"
         android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp">
+        android:paddingStart="@dimen/urmix_margin"
+        android:paddingEnd="@dimen/urmix_margin"
+        android:paddingBottom="@dimen/urmix_space_3">
 
         <ImageView
             android:id="@+id/stream_action_thumbnail"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@drawable/bg_player_artwork"
+            android:background="@drawable/bg_urmix_thumbnail"
             android:clipToOutline="true"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
@@ -33,31 +30,33 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="@dimen/urmix_space_3"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <com.winatra.urmix.views.NewPipeTextView
                 android:id="@+id/stream_action_title"
+                style="@style/UrmixText.TitleMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
-                android:textColor="@color/urmix_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:maxLines="2" />
 
             <com.winatra.urmix.views.NewPipeTextView
                 android:id="@+id/stream_action_uploader"
+                style="@style/UrmixText.BodySmall"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/urmix_text_secondary"
-                android:textSize="13sp" />
+                android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/urmix_border_subtle" />
 
     <ScrollView
         android:layout_width="match_parent"

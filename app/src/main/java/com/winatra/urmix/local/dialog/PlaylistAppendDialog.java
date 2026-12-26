@@ -2,6 +2,7 @@ package com.winatra.urmix.local.dialog;
 
 import static com.winatra.urmix.database.playlist.model.PlaylistEntity.DEFAULT_THUMBNAIL_ID;
 
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.winatra.urmix.NewPipeDatabase;
 import com.winatra.urmix.R;
 import com.winatra.urmix.database.playlist.PlaylistDuplicatesEntry;
@@ -146,20 +148,26 @@ public final class PlaylistAppendDialog extends PlaylistDialog {
                                     @NonNull final PlaylistDuplicatesEntry playlist,
                                     @NonNull final List<StreamEntity> streams) {
 
-        final String toastText;
-        if (playlist.getTimesStreamIsContained() > 0) {
-            toastText = getString(R.string.playlist_add_stream_success_duplicate,
-                    playlist.getTimesStreamIsContained());
-        } else {
-            toastText = getString(R.string.playlist_add_stream_success);
-        }
+        final Activity hostActivity = getActivity();
+        final String playlistName = playlist.getOrderingName();
+        final String addedText = getString(R.string.playlist_added_snackbar, playlistName);
+        final String toastText = playlist.getTimesStreamIsContained() > 0
+                ? getString(R.string.playlist_add_stream_success_duplicate,
+                        playlist.getTimesStreamIsContained())
+                : addedText;
 
         final Toast successToast = Toast.makeText(getContext(), toastText, Toast.LENGTH_SHORT);
 
         playlistDisposables.add(manager.appendToPlaylist(playlist.getUid(), streams)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(ignored -> {
-                    successToast.show();
+                    final View anchor = hostActivity != null
+                            ? hostActivity.findViewById(android.R.id.content) : null;
+                    if (anchor != null) {
+                        Snackbar.make(anchor, toastText, Snackbar.LENGTH_SHORT).show();
+                    } else {
+                        successToast.show();
+                    }
 
                     if (playlist.getThumbnailStreamId() != null
                             && playlist.getThumbnailStreamId() == DEFAULT_THUMBNAIL_ID
@@ -168,7 +176,7 @@ public final class PlaylistAppendDialog extends PlaylistDialog {
                                 .changePlaylistThumbnail(playlist.getUid(), streams.get(0).getUid(),
                                         false)
                                 .observeOn(AndroidSchedulers.mainThread())
-                                .subscribe(ignore -> successToast.show()));
+                                .subscribe(ignore -> { }));
                     }
                 }));
 

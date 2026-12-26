@@ -9,19 +9,21 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.RadioGroup;
-import android.widget.SeekBar;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -32,13 +34,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.Toolbar;
 import androidx.collection.SparseArrayCompat;
 import androidx.documentfile.provider.DocumentFile;
-import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 
 import com.evernote.android.state.State;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.snackbar.Snackbar;
 import com.livefront.bridge.Bridge;
 import com.nononsenseapps.filepicker.Utils;
 
@@ -65,12 +67,13 @@ import com.winatra.urmix.util.AudioTrackAdapter.AudioTracksWrapper;
 import com.winatra.urmix.util.FilePickerActivityHelper;
 import com.winatra.urmix.util.FilenameUtils;
 import com.winatra.urmix.util.ListHelper;
+import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.PermissionHelper;
 import com.winatra.urmix.util.SecondaryStreamHelper;
-import com.winatra.urmix.util.SimpleOnSeekBarChangeListener;
 import com.winatra.urmix.util.StreamItemAdapter;
 import com.winatra.urmix.util.StreamItemAdapter.StreamInfoWrapper;
 import com.winatra.urmix.util.ThemeHelper;
+import com.winatra.urmix.util.image.CoilHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -87,8 +90,9 @@ import us.shandian.giga.service.DownloadManager;
 import us.shandian.giga.service.DownloadManagerService;
 import us.shandian.giga.service.DownloadManagerService.DownloadManagerBinder;
 import us.shandian.giga.service.MissionState;
+import us.shandian.giga.util.Utility;
 
-public class DownloadDialog extends DialogFragment
+public class DownloadDialog extends BottomSheetDialogFragment
         implements RadioGroup.OnCheckedChangeListener, AdapterView.OnItemSelectedListener {
     private static final String TAG = "DialogFragment";
     private static final boolean DEBUG = MainActivity.DEBUG;
@@ -113,7 +117,6 @@ public class DownloadDialog extends DialogFragment
     private StoredDirectoryHelper mainStorageAudio = null;
     private StoredDirectoryHelper mainStorageVideo = null;
     private DownloadManager downloadManager = null;
-    private MenuItem okButton = null;
     private Context context = null;
     private boolean askForSavePath;
 
@@ -204,6 +207,8 @@ public class DownloadDialog extends DialogFragment
 
         if (!PermissionHelper.checkStoragePermissions(getActivity(),
                 PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
+            Toast.makeText(getContext(), R.string.download_folder_permission_denied,
+                    Toast.LENGTH_LONG).show();
             dismiss();
             return;
         }
@@ -212,7 +217,6 @@ public class DownloadDialog extends DialogFragment
         // dialog is being dismissed in onViewCreated()
         context = getContext();
 
-        setStyle(STYLE_NO_TITLE, ThemeHelper.getDialogTheme(context));
         Bridge.restoreInstanceState(this, savedInstanceState);
 
         this.audioTrackAdapter = new AudioTrackAdapter(wrappedAudioTracks);
@@ -232,7 +236,9 @@ public class DownloadDialog extends DialogFragment
                 downloadManager = mgr.getDownloadManager();
                 askForSavePath = mgr.askForSavePath();
 
-                okButton.setEnabled(true);
+                if (dialogBinding != null) {
+                    dialogBinding.downloadButton.setEnabled(true);
+                }
 
                 context.unbindService(this);
             }
@@ -242,6 +248,11 @@ public class DownloadDialog extends DialogFragment
                 // nothing to do
             }
         }, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.UrmixBottomSheetDialogTheme;
     }
 
     /**
@@ -298,8 +309,17 @@ public class DownloadDialog extends DialogFragment
             return; // the dialog is being dismissed, see the call to dismiss() in onCreate()
         }
 
-        dialogBinding.fileName.setText(FilenameUtils.createFilename(getContext(),
-                currentInfo.getName()));
+        CoilHelper.INSTANCE.loadThumbnail(
+                dialogBinding.downloadThumbnail, currentInfo.getThumbnails());
+        dialogBinding.downloadTitle.setText(currentInfo.getName());
+        if (!TextUtils.isEmpty(currentInfo.getUploaderName())) {
+            dialogBinding.downloadArtist.setText(currentInfo.getUploaderName());
+            dialogBinding.downloadArtist.setVisibility(View.VISIBLE);
+        } else {
+            dialogBinding.downloadArtist.setVisibility(View.GONE);
+        }
+
+        dialogBinding.fileName.setText(buildDefaultFilename(currentInfo));
         selectedAudioIndex = ListHelper.getDefaultAudioFormat(getContext(),
                 getWrappedAudioStreams().getStreamsList());
 
@@ -310,50 +330,51 @@ public class DownloadDialog extends DialogFragment
         dialogBinding.audioTrackSpinner.setOnItemSelectedListener(this);
         dialogBinding.videoAudioGroup.setOnCheckedChangeListener(this);
 
-        initToolbar(dialogBinding.toolbarLayout.toolbar);
+        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
         setupDownloadOptions();
 
-        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-
-        final int threads = prefs.getInt(getString(R.string.default_download_threads), 3);
-        dialogBinding.threadsCount.setText(String.valueOf(threads));
-        dialogBinding.threads.setProgress(threads - 1);
-        dialogBinding.threads.setOnSeekBarChangeListener(new SimpleOnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(@NonNull final SeekBar seekbar,
-                                          final int progress,
-                                          final boolean fromUser) {
-                final int newProgress = progress + 1;
-                prefs.edit().putInt(getString(R.string.default_download_threads), newProgress)
-                        .apply();
-                dialogBinding.threadsCount.setText(String.valueOf(newProgress));
-            }
-        });
+        dialogBinding.downloadButton.setEnabled(downloadManager != null);
+        dialogBinding.downloadButton.setOnClickListener(v -> prepareSelectedDownload());
+        updateDownloadButtonLabel();
 
         fetchStreamsSize();
     }
 
-    private void initToolbar(final Toolbar toolbar) {
-        if (DEBUG) {
-            Log.d(TAG, "initToolbar() called with: toolbar = [" + toolbar + "]");
+    @NonNull
+    private String buildDefaultFilename(@NonNull final StreamInfo info) {
+        final String title = info.getName() != null ? info.getName().trim() : "";
+        final String artist = info.getUploaderName() != null ? info.getUploaderName().trim() : "";
+        final String raw = !artist.isEmpty() && !title.contains(artist)
+                ? artist + " - " + title
+                : title;
+        return FilenameUtils.createFilename(context, raw);
+    }
+
+    private void updateDownloadButtonLabel() {
+        if (dialogBinding == null || context == null) {
+            return;
         }
-
-        toolbar.setTitle(R.string.download_dialog_title);
-        toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
-        toolbar.inflateMenu(R.menu.dialog_url);
-        toolbar.setNavigationOnClickListener(v -> dismiss());
-        toolbar.setNavigationContentDescription(R.string.cancel);
-
-        okButton = toolbar.getMenu().findItem(R.id.okay);
-        okButton.setEnabled(false); // disable until the download service connection is done
-
-        toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.okay) {
-                prepareSelectedDownload();
-                return true;
-            }
-            return false;
-        });
+        long size = 0;
+        final int checkedId = dialogBinding.videoAudioGroup.getCheckedRadioButtonId();
+        if (checkedId == R.id.audio_button
+                && selectedAudioIndex >= 0
+                && selectedAudioIndex < getWrappedAudioStreams().size()) {
+            size = getWrappedAudioStreams().getSizeInBytes(selectedAudioIndex);
+        } else if (checkedId == R.id.video_button
+                && selectedVideoIndex >= 0
+                && selectedVideoIndex < wrappedVideoStreams.size()) {
+            size = wrappedVideoStreams.getSizeInBytes(selectedVideoIndex);
+        } else if (checkedId == R.id.subtitle_button
+                && selectedSubtitleIndex >= 0
+                && selectedSubtitleIndex < wrappedSubtitleStreams.size()) {
+            size = wrappedSubtitleStreams.getSizeInBytes(selectedSubtitleIndex);
+        }
+        if (size > 0) {
+            dialogBinding.downloadButton.setText(
+                    getString(R.string.download_cta_with_size, Utility.formatBytes(size)));
+        } else {
+            dialogBinding.downloadButton.setText(R.string.download_cta_default);
+        }
     }
 
     @Override
@@ -383,27 +404,33 @@ public class DownloadDialog extends DialogFragment
         disposables.clear();
         disposables.add(StreamInfoWrapper.fetchMoreInfoForWrapper(wrappedVideoStreams)
                 .subscribe(result -> {
-                    if (dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
+                    if (dialogBinding != null
+                            && dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
                             == R.id.video_button) {
                         setupVideoSpinner();
+                        updateDownloadButtonLabel();
                     }
                 }, throwable -> ErrorUtil.showSnackbar(context,
                         new ErrorInfo(throwable, UserAction.DOWNLOAD_OPEN_DIALOG,
                                 "Downloading video stream size", currentInfo))));
         disposables.add(StreamInfoWrapper.fetchMoreInfoForWrapper(getWrappedAudioStreams())
                 .subscribe(result -> {
-                    if (dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
+                    if (dialogBinding != null
+                            && dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
                             == R.id.audio_button) {
                         setupAudioSpinner();
+                        updateDownloadButtonLabel();
                     }
                 }, throwable -> ErrorUtil.showSnackbar(context,
                         new ErrorInfo(throwable, UserAction.DOWNLOAD_OPEN_DIALOG,
                                 "Downloading audio stream size", currentInfo))));
         disposables.add(StreamInfoWrapper.fetchMoreInfoForWrapper(wrappedSubtitleStreams)
                 .subscribe(result -> {
-                    if (dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
+                    if (dialogBinding != null
+                            && dialogBinding.videoAudioGroup.getCheckedRadioButtonId()
                             == R.id.subtitle_button) {
                         setupSubtitleSpinner();
+                        updateDownloadButtonLabel();
                     }
                 }, throwable -> ErrorUtil.showSnackbar(context,
                         new ErrorInfo(throwable, UserAction.DOWNLOAD_OPEN_DIALOG,
@@ -518,6 +545,8 @@ public class DownloadDialog extends DialogFragment
                                                  final String key,
                                                  final String tag) {
         if (result.getResultCode() != Activity.RESULT_OK) {
+            Toast.makeText(context, R.string.download_folder_permission_denied,
+                    Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -556,18 +585,27 @@ public class DownloadDialog extends DialogFragment
             Log.d(TAG, "onCheckedChanged() called with: "
                     + "group = [" + group + "], checkedId = [" + checkedId + "]");
         }
-        boolean flag = true;
 
         if (checkedId == R.id.audio_button) {
             setupAudioSpinner();
+            if (prefs != null) {
+                prefs.edit().putString(getString(R.string.last_used_download_type),
+                        getString(R.string.last_download_type_audio_key)).apply();
+            }
         } else if (checkedId == R.id.video_button) {
             setupVideoSpinner();
+            if (prefs != null) {
+                prefs.edit().putString(getString(R.string.last_used_download_type),
+                        getString(R.string.last_download_type_video_key)).apply();
+            }
         } else if (checkedId == R.id.subtitle_button) {
             setupSubtitleSpinner();
-            flag = false;
+            if (prefs != null) {
+                prefs.edit().putString(getString(R.string.last_used_download_type),
+                        getString(R.string.last_download_type_subtitle_key)).apply();
+            }
         }
-
-        dialogBinding.threads.setEnabled(flag);
+        updateDownloadButtonLabel();
     }
 
     @Override
@@ -602,10 +640,11 @@ public class DownloadDialog extends DialogFragment
         } else if (parentId == R.id.audio_stream_spinner) {
             selectedAudioIndex = position;
         }
+        updateDownloadButtonLabel();
     }
 
     private void onItemSelectedSetFileName() {
-        final String fileName = FilenameUtils.createFilename(getContext(), currentInfo.getName());
+        final String fileName = buildDefaultFilename(currentInfo);
         final String prevFileName = Optional.ofNullable(dialogBinding.fileName.getText())
                 .map(Object::toString)
                 .orElse("");
@@ -658,8 +697,11 @@ public class DownloadDialog extends DialogFragment
                 ? View.VISIBLE : View.GONE);
 
         prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        final String defaultMedia = prefs.getString(getString(R.string.last_used_download_type),
-                getString(R.string.last_download_type_video_key));
+        final String fallbackMedia = isAudioStreamsAvailable
+                ? getString(R.string.last_download_type_audio_key)
+                : getString(R.string.last_download_type_video_key);
+        final String defaultMedia = prefs.getString(
+                getString(R.string.last_used_download_type), fallbackMedia);
 
         if (isVideoStreamsAvailable
                 && (defaultMedia.equals(getString(R.string.last_download_type_video_key)))) {
@@ -733,11 +775,13 @@ public class DownloadDialog extends DialogFragment
         final String str = Objects.requireNonNull(dialogBinding.fileName.getText()).toString()
                 .trim();
 
-        return FilenameUtils.createFilename(context, str.isEmpty() ? currentInfo.getName() : str);
+        return str.isEmpty()
+                ? buildDefaultFilename(currentInfo)
+                : FilenameUtils.createFilename(context, str);
     }
 
     private void showFailedDialog(@StringRes final int msg) {
-        new AlertDialog.Builder(context)
+        new AlertDialog.Builder(context, ThemeHelper.getDialogTheme(context))
                 .setTitle(R.string.general_error)
                 .setMessage(msg)
                 .setNegativeButton(getString(R.string.ok), null)
@@ -857,12 +901,47 @@ public class DownloadDialog extends DialogFragment
         }
 
         // check for existing file with the same name
+        if (isUsingCellularData()) {
+            final String sizeText = size > 0 ? Utility.formatBytes(size) : "";
+            new AlertDialog.Builder(context, ThemeHelper.getDialogTheme(context))
+                    .setTitle(R.string.download_cellular_title)
+                    .setMessage(getString(R.string.download_cellular_message, sizeText))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.download_cellular_continue, (d, w) -> {
+                        checkSelectedDownload(mainStorage, mainStorage.findFile(filenameTmp),
+                                filenameTmp, mimeTmp);
+                        prefs.edit().putString(getString(R.string.last_used_download_type),
+                                selectedMediaType).apply();
+                    })
+                    .show();
+            return;
+        }
+
         checkSelectedDownload(mainStorage, mainStorage.findFile(filenameTmp), filenameTmp,
                 mimeTmp);
 
         // remember the last media type downloaded by the user
         prefs.edit().putString(getString(R.string.last_used_download_type), selectedMediaType)
                 .apply();
+    }
+
+    private boolean isUsingCellularData() {
+        if (context == null) {
+            return false;
+        }
+        final ConnectivityManager cm = (ConnectivityManager) context.getSystemService(
+                Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return false;
+        }
+        final Network network = cm.getActiveNetwork();
+        if (network == null) {
+            return false;
+        }
+        final NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+        return caps != null
+                && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
     }
 
     private void checkSelectedDownload(final StoredDirectoryHelper mainStorage,
@@ -947,7 +1026,8 @@ public class DownloadDialog extends DialogFragment
                 return; // unreachable
         }
 
-        final AlertDialog.Builder askDialog = new AlertDialog.Builder(context)
+        final AlertDialog.Builder askDialog = new AlertDialog.Builder(
+                context, ThemeHelper.getDialogTheme(context))
                 .setTitle(R.string.download_dialog_title)
                 .setMessage(msgBody)
                 .setNegativeButton(R.string.cancel, null);
@@ -1036,7 +1116,9 @@ public class DownloadDialog extends DialogFragment
         final Stream selectedStream;
         Stream secondaryStream = null;
         final char kind;
-        int threads = dialogBinding.threads.getProgress() + 1;
+        int threads = prefs != null
+                ? prefs.getInt(getString(R.string.default_download_threads), 3)
+                : 3;
         final String[] urls;
         final List<MissionRecoveryInfo> recoveryInfo;
         String psName = null;
@@ -1119,8 +1201,19 @@ public class DownloadDialog extends DialogFragment
         DownloadManagerService.startMission(context, urls, storage, kind, threads,
                 currentInfo, psName, psArgs, nearLength, new ArrayList<>(recoveryInfo));
 
-        Toast.makeText(context, getString(R.string.download_has_started),
-                Toast.LENGTH_SHORT).show();
+        final Activity hostActivity = getActivity();
+        if (hostActivity != null) {
+            final View anchor = hostActivity.findViewById(android.R.id.content);
+            if (anchor != null) {
+                Snackbar.make(anchor, R.string.download_started_snackbar, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.download_view_action,
+                                v -> NavigationHelper.openDownloads(hostActivity))
+                        .show();
+            } else {
+                Toast.makeText(context, getString(R.string.download_has_started),
+                        Toast.LENGTH_SHORT).show();
+            }
+        }
 
         dismiss();
     }

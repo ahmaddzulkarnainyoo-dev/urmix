@@ -1052,4 +1052,21 @@
     <string name="search_song_type">Lagu</string>
     <string name="search_video_type">Video</string>
     <string name="search_downloaded">Terunduh</string>
+
+    <!-- URMIX Stage 4 Action Sheet, Download, Playlist -->
+    <string name="download_cta_with_size">Unduh · %s</string>
+    <string name="download_cta_default">Unduh</string>
+    <string name="download_started_snackbar">Unduhan dimulai</string>
+    <string name="download_view_action">Lihat</string>
+    <string name="download_cellular_title">Unduh lewat data seluler?</string>
+    <string name="download_cellular_message">Anda sedang menggunakan data seluler (%s). Lanjutkan mengunduh?</string>
+    <string name="download_cellular_continue">Lanjutkan</string>
+    <string name="download_folder_permission_denied">Izin folder unduhan ditolak. Pilih folder lain atau izinkan akses.</string>
+    <string name="download_settings_advanced">Lanjutan</string>
+    <string name="download_threads_summary">%d thread per unduhan</string>
+    <string name="download_menu_enqueue">Tambah ke antrean</string>
+    <string name="download_menu_view_artist">Lihat artis</string>
+    <string name="download_added_to_queue">Ditambahkan ke antrean</string>
+    <string name="playlist_new_action">+ Playlist baru</string>
+    <string name="playlist_added_snackbar">Ditambahkan ke %s</string>
 </resources>

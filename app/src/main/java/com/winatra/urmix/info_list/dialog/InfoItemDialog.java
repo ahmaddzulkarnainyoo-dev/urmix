@@ -350,14 +350,8 @@ public final class InfoItemDialog {
          * @return the current {@link Builder} instance
          */
         public Builder addEnqueueEntriesIfNeeded() {
-            final PlayerHolder holder = PlayerHolder.getInstance();
-            if (holder.isPlayQueueReady()) {
-                addEntry(StreamDialogDefaultEntry.ENQUEUE);
-
-                if (holder.getQueuePosition() < holder.getQueueSize() - 1) {
-                    addEntry(StreamDialogDefaultEntry.ENQUEUE_NEXT);
-                }
-            }
+            addEntry(StreamDialogDefaultEntry.ENQUEUE_NEXT);
+            addEntry(StreamDialogDefaultEntry.ENQUEUE);
             return this;
         }
 
@@ -420,14 +414,14 @@ public final class InfoItemDialog {
          */
         public Builder addDefaultEndEntries() {
             addAllEntries(
-                    StreamDialogDefaultEntry.DOWNLOAD,
                     StreamDialogDefaultEntry.APPEND_PLAYLIST,
+                    StreamDialogDefaultEntry.DOWNLOAD,
+                    StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS,
                     StreamDialogDefaultEntry.SHARE,
                     StreamDialogDefaultEntry.OPEN_IN_BROWSER
             );
             addPlayWithKodiEntryIfNeeded();
             addMarkAsWatchedEntryIfNeeded();
-            addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS);
             return this;
         }
 

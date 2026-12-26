@@ -1117,4 +1117,21 @@
     <string name="search_song_type">Song</string>
     <string name="search_video_type">Video</string>
     <string name="search_downloaded">Downloaded</string>
+
+    <!-- URMIX Stage 4 Action Sheet, Download, Playlist -->
+    <string name="download_cta_with_size">Download · %s</string>
+    <string name="download_cta_default">Download</string>
+    <string name="download_started_snackbar">Download started</string>
+    <string name="download_view_action">View</string>
+    <string name="download_cellular_title">Download over mobile data?</string>
+    <string name="download_cellular_message">You are currently on mobile data (%s). Continue downloading?</string>
+    <string name="download_cellular_continue">Continue</string>
+    <string name="download_folder_permission_denied">Folder permission was denied. Please choose a download folder or grant access.</string>
+    <string name="download_settings_advanced">Advanced</string>
+    <string name="download_threads_summary">%d threads per download</string>
+    <string name="download_menu_enqueue">Add to queue</string>
+    <string name="download_menu_view_artist">View artist</string>
+    <string name="download_added_to_queue">Added to queue</string>
+    <string name="playlist_new_action">+ New playlist</string>
+    <string name="playlist_added_snackbar">Added to %s</string>
 </resources>

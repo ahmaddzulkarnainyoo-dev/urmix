@@ -44,6 +44,7 @@ import com.winatra.urmix.streams.io.NoFileManagerSafeGuard;
 import com.winatra.urmix.streams.io.StoredFileHelper;
 import com.winatra.urmix.util.FilePickerActivityHelper;
 import com.winatra.urmix.util.NavigationHelper;
+import com.winatra.urmix.util.SparseItemUtil;
 import com.winatra.urmix.util.image.CoilHelper;
 
 import org.schabi.newpipe.extractor.NewPipe;
@@ -493,6 +494,35 @@ public class MissionsFragment extends Fragment implements
     public void onPlayNextMission(@NonNull FinishedMission mission) {
         mOfflinePlayer.addNext(mission);
         Toast.makeText(mContext, R.string.download_added_play_next, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onEnqueueMission(@NonNull FinishedMission mission) {
+        mOfflinePlayer.addToQueue(mission);
+        Toast.makeText(mContext, R.string.download_added_to_queue, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onViewArtist(@NonNull FinishedMission mission) {
+        if (TextUtils.isEmpty(mission.source)) {
+            return;
+        }
+        try {
+            int serviceId = NewPipe.getServiceByUrl(mission.source).getServiceId();
+            SparseItemUtil.fetchStreamInfoAndSaveToDatabase(
+                    requireContext(), serviceId, mission.source, info -> {
+                        if (!isAdded()) return;
+                        if (!TextUtils.isEmpty(info.getUploaderUrl())) {
+                            NavigationHelper.openChannelFragment(
+                                    getParentFragmentManager(),
+                                    info.getServiceId(),
+                                    info.getUploaderUrl(),
+                                    info.getUploaderName());
+                        }
+                    });
+        } catch (Exception ignored) {
+            Toast.makeText(mContext, R.string.general_error, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
