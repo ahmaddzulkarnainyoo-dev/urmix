@@ -70,7 +70,12 @@ object CoilHelper {
         images: List<Image>,
         @DrawableRes placeholderResId: Int
     ) {
-        loadImageDefault(target, images, placeholderResId)
+        val url = if (ImageStrategy.shouldLoadImages()) {
+            ImageStrategy.choosePreferredImage(images, PreferredImageQuality.HIGH)
+        } else {
+            null
+        }
+        loadImageDefault(target, url, placeholderResId)
     }
 
     fun loadScaledDownThumbnail(

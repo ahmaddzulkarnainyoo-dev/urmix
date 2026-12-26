@@ -90,6 +90,7 @@ import com.winatra.urmix.util.DeviceUtils;
 import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.external_communication.KoreUtils;
 import com.winatra.urmix.util.external_communication.ShareUtils;
+import com.winatra.urmix.views.AudioWaveView;
 
 import java.util.Collections;
 import java.util.List;
@@ -549,7 +550,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private void updateAudioAmbientMotion(final boolean audioFirst) {
         binding.audioWaveView.setVisibility(
                 audioFirst && audioAmbientMotionEnabled ? View.VISIBLE : View.GONE);
-        if (!audioFirst || !audioAmbientMotionEnabled || !player.isPlaying()) {
+        if (!audioFirst || !audioAmbientMotionEnabled || !player.isPlaying()
+                || !AudioWaveView.areSystemAnimationsEnabled(context)) {
             stopAudioAmbientMotion();
             return;
         }
@@ -1298,6 +1300,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
 
         binding.albumArtFull.animate().cancel();
+        if (!AudioWaveView.areSystemAnimationsEnabled(context)) {
+            binding.albumArtFull.setAlpha(1f);
+            binding.albumArtFull.setScaleX(1f);
+            binding.albumArtFull.setScaleY(1f);
+            return;
+        }
         binding.albumArtFull.setAlpha(0.72f);
         binding.albumArtFull.setScaleX(0.96f);
         binding.albumArtFull.setScaleY(0.96f);
