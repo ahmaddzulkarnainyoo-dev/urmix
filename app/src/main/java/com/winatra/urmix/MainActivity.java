@@ -209,6 +209,17 @@ public class MainActivity extends AppCompatActivity {
         if (DeviceUtils.isTv(this)) {
             FocusOverlayView.setupFocusObserver(this);
         }
+        if (getSupportFragmentManager().findFragmentById(R.id.fragment_player_holder) == null) {
+            final BottomSheetBehavior<FragmentContainerView> playerSheetBehavior =
+                    BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder);
+            playerSheetBehavior.setPeekHeight(0);
+            playerSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+            mainBinding.fragmentHolder.setPadding(
+                    mainBinding.fragmentHolder.getPaddingLeft(),
+                    mainBinding.fragmentHolder.getPaddingTop(),
+                    mainBinding.fragmentHolder.getPaddingRight(),
+                    0);
+        }
         openMiniPlayerUponPlayerStarted();
 
         if (PermissionHelper.checkPostNotificationsPermission(this,

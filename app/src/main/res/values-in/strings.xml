@@ -1039,4 +1039,5 @@
     <string name="playlist_shuffle_play">Acak</string>
     <string name="playlist_filter_hint">Cari di dalam playlist…</string>
     <string name="playlist_empty_subtitle">Coba muat ulang atau periksa koneksi Anda.</string>
+    <string name="channel_no_content">Belum ada konten yang tersedia untuk kanal ini</string>
 </resources>

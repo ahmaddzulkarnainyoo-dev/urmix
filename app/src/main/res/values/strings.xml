@@ -1104,4 +1104,5 @@
     <string name="playlist_shuffle_play">Shuffle</string>
     <string name="playlist_filter_hint">Search in playlist…</string>
     <string name="playlist_empty_subtitle">Try refreshing or check your connection.</string>
+    <string name="channel_no_content">No content available for this channel</string>
 </resources>

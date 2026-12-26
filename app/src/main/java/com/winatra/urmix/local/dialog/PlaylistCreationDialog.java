@@ -3,11 +3,13 @@ package com.winatra.urmix.local.dialog;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.LayoutInflater;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog.Builder;
+import androidx.appcompat.view.ContextThemeWrapper;
 
 import com.winatra.urmix.NewPipeDatabase;
 import com.winatra.urmix.R;
@@ -45,14 +47,13 @@ public final class PlaylistCreationDialog extends PlaylistDialog {
             return super.onCreateDialog(savedInstanceState);
         }
 
-        final DialogEditTextBinding dialogBinding =
-                DialogEditTextBinding.inflate(getLayoutInflater());
-        dialogBinding.getRoot().getContext().setTheme(ThemeHelper.getDialogTheme(requireContext()));
+        final int dialogTheme = ThemeHelper.getDialogTheme(requireContext());
+        final DialogEditTextBinding dialogBinding = DialogEditTextBinding.inflate(
+                LayoutInflater.from(new ContextThemeWrapper(requireContext(), dialogTheme)));
         dialogBinding.dialogEditText.setHint(R.string.name);
         dialogBinding.dialogEditText.setInputType(InputType.TYPE_CLASS_TEXT);
 
-        final Builder dialogBuilder = new Builder(requireContext(),
-                ThemeHelper.getDialogTheme(requireContext()))
+        final Builder dialogBuilder = new Builder(requireContext(), dialogTheme)
                 .setTitle(R.string.create_playlist)
                 .setView(dialogBinding.getRoot())
                 .setCancelable(true)

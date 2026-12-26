@@ -486,19 +486,23 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
                             context.getString(ChannelTabHelper.getTranslationKey(tab)));
                 }
             }
-
-            if (ChannelTabHelper.showChannelTab(
-                    context, preferences, R.string.show_channel_tabs_about)) {
-                tabAdapter.addFragment(
-                        new ChannelAboutFragment(currentInfo),
-                        context.getString(R.string.channel_tab_about));
-            }
         }
 
         tabAdapter.notifyDataSetUpdate();
 
         for (int i = 0; i < tabAdapter.getCount(); i++) {
             binding.tabLayout.getTabAt(i).setText(tabAdapter.getItemTitle(i));
+        }
+
+        if (currentInfo != null && !channelContentNotSupported) {
+            final boolean hasTabs = tabAdapter.getCount() > 0;
+            binding.tabLayout.setVisibility(hasTabs ? View.VISIBLE : View.GONE);
+            binding.viewPager.setVisibility(hasTabs ? View.VISIBLE : View.GONE);
+            binding.emptyStateView.setVisibility(hasTabs ? View.GONE : View.VISIBLE);
+            binding.errorContentNotSupported.setVisibility(hasTabs ? View.GONE : View.VISIBLE);
+            if (!hasTabs) {
+                binding.errorContentNotSupported.setText(R.string.channel_no_content);
+            }
         }
 
         // Restore previously selected tab
