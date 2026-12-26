@@ -792,7 +792,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     private void showAudioMoreMenu() {
         getParentActivity().ifPresent(activity -> {
-            final BottomSheetDialog dialog = new BottomSheetDialog(activity);
+            final BottomSheetDialog dialog = new BottomSheetDialog(
+                    activity, R.style.UrmixBottomSheetDialogTheme);
             final View sheet = activity.getLayoutInflater()
                     .inflate(R.layout.player_more_sheet, null, false);
             final View chapters = sheet.findViewById(R.id.playerMoreChapters);

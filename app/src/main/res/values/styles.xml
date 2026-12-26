@@ -104,12 +104,22 @@
         <item name="windowBackground">@color/light_dialog_background_color</item>
     </style>
 
+    <style name="UrmixDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/urmix_drawer_accent</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
     <style name="DarkDialogTheme" parent="Theme.AppCompat.DayNight.Dialog">
-        <item name="colorPrimary">@color/urmix_primary_background</item>
-        <item name="colorPrimaryDark">@color/urmix_primary_background</item>
-        <item name="colorAccent">@color/urmix_accent</item>
-        <item name="android:windowBackground">@color/dark_dialog_background_color</item>
-        <item name="windowBackground">@color/dark_dialog_background_color</item>
+        <item name="colorPrimary">@color/urmix_drawer_accent</item>
+        <item name="colorPrimaryDark">@color/urmix_player_bg</item>
+        <item name="colorAccent">@color/urmix_drawer_accent</item>
+        <item name="android:windowBackground">@color/urmix_player_sheet</item>
+        <item name="windowBackground">@color/urmix_player_sheet</item>
+        <item name="android:textColorPrimary">@color/urmix_player_text</item>
+        <item name="android:textColorSecondary">@color/urmix_player_text_muted</item>
+        <item name="buttonBarPositiveButtonStyle">@style/UrmixDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/UrmixDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/UrmixDialogButton</item>
     </style>
 
     <style name="LightDialogMinWidthTheme" parent="Theme.AppCompat.DayNight.Dialog.MinWidth">
@@ -121,11 +131,16 @@
     </style>
 
     <style name="DarkDialogMinWidthTheme" parent="Theme.AppCompat.DayNight.Dialog.MinWidth">
-        <item name="colorPrimary">@color/urmix_primary_background</item>
-        <item name="colorPrimaryDark">@color/urmix_primary_background</item>
-        <item name="colorAccent">@color/urmix_accent</item>
-        <item name="android:windowBackground">@color/dark_dialog_background_color</item>
-        <item name="windowBackground">@color/dark_dialog_background_color</item>
+        <item name="colorPrimary">@color/urmix_drawer_accent</item>
+        <item name="colorPrimaryDark">@color/urmix_player_bg</item>
+        <item name="colorAccent">@color/urmix_drawer_accent</item>
+        <item name="android:windowBackground">@color/urmix_player_sheet</item>
+        <item name="windowBackground">@color/urmix_player_sheet</item>
+        <item name="android:textColorPrimary">@color/urmix_player_text</item>
+        <item name="android:textColorSecondary">@color/urmix_player_text_muted</item>
+        <item name="buttonBarPositiveButtonStyle">@style/UrmixDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/UrmixDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/UrmixDialogButton</item>
     </style>
 
     <!-- Settings -->
@@ -172,9 +187,13 @@
 
     <style name="UrmixBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/UrmixBottomSheetStyle</item>
+        <item name="colorPrimary">@color/urmix_player_accent</item>
+        <item name="colorAccent">@color/urmix_drawer_accent</item>
+        <item name="android:textColorPrimary">@color/urmix_player_text</item>
+        <item name="android:textColorSecondary">@color/urmix_player_text_muted</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/urmix_player_surface</item>
+        <item name="android:navigationBarColor">@color/urmix_player_sheet</item>
     </style>
 
 </resources>

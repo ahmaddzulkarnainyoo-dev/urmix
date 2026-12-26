@@ -303,7 +303,7 @@
     <string name="playback_speed_control">Kontrol Kecepatan Pemutaran</string>
     <string name="playback_tempo">Tempo</string>
     <string name="playback_pitch">Nada</string>
-    <string name="unhook_checkbox">Batalkan tautan (dapat menyebabkan distorsi)</string>
+    <string name="unhook_checkbox">Pisah nada</string>
     <string name="channels">Channel</string>
     <string name="playlists">Daftar Putar</string>
     <string name="tracks">Trek</string>
@@ -311,7 +311,7 @@
     <string name="privacy_policy_title">Kebijakan Privasi URMIX</string>
     <string name="privacy_policy_encouragement">URMIX menghormati privasi Anda. Kebijakan privasi URMIX menjelaskan data yang dikirim dan disimpan saat Anda mengirim laporan kerusakan.</string>
     <string name="read_privacy_policy">Baca kebijakan privasi</string>
-    <string name="skip_silence_checkbox">Percepat saat diam</string>
+    <string name="skip_silence_checkbox">Lewati hening</string>
     <string name="playback_step">Langkah</string>
     <string name="playback_reset">Atur ulang</string>
     <string name="start_accept_privacy_policy">Agar sesuai dengan Regulasi Perlindungan Data Umum Eropa (GDPR), dengan ini kami mengingatkan Anda untuk membaca kebijakan privasi URMIX dengan saksama.
@@ -957,12 +957,25 @@
     <string name="player_mode_video">Video</string>
     <string name="player_utility_queue">Antrean</string>
     <string name="player_utility_lyrics">Lirik</string>
-    <string name="player_utility_save">Simpan</string>
+    <string name="player_utility_save">Tambah</string>
     <string name="save_queue">Simpan antrean</string>
     <string name="queue_count_duration">%1$d lagu • %2$s / %3$s</string>
     <string name="queue_item_removed">Dihapus dari antrean</string>
+    <string name="apply">Terapkan</string>
+    <string name="playback_advanced">Lanjutan</string>
     <string name="player_lyrics_empty">Lirik belum tersedia untuk lagu ini.</string>
-    <string name="player_speed_menu">Kecepatan putar</string>
+    <string name="player_speed_menu">Kecepatan</string>
+    <string name="player_more_options">Opsi pemutaran</string>
+    <string name="player_ambient_motion">Gerakan latar</string>
+    <string name="sleep_timer">Timer tidur</string>
+    <string name="sleep_timer_minutes">%1$d menit</string>
+    <string name="sleep_timer_after_track">Setelah lagu ini</string>
+    <string name="sleep_timer_cancel">Batalkan timer</string>
+    <string name="sleep_timer_active">Timer aktif — sisa %1$s</string>
+    <string name="sleep_timer_active_after_track">Timer aktif — berhenti setelah lagu ini</string>
+    <string name="sleep_timer_started">Pemutaran berhenti dalam %1$s</string>
+    <string name="sleep_timer_after_track_started">Pemutaran berhenti setelah lagu ini</string>
+    <string name="sleep_timer_cancelled">Timer tidur dibatalkan</string>
 
     <!-- URMIX Sidebar -->
     <string name="drawer_source_prefix">Sumber: %1$s</string>

@@ -1063,10 +1063,12 @@
     <string name="player_mode_video">Video</string>
     <string name="player_utility_queue">Queue</string>
     <string name="player_utility_lyrics">Lyrics</string>
-    <string name="player_utility_save">Save</string>
+    <string name="player_utility_save">Add</string>
     <string name="save_queue">Save queue</string>
     <string name="queue_count_duration">%1$d tracks • %2$s / %3$s</string>
     <string name="queue_item_removed">Removed from queue</string>
+    <string name="apply">Apply</string>
+    <string name="playback_advanced">Advanced</string>
     <string name="player_ambient_motion">Soft ambient motion</string>
     <string name="player_more_options">Playback options</string>
     <string name="sleep_timer">Sleep timer</string>

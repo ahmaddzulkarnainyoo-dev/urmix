@@ -4,13 +4,15 @@ import static com.winatra.urmix.ktx.ViewUtils.animateRotation;
 import static com.winatra.urmix.player.Player.DEBUG;
 import static com.winatra.urmix.util.ThemeHelper.resolveDrawable;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -18,12 +20,15 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
-import androidx.fragment.app.DialogFragment;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import com.evernote.android.state.State;
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.livefront.bridge.Bridge;
 
 import com.winatra.urmix.R;
@@ -39,7 +44,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
 
-public class PlaybackParameterDialog extends DialogFragment {
+public class PlaybackParameterDialog extends BottomSheetDialogFragment {
     private static final String TAG = "PlaybackParameterDialog";
 
     // Minimum allowable range in ExoPlayer
@@ -138,35 +143,36 @@ public class PlaybackParameterDialog extends DialogFragment {
     }
 
     /*//////////////////////////////////////////////////////////////////////////
-    // Dialog
+    // Dialog / BottomSheet
     //////////////////////////////////////////////////////////////////////////*/
 
-    @NonNull
     @Override
-    public Dialog onCreateDialog(@Nullable final Bundle savedInstanceState) {
+    public int getTheme() {
+        return R.style.UrmixBottomSheetDialogTheme;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull final LayoutInflater inflater,
+                             @Nullable final ViewGroup container,
+                             @Nullable final Bundle savedInstanceState) {
         Bridge.restoreInstanceState(this, savedInstanceState);
 
-        binding = DialogPlaybackParameterBinding.inflate(getLayoutInflater());
+        binding = DialogPlaybackParameterBinding.inflate(inflater, container, false);
         initUI();
 
-        final AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(requireActivity())
-                .setView(binding.getRoot())
-                .setCancelable(true)
-                .setNegativeButton(R.string.cancel, (dialogInterface, i) -> {
-                    setAndUpdateTempo(initialTempo);
-                    setAndUpdatePitch(initialPitchPercent);
-                    setAndUpdateSkipSilence(initialSkipSilence);
-                    updateCallback();
-                })
-                .setNeutralButton(R.string.playback_reset, (dialogInterface, i) -> {
-                    setAndUpdateTempo(DEFAULT_TEMPO);
-                    setAndUpdatePitch(DEFAULT_PITCH_PERCENT);
-                    setAndUpdateSkipSilence(DEFAULT_SKIP_SILENCE);
-                    updateCallback();
-                })
-                .setPositiveButton(R.string.ok, (dialogInterface, i) -> updateCallback());
-
-        return dialogBuilder.create();
+        final View root = binding.getRoot();
+        final int baseBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            final Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                    view.getPaddingRight(), baseBottom + systemBars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+        return root;
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -174,6 +180,43 @@ public class PlaybackParameterDialog extends DialogFragment {
     //////////////////////////////////////////////////////////////////////////*/
 
     private void initUI() {
+        // Speed preset chips
+        setupSpeedChips();
+
+        // Collapsible Advanced section (collapsed by default)
+        binding.advancedSection.setVisibility(View.GONE);
+        binding.advancedToggleRow.setOnClickListener(v -> {
+            final boolean expanding = binding.advancedSection.getVisibility() != View.VISIBLE;
+            binding.advancedSection.setVisibility(expanding ? View.VISIBLE : View.GONE);
+            animateRotation(binding.advancedChevron,
+                    VideoPlayerUi.DEFAULT_CONTROLS_DURATION,
+                    expanding ? 180 : 0);
+        });
+
+        // Bottom actions
+        final GradientDrawable applyBg = new GradientDrawable();
+        applyBg.setShape(GradientDrawable.RECTANGLE);
+        applyBg.setCornerRadius(12 * getResources().getDisplayMetrics().density);
+        applyBg.setColor(ContextCompat.getColor(requireContext(), R.color.urmix_player_accent));
+        binding.applyButton.setBackground(applyBg);
+        binding.applyButton.setOnClickListener(v -> {
+            updateCallback();
+            dismiss();
+        });
+        binding.cancelButton.setOnClickListener(v -> {
+            setAndUpdateTempo(initialTempo);
+            setAndUpdatePitch(initialPitchPercent);
+            setAndUpdateSkipSilence(initialSkipSilence);
+            updateCallback();
+            dismiss();
+        });
+        binding.resetButton.setOnClickListener(v -> {
+            setAndUpdateTempo(DEFAULT_TEMPO);
+            setAndUpdatePitch(DEFAULT_PITCH_PERCENT);
+            setAndUpdateSkipSilence(DEFAULT_SKIP_SILENCE);
+            updateCallback();
+        });
+
         // Tempo
         setText(binding.tempoMinimumText, PlayerHelper::formatSpeed, MIN_PITCH_OR_SPEED);
         setText(binding.tempoMaximumText, PlayerHelper::formatSpeed, MAX_PITCH_OR_SPEED);
@@ -524,11 +567,50 @@ public class PlaybackParameterDialog extends DialogFragment {
         setAndUpdatePitch(newValue);
     }
 
+    private Map<Double, TextView> getSpeedChipMappings() {
+        return Map.of(
+                0.50, binding.speedChip05,
+                0.75, binding.speedChip075,
+                1.00, binding.speedChip10,
+                1.25, binding.speedChip125,
+                1.50, binding.speedChip15,
+                2.00, binding.speedChip20
+        );
+    }
+
+    private void setupSpeedChips() {
+        getSpeedChipMappings().forEach((speed, chip) -> chip.setOnClickListener(v -> {
+            onTempoSliderUpdated(speed);
+            updateCallback();
+        }));
+        updateSpeedChipSelection();
+    }
+
+    private void updateSpeedChipSelection() {
+        final float density = getResources().getDisplayMetrics().density;
+        final int activeBg = ContextCompat.getColor(requireContext(), R.color.urmix_player_accent);
+        final int inactiveBg = 0x1A9BA6BF;
+        final int activeText = ContextCompat.getColor(requireContext(), R.color.urmix_player_text);
+        final int inactiveText = ContextCompat.getColor(
+                requireContext(), R.color.urmix_player_text_muted);
+
+        getSpeedChipMappings().forEach((speed, chip) -> {
+            final boolean selected = Math.abs(this.tempo - speed) < 0.02;
+            final GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.RECTANGLE);
+            bg.setCornerRadius(20 * density);
+            bg.setColor(selected ? activeBg : inactiveBg);
+            chip.setBackground(bg);
+            chip.setTextColor(selected ? activeText : inactiveText);
+        });
+    }
+
     private void setAndUpdateTempo(final double newTempo) {
         this.tempo = MathUtils.clamp(newTempo, MIN_PITCH_OR_SPEED, MAX_PITCH_OR_SPEED);
 
         binding.tempoSeekbar.setProgress(QUADRATIC_STRATEGY.progressOf(tempo));
         setText(binding.tempoCurrentText, PlayerHelper::formatSpeed, tempo);
+        updateSpeedChipSelection();
     }
 
     private void setAndUpdatePitch(final double newPitch) {

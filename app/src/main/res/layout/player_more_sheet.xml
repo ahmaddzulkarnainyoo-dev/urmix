@@ -22,7 +22,7 @@
         android:paddingEnd="24dp"
         android:paddingBottom="10dp"
         android:text="@string/player_more_options"
-        android:textColor="@color/urmix_text_primary"
+        android:textColor="@color/urmix_player_text"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -56,14 +56,14 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/playerMoreShare"
+        android:id="@+id/playerMoreSleepTimer"
         style="@style/PlayerMoreSheetRow">
         <ImageView
             style="@style/PlayerMoreSheetIcon"
-            android:src="@drawable/ic_share" />
+            android:src="@drawable/ic_watch_later" />
         <com.winatra.urmix.views.NewPipeTextView
             style="@style/PlayerMoreSheetLabel"
-            android:text="@string/share" />
+            android:text="@string/sleep_timer" />
     </LinearLayout>
 
     <LinearLayout
@@ -87,6 +87,17 @@
         android:background="@color/urmix_card_border" />
 
     <LinearLayout
+        android:id="@+id/playerMoreShare"
+        style="@style/PlayerMoreSheetRow">
+        <ImageView
+            style="@style/PlayerMoreSheetIcon"
+            android:src="@drawable/ic_share" />
+        <com.winatra.urmix.views.NewPipeTextView
+            style="@style/PlayerMoreSheetLabel"
+            android:text="@string/share" />
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/playerMoreOpenBrowser"
         style="@style/PlayerMoreSheetRow">
         <ImageView
@@ -95,17 +106,6 @@
         <com.winatra.urmix.views.NewPipeTextView
             style="@style/PlayerMoreSheetLabel"
             android:text="@string/open_in_browser" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/playerMoreSleepTimer"
-        style="@style/PlayerMoreSheetRow">
-        <ImageView
-            style="@style/PlayerMoreSheetIcon"
-            android:src="@drawable/ic_watch_later" />
-        <com.winatra.urmix.views.NewPipeTextView
-            style="@style/PlayerMoreSheetLabel"
-            android:text="@string/sleep_timer" />
     </LinearLayout>
 
     <LinearLayout

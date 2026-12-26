@@ -1,526 +1,717 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clickable="false"
-    android:paddingStart="6dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="6dp">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_player_more_sheet"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
 
-    <RelativeLayout
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_player_sheet_handle" />
+
+    <com.winatra.urmix.views.NewPipeTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbarAlwaysDrawVerticalTrack="true"
-        android:scrollbars="vertical">
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
+        android:text="@string/player_speed_menu"
+        android:textColor="@color/urmix_player_text"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
-        <!-- START HERE -->
-        <com.winatra.urmix.views.NewPipeTextView
-            android:id="@+id/tempoControlText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_centerHorizontal="true"
-            android:gravity="center"
-            android:text="@string/playback_tempo"
-            android:textColor="?attr/colorAccent"
-            android:textStyle="bold" />
-
-        <RelativeLayout
-            android:id="@+id/tempoControl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/tempoControlText"
-            android:layout_marginTop="1dp"
-            android:orientation="horizontal">
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/tempoStepDown"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="--%"
-                android:textColor="?attr/colorAccent"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText"
-                tools:text="-5%" />
-
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="4dp"
-                android:layout_marginRight="4dp"
-                android:layout_toStartOf="@id/tempoStepUp"
-                android:layout_toEndOf="@id/tempoStepDown"
-                android:orientation="horizontal">
-
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/tempoMinimumText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_marginStart="4dp"
-                    android:gravity="center"
-                    android:text="-.--x"
-                    android:textColor="?attr/colorAccent"
-                    tools:ignore="HardcodedText"
-                    tools:text="1.00x" />
-
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/tempoCurrentText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_centerHorizontal="true"
-                    android:gravity="center"
-                    android:text="---%"
-                    android:textColor="?attr/colorAccent"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText"
-                    tools:text="100%" />
-
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/tempoMaximumText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_marginEnd="4dp"
-                    android:gravity="center"
-                    android:text="---%"
-                    android:textColor="?attr/colorAccent"
-                    tools:ignore="HardcodedText"
-                    tools:text="300%" />
-
-                <androidx.appcompat.widget.AppCompatSeekBar
-                    android:id="@+id/tempoSeekbar"
-                    style="@style/Widget.AppCompat.SeekBar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@id/tempoCurrentText"
-                    android:paddingBottom="2dp"
-                    tools:progress="50" />
-            </RelativeLayout>
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/tempoStepUp"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:layout_marginEnd="4dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="+-%"
-                android:textColor="?attr/colorAccent"
-                android:textStyle="bold"
-                tools:ignore="HardcodedText"
-                tools:text="+5%" />
-        </RelativeLayout>
-
-        <View
-            android:id="@+id/separatorPitch"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@id/tempoControl"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="5dp"
-            android:background="?attr/separator_color" />
-
-        <com.winatra.urmix.views.NewPipeTextView
-            android:id="@+id/pitchControlText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/separatorPitch"
-            android:layout_centerHorizontal="true"
-            android:gravity="center"
-            android:text="@string/playback_pitch"
-            android:textColor="?attr/colorAccent"
-            android:textStyle="bold" />
-
-        <ImageView
-            android:id="@+id/pitchToogleControlModes"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_below="@id/separatorPitch"
-            android:layout_alignParentEnd="true"
-            android:clickable="true"
-            android:focusable="true"
-            android:src="@drawable/ic_expand_more"
-            tools:ignore="ContentDescription" />
+    <!-- Speed preset chips: 0.5 / 0.75 / 1 / 1.25 / 1.5 / 2x -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/pitchControlModeTabs"
-            android:layout_width="match_parent"
-            android:layout_height="22dp"
-            android:layout_below="@id/pitchControlText"
-            android:layout_marginStart="22dp"
-            android:layout_marginEnd="22dp"
+            android:id="@+id/speedChipRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp">
 
             <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/pitchControlModePercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
+                android:id="@+id/speedChip05"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="@string/percent"
-                android:textColor="?attr/colorAccent" />
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="0,5x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
 
             <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/pitchControlModeSemitone"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
+                android:id="@+id/speedChip075"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="@string/semitone"
-                android:textColor="?attr/colorAccent" />
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="0,75x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
 
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/speedChip10"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="1x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/speedChip125"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="1,25x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/speedChip15"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="1,5x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/speedChip20"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="2x"
+                android:textColor="@color/urmix_player_text"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
         </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Collapsible "Lanjutan" section (collapsed by default) -->
+    <LinearLayout
+        android:id="@+id/advancedToggleRow"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.winatra.urmix.views.NewPipeTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/playback_advanced"
+            android:textColor="@color/urmix_player_text_muted"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/advancedChevron"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_expand_more"
+            app:tint="@color/urmix_player_text_muted"
+            tools:ignore="ContentDescription" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/advancedSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        tools:visibility="visible">
 
         <RelativeLayout
-            android:id="@+id/pitchControlContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/pitchControlModeTabs"
-            android:layout_marginTop="1dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/tempoControlText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_centerHorizontal="true"
+                android:gravity="center"
+                android:text="@string/playback_tempo"
+                android:textColor="@color/urmix_player_text"
+                android:textStyle="bold" />
 
             <RelativeLayout
-                android:id="@+id/pitchPercentControl"
+                android:id="@+id/tempoControl"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/tempoControlText"
+                android:layout_marginTop="4dp"
                 android:orientation="horizontal">
 
                 <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/pitchPercentStepDown"
+                    android:id="@+id/tempoStepDown"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:minWidth="40dp"
+                    android:minHeight="36dp"
                     android:text="--%"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="@color/urmix_drawer_accent"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText"
-                    tools:text="-5%" />
+                    tools:text="-25%" />
 
                 <RelativeLayout
-                    android:id="@+id/pitchPercentDisplay"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="4dp"
-                    android:layout_marginRight="4dp"
-                    android:layout_toStartOf="@+id/pitchPercentStepUp"
-                    android:layout_toEndOf="@+id/pitchPercentStepDown"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_toStartOf="@id/tempoStepUp"
+                    android:layout_toEndOf="@id/tempoStepDown">
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchPercentMinimumText"
+                        android:id="@+id/tempoMinimumText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_marginStart="4dp"
-                        android:gravity="center"
-                        android:text="---%"
-                        android:textColor="?attr/colorAccent"
+                        android:text="-.--x"
+                        android:textColor="@color/urmix_player_text_muted"
+                        android:textSize="12sp"
                         tools:ignore="HardcodedText"
-                        tools:text="25%" />
+                        tools:text="0.10x" />
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchPercentCurrentText"
+                        android:id="@+id/tempoCurrentText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_centerHorizontal="true"
-                        android:gravity="center"
                         android:text="---%"
-                        android:textColor="?attr/colorAccent"
+                        android:textColor="@color/urmix_drawer_accent"
                         android:textStyle="bold"
                         tools:ignore="HardcodedText"
-                        tools:text="100%" />
+                        tools:text="1.00x" />
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchPercentMaximumText"
+                        android:id="@+id/tempoMaximumText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_marginEnd="4dp"
-                        android:gravity="center"
                         android:text="---%"
-                        android:textColor="?attr/colorAccent"
+                        android:textColor="@color/urmix_player_text_muted"
+                        android:textSize="12sp"
                         tools:ignore="HardcodedText"
-                        tools:text="300%" />
+                        tools:text="3.00x" />
 
                     <androidx.appcompat.widget.AppCompatSeekBar
-                        android:id="@+id/pitchPercentSeekbar"
+                        android:id="@+id/tempoSeekbar"
                         style="@style/Widget.AppCompat.SeekBar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_below="@+id/pitchPercentCurrentText"
+                        android:layout_below="@id/tempoCurrentText"
                         android:paddingBottom="2dp"
                         tools:progress="50" />
                 </RelativeLayout>
 
                 <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/pitchPercentStepUp"
+                    android:id="@+id/tempoStepUp"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:layout_marginEnd="4dp"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
+                    android:minWidth="40dp"
+                    android:minHeight="36dp"
                     android:text="+-%"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="@color/urmix_drawer_accent"
                     android:textStyle="bold"
                     tools:ignore="HardcodedText"
-                    tools:text="+5%" />
+                    tools:text="+25%" />
             </RelativeLayout>
 
-            <RelativeLayout
-                android:id="@+id/pitchSemitoneControl"
+            <View
+                android:id="@+id/separatorPitch"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="1dp"
+                android:layout_below="@id/tempoControl"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/urmix_card_border" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/pitchControlText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/separatorPitch"
+                android:layout_centerHorizontal="true"
+                android:gravity="center"
+                android:text="@string/playback_pitch"
+                android:textColor="@color/urmix_player_text"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/pitchToogleControlModes"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_below="@id/separatorPitch"
+                android:layout_alignParentEnd="true"
+                android:clickable="true"
+                android:focusable="true"
+                android:src="@drawable/ic_expand_more"
+                app:tint="@color/urmix_player_text_muted"
+                tools:ignore="ContentDescription" />
+
+            <LinearLayout
+                android:id="@+id/pitchControlModeTabs"
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layout_below="@id/pitchControlText"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="22dp"
                 android:orientation="horizontal"
-                tools:visibility="gone">
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/pitchSemitoneStepDown"
-                    android:layout_width="24dp"
+                    android:id="@+id/pitchControlModePercent"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:text="♭"
-                    android:textColor="?attr/colorAccent"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
+                    android:text="@string/percent"
+                    android:textColor="@color/urmix_drawer_accent" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/pitchControlModeSemitone"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/semitone"
+                    android:textColor="@color/urmix_drawer_accent" />
+            </LinearLayout>
+
+            <RelativeLayout
+                android:id="@+id/pitchControlContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/pitchControlModeTabs"
+                android:layout_marginTop="4dp">
 
                 <RelativeLayout
-                    android:id="@+id/pitchSemitoneDisplay"
+                    android:id="@+id/pitchPercentControl"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="4dp"
-                    android:layout_marginRight="4dp"
-                    android:layout_toStartOf="@+id/pitchSemitoneStepUp"
-                    android:layout_toEndOf="@+id/pitchSemitoneStepDown"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchSemitoneMinimumText"
+                        android:id="@+id/pitchPercentStepDown"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
-                        android:layout_marginStart="4dp"
+                        android:layout_centerVertical="true"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:text="-12"
-                        android:textColor="?attr/colorAccent"
-                        tools:ignore="HardcodedText" />
-
-                    <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchSemitoneCurrentText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerHorizontal="true"
-                        android:gravity="center"
-                        android:textColor="?attr/colorAccent"
+                        android:minWidth="40dp"
+                        android:minHeight="36dp"
+                        android:text="--%"
+                        android:textColor="@color/urmix_drawer_accent"
                         android:textStyle="bold"
-                        tools:text="0"
-                        tools:ignore="RelativeOverlap" />
+                        tools:ignore="HardcodedText"
+                        tools:text="-25%" />
+
+                    <RelativeLayout
+                        android:id="@+id/pitchPercentDisplay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_toStartOf="@+id/pitchPercentStepUp"
+                        android:layout_toEndOf="@+id/pitchPercentStepDown">
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchPercentMinimumText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_marginStart="4dp"
+                            android:text="---%"
+                            android:textColor="@color/urmix_player_text_muted"
+                            android:textSize="12sp"
+                            tools:ignore="HardcodedText"
+                            tools:text="10%" />
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchPercentCurrentText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerHorizontal="true"
+                            android:text="---%"
+                            android:textColor="@color/urmix_drawer_accent"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText"
+                            tools:text="100%" />
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchPercentMaximumText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_marginEnd="4dp"
+                            android:text="---%"
+                            android:textColor="@color/urmix_player_text_muted"
+                            android:textSize="12sp"
+                            tools:ignore="HardcodedText"
+                            tools:text="300%" />
+
+                        <androidx.appcompat.widget.AppCompatSeekBar
+                            android:id="@+id/pitchPercentSeekbar"
+                            style="@style/Widget.AppCompat.SeekBar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/pitchPercentCurrentText"
+                            android:paddingBottom="2dp"
+                            tools:progress="50" />
+                    </RelativeLayout>
 
                     <com.winatra.urmix.views.NewPipeTextView
-                        android:id="@+id/pitchSemitoneMaximumText"
+                        android:id="@+id/pitchPercentStepUp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginEnd="4dp"
+                        android:layout_centerVertical="true"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:text="+12"
-                        android:textColor="?attr/colorAccent"
-                        tools:ignore="HardcodedText" />
-
-                    <androidx.appcompat.widget.AppCompatSeekBar
-                        android:id="@+id/pitchSemitoneSeekbar"
-                        style="@style/Widget.AppCompat.SeekBar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/pitchSemitoneCurrentText"
-                        android:max="24"
-                        android:paddingBottom="2dp"
-                        android:progress="12" />
+                        android:minWidth="40dp"
+                        android:minHeight="36dp"
+                        android:text="+-%"
+                        android:textColor="@color/urmix_drawer_accent"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText"
+                        tools:text="+25%" />
                 </RelativeLayout>
 
-                <com.winatra.urmix.views.NewPipeTextView
-                    android:id="@+id/pitchSemitoneStepUp"
-                    android:layout_width="24dp"
-                    android:layout_height="match_parent"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="4dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="♯"
-                    android:textColor="?attr/colorAccent"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText" />
+                <RelativeLayout
+                    android:id="@+id/pitchSemitoneControl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:visibility="gone">
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/pitchSemitoneStepDown"
+                        android:layout_width="32dp"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="♭"
+                        android:textColor="@color/urmix_drawer_accent"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <RelativeLayout
+                        android:id="@+id/pitchSemitoneDisplay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_toStartOf="@+id/pitchSemitoneStepUp"
+                        android:layout_toEndOf="@+id/pitchSemitoneStepDown">
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchSemitoneMinimumText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_marginStart="4dp"
+                            android:text="-12"
+                            android:textColor="@color/urmix_player_text_muted"
+                            android:textSize="12sp"
+                            tools:ignore="HardcodedText" />
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchSemitoneCurrentText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerHorizontal="true"
+                            android:textColor="@color/urmix_drawer_accent"
+                            android:textStyle="bold"
+                            tools:ignore="RelativeOverlap"
+                            tools:text="0" />
+
+                        <com.winatra.urmix.views.NewPipeTextView
+                            android:id="@+id/pitchSemitoneMaximumText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_marginEnd="4dp"
+                            android:text="+12"
+                            android:textColor="@color/urmix_player_text_muted"
+                            android:textSize="12sp"
+                            tools:ignore="HardcodedText" />
+
+                        <androidx.appcompat.widget.AppCompatSeekBar
+                            android:id="@+id/pitchSemitoneSeekbar"
+                            style="@style/Widget.AppCompat.SeekBar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/pitchSemitoneCurrentText"
+                            android:max="24"
+                            android:paddingBottom="2dp"
+                            android:progress="12" />
+                    </RelativeLayout>
+
+                    <com.winatra.urmix.views.NewPipeTextView
+                        android:id="@+id/pitchSemitoneStepUp"
+                        android:layout_width="32dp"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="♯"
+                        android:textColor="@color/urmix_drawer_accent"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+                </RelativeLayout>
             </RelativeLayout>
+
+            <!-- Hidden "Langkah" step size selector (kept for binding compatibility) -->
+            <View
+                android:id="@+id/separatorStepSizeSelector"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_below="@+id/pitchControlContainer"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/stepSizeSelector"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/separatorStepSizeSelector"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/playback_step_type"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/playback_step" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/stepSizeOnePercent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/stepSizeFivePercent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/stepSizeTenPercent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/stepSizeTwentyFivePercent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:id="@+id/stepSizeOneHundredPercent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/separatorCheckbox"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_below="@+id/stepSizeSelector"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/urmix_card_border" />
+
+            <LinearLayout
+                android:id="@+id/additionalOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/separatorCheckbox"
+                android:orientation="vertical">
+
+                <CheckBox
+                    android:id="@+id/unhookCheckbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/urmix_drawer_accent"
+                    android:checked="false"
+                    android:minHeight="48dp"
+                    android:text="@string/unhook_checkbox"
+                    android:textColor="@color/urmix_player_text" />
+
+                <CheckBox
+                    android:id="@+id/skipSilenceCheckbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/urmix_drawer_accent"
+                    android:checked="false"
+                    android:minHeight="48dp"
+                    android:text="@string/skip_silence_checkbox"
+                    android:textColor="@color/urmix_player_text" />
+            </LinearLayout>
         </RelativeLayout>
+    </ScrollView>
 
-        <View
-            android:id="@+id/separatorStepSizeSelector"
-            android:layout_width="match_parent"
+    <!-- Bottom Actions: Reset | Cancel | Apply -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/resetButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/playback_reset"
+            android:textColor="@color/urmix_drawer_accent"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="0dp"
             android:layout_height="1dp"
-            android:layout_below="@+id/pitchControlContainer"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="5dp"
-            android:background="?attr/separator_color" />
+            android:layout_weight="1" />
 
-        <LinearLayout
-            android:id="@+id/stepSizeSelector"
-            android:layout_width="match_parent"
-            android:layout_height="30dp"
-            android:layout_below="@id/separatorStepSizeSelector"
-            android:orientation="horizontal">
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/cancelButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/cancel"
+            android:textColor="@color/urmix_player_text_muted"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/playback_step_type"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clickable="false"
-                android:gravity="center"
-                android:text="@string/playback_step"
-                android:textColor="?attr/colorAccent"
-                android:textStyle="bold" />
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/applyButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:backgroundTint="@color/urmix_player_accent"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minWidth="96dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/apply"
+            android:textColor="@color/urmix_player_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/stepSizeOnePercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:textColor="?attr/colorAccent"
-                tools:text="1%" />
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/stepSizeFivePercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:textColor="?attr/colorAccent"
-                tools:text="5%" />
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/stepSizeTenPercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:textColor="?attr/colorAccent"
-                tools:text="10%" />
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/stepSizeTwentyFivePercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:textColor="?attr/colorAccent"
-                tools:text="25%" />
-
-            <com.winatra.urmix.views.NewPipeTextView
-                android:id="@+id/stepSizeOneHundredPercent"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:textColor="?attr/colorAccent"
-                tools:text="100%" />
-        </LinearLayout>
-
-        <View
-            android:id="@+id/separatorCheckbox"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_below="@+id/stepSizeSelector"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="5dp"
-            android:background="?attr/separator_color" />
-
-        <LinearLayout
-            android:id="@+id/additionalOptions"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@id/separatorCheckbox"
-            android:orientation="vertical">
-
-            <CheckBox
-                android:id="@+id/unhookCheckbox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:checked="false"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/unhook_checkbox" />
-
-            <CheckBox
-                android:id="@+id/skipSilenceCheckbox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:checked="false"
-                android:clickable="true"
-                android:focusable="true"
-                android:text="@string/skip_silence_checkbox" />
-
-        </LinearLayout>
-
-        <!-- END HERE -->
-
-    </RelativeLayout>
-</ScrollView>
+</LinearLayout>
