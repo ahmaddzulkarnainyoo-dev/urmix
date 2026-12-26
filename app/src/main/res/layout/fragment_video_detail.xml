@@ -220,8 +220,8 @@
                         android:layout_gravity="top|end"
                         android:layout_marginTop="11dp"
                         android:layout_marginEnd="10dp"
-                        android:src="@drawable/ic_expand_more"
-                        tools:ignore="ContentDescription" />
+                        android:contentDescription="@string/more"
+                        android:src="@drawable/ic_expand_more" />
 
                 </FrameLayout>
 
@@ -656,14 +656,14 @@
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"
-            android:layout_width="72dp"
+            android:layout_width="64dp"
             android:layout_height="72dp"
             android:layout_alignParentStart="true"
             android:background="@color/transparent_background_color"
+            android:contentDescription="@string/open_player"
             android:gravity="center_vertical"
-            android:padding="12dp"
-            android:scaleType="centerCrop"
-            tools:ignore="ContentDescription" />
+            android:padding="8dp"
+            android:scaleType="centerCrop" />
 
         <LinearLayout
             android:id="@+id/overlay_metadata_layout"
@@ -721,7 +721,7 @@
 
             <ImageButton
                 android:id="@+id/overlay_play_queue_button"
-                android:layout_width="40dp"
+                android:layout_width="@dimen/urmix_touch_min"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/title_activity_play_queue"
@@ -732,7 +732,7 @@
 
             <ImageButton
                 android:id="@+id/overlay_play_pause_button"
-                android:layout_width="40dp"
+                android:layout_width="@dimen/urmix_touch_min"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/pause"
@@ -744,7 +744,7 @@
 
             <ImageButton
                 android:id="@+id/overlay_play_next_button"
-                android:layout_width="40dp"
+                android:layout_width="@dimen/urmix_touch_min"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/next_stream"
@@ -754,7 +754,7 @@
 
             <ImageButton
                 android:id="@+id/overlay_like_button"
-                android:layout_width="40dp"
+                android:layout_width="@dimen/urmix_touch_min"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/like_song"

@@ -47,8 +47,8 @@
 
         <FrameLayout
             android:id="@+id/toolbar_search_clear"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/urmix_touch_min"
+            android:layout_height="@dimen/urmix_touch_min"
             android:contentDescription="@string/clear"
             android:focusable="true">
 
@@ -63,7 +63,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_gravity="center"
-                android:contentDescription="@string/search"
+                android:contentDescription="@null"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_close"
                 app:tint="@color/urmix_text_secondary" />

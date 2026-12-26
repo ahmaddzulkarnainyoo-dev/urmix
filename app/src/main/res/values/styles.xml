@@ -211,8 +211,14 @@
         <item name="backgroundTint">@android:color/transparent</item>
     </style>
 
+    <style name="UrmixSheetWindowAnimation" parent="Animation.AppCompat.Dialog">
+        <item name="android:windowEnterAnimation">@anim/urmix_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/urmix_sheet_exit</item>
+    </style>
+
     <style name="UrmixBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/UrmixBottomSheetStyle</item>
+        <item name="android:windowAnimationStyle">@style/UrmixSheetWindowAnimation</item>
         <item name="colorPrimary">@color/urmix_accent_fill</item>
         <item name="colorAccent">@color/urmix_accent_text</item>
         <item name="android:textColorPrimary">@color/urmix_text</item>

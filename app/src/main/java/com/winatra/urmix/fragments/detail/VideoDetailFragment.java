@@ -34,9 +34,11 @@ import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewOutlineProvider;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -55,10 +57,13 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import com.evernote.android.state.State;
+import com.winatra.urmix.util.UrmixMotion;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.material.appbar.AppBarLayout;
@@ -552,6 +557,12 @@ public final class VideoDetailFragment
         binding.overlayThumbnail.setOnClickListener(overlayListener);
         binding.overlayMetadataLayout.setOnClickListener(overlayListener);
         binding.overlayButtonsLayout.setOnClickListener(overlayListener);
+        ViewCompat.replaceAccessibilityAction(
+                binding.overlayMetadataLayout,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(R.string.open_player),
+                null);
+        attachMiniPlayerSwipeUpGesture();
         binding.overlayPlayQueueButton.setOnClickListener(v -> openPlayQueue(requireContext()));
         binding.overlayPlayNextButton.setOnClickListener(v -> {
             if (isPlayerAvailable()) {
@@ -573,6 +584,39 @@ public final class VideoDetailFragment
         // URMIX Phase C: Like (heart) button on the mini-player bar toggles the
         // current track in the reserved "Liked Songs" playlist.
         binding.overlayLikeButton.setOnClickListener(v -> toggleLikedForCurrentStream());
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private void attachMiniPlayerSwipeUpGesture() {
+        final Context ctx = getContext();
+        if (ctx == null || binding == null) {
+            return;
+        }
+        final int swipeSlop = ViewConfiguration.get(ctx).getScaledTouchSlop() * 2;
+        final GestureDetector detector = new GestureDetector(ctx,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onFling(@Nullable final MotionEvent e1,
+                                           @NonNull final MotionEvent e2,
+                                           final float velocityX,
+                                           final float velocityY) {
+                        if (e1 == null || bottomSheetBehavior == null) {
+                            return false;
+                        }
+                        final float dy = e1.getY() - e2.getY();
+                        final float dx = Math.abs(e1.getX() - e2.getX());
+                        if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED
+                                && dy > swipeSlop && dy > dx && velocityY < 0) {
+                            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+        final View.OnTouchListener swipeListener = (v, event) -> detector.onTouchEvent(event);
+        binding.overlayLayout.setOnTouchListener(swipeListener);
+        binding.overlayThumbnail.setOnTouchListener(swipeListener);
+        binding.overlayMetadataLayout.setOnTouchListener(swipeListener);
     }
 
     private View.OnClickListener makeOnClickListener(final Consumer<StreamInfo> consumer) {
@@ -1488,6 +1532,13 @@ public final class VideoDetailFragment
             }
 
             cover.animate().cancel();
+            final long duration = UrmixMotion.sheetDuration(getContext());
+            if (duration <= 0L) {
+                cover.setAlpha(1f);
+                cover.setScaleX(1f);
+                cover.setScaleY(1f);
+                return;
+            }
             cover.setAlpha(0.85f);
             cover.setScaleX(0.94f);
             cover.setScaleY(0.94f);
@@ -1495,7 +1546,7 @@ public final class VideoDetailFragment
                     .alpha(1f)
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(250)
+                    .setDuration(duration)
                     .setInterpolator(new DecelerateInterpolator())
                     .start();
         });

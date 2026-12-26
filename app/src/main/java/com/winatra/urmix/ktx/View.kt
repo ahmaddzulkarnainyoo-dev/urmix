@@ -17,6 +17,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import com.winatra.urmix.util.UrmixMotion
 
 // logs in this class are disabled by default since it's usually not useful,
 // you can enable them by setting this flag to MainActivity.DEBUG
@@ -74,6 +75,15 @@ fun View.animate(
         return
     }
     animate().setListener(null).cancel()
+    if (!UrmixMotion.areAnimatorsEnabled(context) || duration <= 0L) {
+        isVisible = enterOrExit
+        alpha = if (enterOrExit) 1f else 0f
+        translationY = 0f
+        scaleX = 1f
+        scaleY = 1f
+        execOnEnd?.run()
+        return
+    }
     isVisible = true
 
     when (animationType) {
@@ -253,8 +263,15 @@ fun View.slideUp(
     @FloatRange(from = 0.0, to = 1.0) translationPercent: Float = 1.0F,
     execOnEnd: Runnable? = null
 ) {
-    val newTranslationY = (resources.displayMetrics.heightPixels * translationPercent).toInt()
     animate().setListener(null).cancel()
+    if (!UrmixMotion.areAnimatorsEnabled(context) || duration <= 0L) {
+        alpha = 1f
+        translationY = 0f
+        isVisible = true
+        execOnEnd?.run()
+        return
+    }
+    val newTranslationY = (resources.displayMetrics.heightPixels * translationPercent).toInt()
     alpha = 0f
     translationY = newTranslationY.toFloat()
     isVisible = true

@@ -44,6 +44,7 @@ import com.google.android.material.chip.Chip;
 import com.evernote.android.state.State;
 
 import com.winatra.urmix.R;
+import com.winatra.urmix.util.UrmixMotion;
 import com.winatra.urmix.databinding.FragmentSearchBinding;
 import com.winatra.urmix.error.ErrorInfo;
 import com.winatra.urmix.error.ErrorUtil;
@@ -379,6 +380,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         contentFilter = filter.isEmpty() ? new String[0] : new String[]{filter};
         filterItemCheckedId = -1;
         chip.setChecked(true);
+        UrmixMotion.animateChipSelection(chip);
 
         final String restoredQuery = queryByFilter.get(filter);
         if (restoredQuery != null) {
@@ -735,15 +737,16 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
         searchEditText.setText(searchString);
 
-        if (TextUtils.isEmpty(searchString)
-                || isSearchEditBlank()) {
+        final long animDuration = UrmixMotion.chipDuration(getContext());
+        if ((TextUtils.isEmpty(searchString)
+                || isSearchEditBlank()) && animDuration > 0L) {
             searchToolbarContainer.setTranslationX(100);
             searchToolbarContainer.setAlpha(0.0f);
             searchToolbarContainer.setVisibility(View.VISIBLE);
             searchToolbarContainer.animate()
                     .translationX(0)
                     .alpha(1.0f)
-                    .setDuration(200)
+                    .setDuration(animDuration)
                     .setInterpolator(new DecelerateInterpolator()).start();
         } else {
             searchToolbarContainer.setTranslationX(0);
@@ -905,7 +908,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             Log.d(TAG, "showSuggestionsPanel() called");
         }
         suggestionsPanelVisible = true;
-        animate(searchBinding.suggestionsPanel, true, 200,
+        animate(searchBinding.suggestionsPanel, true, UrmixMotion.chipDuration(getContext()),
                 AnimationType.LIGHT_SLIDE_AND_ALPHA);
     }
 
@@ -914,7 +917,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             Log.d(TAG, "hideSuggestionsPanel() called");
         }
         suggestionsPanelVisible = false;
-        animate(searchBinding.suggestionsPanel, false, 200,
+        animate(searchBinding.suggestionsPanel, false, UrmixMotion.chipDuration(getContext()),
                 AnimationType.LIGHT_SLIDE_AND_ALPHA);
     }
 

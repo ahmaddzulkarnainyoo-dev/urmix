@@ -12,7 +12,7 @@
     app:checkedIconVisible="false"
     app:chipBackgroundColor="@color/selector_chip_bg"
     app:chipCornerRadius="18dp"
-    app:chipMinTouchTargetSize="38dp"
+    app:chipMinTouchTargetSize="@dimen/urmix_touch_min"
     app:chipStrokeColor="@color/selector_chip_stroke"
     app:chipStrokeWidth="1dp"
     tools:text="I'm a correctly themed chip!" />

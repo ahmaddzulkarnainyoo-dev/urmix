@@ -1142,4 +1142,7 @@
     <string name="artist_tab_albums">Albums</string>
     <string name="artist_tab_videos">Videos</string>
     <string name="artist_tab_search_results">Search results</string>
+
+    <!-- URMIX Stage 6 Motion & Accessibility -->
+    <string name="open_player">Open player</string>
 </resources>
