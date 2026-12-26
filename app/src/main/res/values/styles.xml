@@ -118,7 +118,7 @@
         <item name="android:windowBackground">@color/light_dialog_background_color</item>
         <item name="windowBackground">@color/light_dialog_background_color</item>
         <item name="android:textColorPrimary">@color/black</item>
-        <item name="android:textColorSecondary">@color/dark_gray</item>
+        <item name="android:textColorSecondary">@color/gray</item>
         <item name="buttonBarPositiveButtonStyle">@style/UrmixLightDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/UrmixLightDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/UrmixLightDialogButton</item>
@@ -150,7 +150,7 @@
         <item name="android:windowBackground">@color/light_dialog_background_color</item>
         <item name="windowBackground">@color/light_dialog_background_color</item>
         <item name="android:textColorPrimary">@color/black</item>
-        <item name="android:textColorSecondary">@color/dark_gray</item>
+        <item name="android:textColorSecondary">@color/gray</item>
         <item name="buttonBarPositiveButtonStyle">@style/UrmixLightDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/UrmixLightDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/UrmixLightDialogButton</item>
