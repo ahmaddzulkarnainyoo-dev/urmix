@@ -16,7 +16,7 @@ import android.widget.ImageView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.winatra.urmix.databinding.ItemHomeTrackCardBinding
+import com.winatra.urmix.R
 import com.winatra.urmix.util.DisplayMetadata
 import com.winatra.urmix.util.image.CoilHelper
 import org.schabi.newpipe.extractor.Image
@@ -24,18 +24,16 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
 
 class HomeCarouselAdapter(
-    private val onItemClick: (StreamInfoItem) -> Unit
+    private val onItemClick: (StreamInfoItem) -> Unit,
+    private val rowLayout: Boolean = false
 ) : ListAdapter<StreamInfoItem, HomeCarouselAdapter.TrackViewHolder>(DIFF_CALLBACK) {
 
     private var lastAnimatedPosition = -1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrackViewHolder {
-        val binding = ItemHomeTrackCardBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false
-        )
-        return TrackViewHolder(binding, onItemClick)
+        val layout = if (rowLayout) R.layout.item_home_track_row else R.layout.item_home_track_card
+        val view = LayoutInflater.from(parent.context).inflate(layout, parent, false)
+        return TrackViewHolder(view, onItemClick)
     }
 
     override fun onBindViewHolder(holder: TrackViewHolder, position: Int) {
@@ -52,23 +50,31 @@ class HomeCarouselAdapter(
     }
 
     class TrackViewHolder(
-        private val binding: ItemHomeTrackCardBinding,
+        itemView: View,
         private val onItemClick: (StreamInfoItem) -> Unit
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : RecyclerView.ViewHolder(itemView) {
+
+        private val thumbnail: ImageView = itemView.findViewById(R.id.track_card_thumbnail)
+        private val title: com.winatra.urmix.views.NewPipeTextView =
+            itemView.findViewById(R.id.track_card_title)
+        private val subtitle: com.winatra.urmix.views.NewPipeTextView =
+            itemView.findViewById(R.id.track_card_subtitle)
+        private val videoBadge: com.winatra.urmix.views.NewPipeTextView =
+            itemView.findViewById(R.id.track_card_video_badge)
 
         private var current: StreamInfoItem? = null
 
         init {
-            UrmixMotion.attachSpringPress(binding.root)
-            binding.root.setOnClickListener {
+            UrmixMotion.attachSpringPress(itemView)
+            itemView.setOnClickListener {
                 current?.let(onItemClick)
             }
         }
 
         fun bind(item: StreamInfoItem) {
             current = item
-            binding.trackCardTitle.text = item.name
-            binding.trackCardVideoBadge.visibility =
+            title.text = item.name
+            videoBadge.visibility =
                 if (item.streamType == StreamType.VIDEO_STREAM) {
                     View.VISIBLE
                 } else {
@@ -78,13 +84,13 @@ class HomeCarouselAdapter(
                 .takeIf { it.isNotEmpty() }
                 ?: item.uploaderUrl?.takeIf { it.isNotEmpty() }
                 ?: ""
-            binding.trackCardSubtitle.text = subtitle
-            loadArt(binding.trackCardThumbnail, item.thumbnails)
+            this.subtitle.text = subtitle
+            loadArt(thumbnail, item.thumbnails)
         }
 
         /** Cancels pending artwork requests (FASE 5 §12.3). */
         fun onViewRecycled() {
-            CoilHelper.disposeRequests(binding.trackCardThumbnail)
+            CoilHelper.disposeRequests(thumbnail)
         }
 
         private fun loadArt(target: ImageView, images: List<Image>?) {

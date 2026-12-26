@@ -90,6 +90,7 @@ class HomeDataLoader(
     }
     fun renderQuickPlay(tiles: List<QuickPlayTile>) {
         val binding = callbacks.binding() ?: return
+        fragment.setRecentTiles(tiles)
         val grid = binding.homeQuickPlayGrid
         fragment.clearEqAnimators()
         // FASE 5 §12.3: cancel pending artwork requests of the old tiles

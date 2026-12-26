@@ -51,6 +51,7 @@ class HomeFragment : Fragment() {
     private val eqAnimators = mutableListOf<Animator>()
     private var lastAuraUrl: String? = null
     private var localOnly = false
+    private var recentTiles: List<QuickPlayTile> = emptyList()
     private var quickPlayLoaded = false
     private var madeForYouLoaded = false
     private val currentStreamListener = PlayerHolder.CurrentStreamListener {
@@ -104,14 +105,12 @@ class HomeFragment : Fragment() {
             UrmixMotion.attachSpringPress(button, 0.98f)
             button.setOnClickListener { openSearch(query) }
         }
-        bindServicePill()
         setupQuickActions()
         setupSwipeRefresh()
         ambientAnimator = UrmixMotion.startAmbientBreathing(binding.homeAmbientAura)
         UrmixMotion.attachScrollParallax(binding.homeScroll, binding.homeAmbientAura)
         UrmixMotion.animateSectionEntrance(
             listOf(
-                binding.homeServicePill,
                 binding.homeGreeting,
                 binding.homeSubtitle,
                 binding.homeChipsScroll
@@ -119,7 +118,7 @@ class HomeFragment : Fragment() {
         )
 
         madeForYouAdapter = HomeCarouselAdapter(::playStream)
-        trendingAdapter = HomeCarouselAdapter(::playStream)
+        trendingAdapter = HomeCarouselAdapter(::playStream, rowLayout = true)
         // Podcast home section is temporarily disabled.
         podcastAdapter = HomeCarouselAdapter(::playStream)
         setupCarousel(binding.homeMadeForYouList, madeForYouAdapter)
@@ -261,23 +260,8 @@ class HomeFragment : Fragment() {
             R.color.urmix_home_glass_elevated
         )
         binding.homeSwipeRefresh.setOnRefreshListener {
-            bindServicePill()
             reloadContent()
         }
-    }
-
-    private fun bindServicePill() {
-        val ctx = context ?: return
-        val serviceName = runCatching {
-            ServiceHelper.getNameOfServiceById(ServiceHelper.getSelectedServiceId(ctx))
-        }.getOrNull()
-        binding.homeServicePill.text = if (!serviceName.isNullOrBlank()) {
-            getString(R.string.home_service_pill_format, serviceName)
-        } else {
-            getString(R.string.home_eyebrow)
-        }
-        UrmixMotion.attachSpringPress(binding.homeServicePill, 0.96f)
-        binding.homeServicePill.setOnClickListener { reloadContent() }
     }
 
     private fun setupQuickActions() {
@@ -288,7 +272,11 @@ class HomeFragment : Fragment() {
             binding.homeEmptyCtaLibrary
         ).forEach { UrmixMotion.attachSpringPress(it, 0.95f) }
 
-        binding.homeChipSearch.setOnClickListener { openSearch() }
+        binding.homeChipSearch.setOnClickListener {
+            recentTiles.randomOrNull()?.let {
+                HomeDataLoader(this, disposables, callbacks()).playQuickTile(it)
+            }
+        }
         binding.homeEmptyCtaSearch.setOnClickListener { openSearch() }
         binding.homeChipLibrary.setOnClickListener { openBookmarks() }
         binding.homeEmptyCtaLibrary.setOnClickListener { openBookmarks() }
@@ -305,6 +293,10 @@ class HomeFragment : Fragment() {
         val visibility = if (localOnly) View.GONE else View.VISIBLE
         b.homeVibeSection.visibility = visibility
         b.homePublicSection.visibility = visibility
+    }
+
+    fun setRecentTiles(tiles: List<QuickPlayTile>) {
+        recentTiles = tiles
     }
 
     fun isLocalOnly(): Boolean = localOnly
@@ -379,8 +371,12 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupCarousel(list: RecyclerView, adapter: HomeCarouselAdapter) {
-        list.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        list.layoutManager = LinearLayoutManager(
+            requireContext(),
+            if (adapter === trendingAdapter) LinearLayoutManager.VERTICAL
+            else LinearLayoutManager.HORIZONTAL,
+            false
+        )
         list.adapter = adapter
         list.isNestedScrollingEnabled = false
     }
