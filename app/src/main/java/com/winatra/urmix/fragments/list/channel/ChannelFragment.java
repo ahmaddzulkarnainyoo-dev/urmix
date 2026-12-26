@@ -1,8 +1,6 @@
 package com.winatra.urmix.fragments.list.channel;
 
-import static com.winatra.urmix.ktx.TextViewUtils.animateTextColor;
 import static com.winatra.urmix.ktx.ViewUtils.animate;
-import static com.winatra.urmix.ktx.ViewUtils.animateBackgroundColor;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -21,8 +19,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import com.evernote.android.state.State;
@@ -38,26 +36,29 @@ import com.winatra.urmix.error.ErrorInfo;
 import com.winatra.urmix.error.ErrorUtil;
 import com.winatra.urmix.error.UserAction;
 import org.schabi.newpipe.extractor.channel.ChannelInfo;
+import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs;
 import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import com.winatra.urmix.fragments.BaseStateFragment;
 import com.winatra.urmix.fragments.detail.TabAdapter;
+import com.winatra.urmix.fragments.list.playlist.PlaylistControlViewHolder;
 import com.winatra.urmix.ktx.AnimationType;
 import com.winatra.urmix.local.feed.notifications.NotificationHelper;
 import com.winatra.urmix.local.subscription.SubscriptionManager;
+import com.winatra.urmix.player.playqueue.PlayQueue;
 import com.winatra.urmix.util.ChannelTabHelper;
 import com.winatra.urmix.util.Constants;
 import com.winatra.urmix.util.ExtractorHelper;
-import com.winatra.urmix.util.Localization;
 import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.StateSaver;
-import com.winatra.urmix.util.ThemeHelper;
 import com.winatra.urmix.util.external_communication.ShareUtils;
 import com.winatra.urmix.util.image.CoilHelper;
 import com.winatra.urmix.util.image.ImageStrategy;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import coil3.util.CoilUtils;
@@ -101,6 +102,8 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
     private MenuItem menuNotifyButton;
     private SubscriptionEntity channelSubscription;
     private MenuProvider menuProvider;
+    private final Set<Fragment> playableTabs = new HashSet<>();
+    private boolean searchFallbackAdded = false;
 
     public static ChannelFragment getInstance(final int serviceId, final String url,
                                               final String name) {
@@ -196,14 +199,27 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
 
         tabAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(tabAdapter);
+        binding.viewPager.setOffscreenPageLimit(3);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
 
-        setTitle(name);
-        binding.channelTitleView.setText(name);
+        final String displayName = formatDisplayName(name);
+        setTitle(displayName);
+        binding.channelTitleView.setText(displayName);
+        binding.channelSubscriberView.setVisibility(View.GONE);
+        updatePlayButtonsState();
         if (!ImageStrategy.shouldLoadImages()) {
             // do not waste space for the banner if it is not going to be loaded
             binding.channelBannerImage.setImageDrawable(null);
+            binding.channelBannerImage.setVisibility(View.GONE);
         }
+    }
+
+    @NonNull
+    private static String formatDisplayName(@Nullable final String rawName) {
+        if (TextUtils.isEmpty(rawName)) {
+            return "";
+        }
+        return rawName.replaceFirst("(?i)\\s*-\\s*Topic$", "").trim();
     }
 
     @Override
@@ -225,6 +241,56 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         };
         binding.subChannelAvatarView.setOnClickListener(openSubChannel);
         binding.subChannelTitleView.setOnClickListener(openSubChannel);
+
+        binding.channelPlayButton.setOnClickListener(v -> playArtist(false));
+        binding.channelShuffleButton.setOnClickListener(v -> playArtist(true));
+    }
+
+    private void playArtist(final boolean shuffle) {
+        final PlayQueue queue = resolveArtistPlayQueue();
+        if (queue == null || queue.isEmpty()) {
+            return;
+        }
+        if (shuffle) {
+            queue.shuffle();
+        }
+        NavigationHelper.playOnMainPlayer(activity, queue);
+    }
+
+    @Nullable
+    private PlayQueue resolveArtistPlayQueue() {
+        final int currentPos = binding.viewPager.getCurrentItem();
+        if (currentPos >= 0 && currentPos < tabAdapter.getCount()) {
+            final Fragment currentFrag = tabAdapter.getItem(currentPos);
+            if (playableTabs.contains(currentFrag)
+                    && currentFrag instanceof PlaylistControlViewHolder) {
+                final PlayQueue q = ((PlaylistControlViewHolder) currentFrag).getPlayQueue();
+                if (q != null && !q.isEmpty()) {
+                    return q;
+                }
+            }
+        }
+        for (int i = 0; i < tabAdapter.getCount(); i++) {
+            final Fragment frag = tabAdapter.getItem(i);
+            if (playableTabs.contains(frag) && frag instanceof PlaylistControlViewHolder) {
+                final PlayQueue q = ((PlaylistControlViewHolder) frag).getPlayQueue();
+                if (q != null && !q.isEmpty()) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void updatePlayButtonsState() {
+        if (binding == null) {
+            return;
+        }
+        final boolean enabled = !playableTabs.isEmpty();
+        binding.channelPlayButton.setEnabled(enabled);
+        binding.channelShuffleButton.setEnabled(enabled);
+        binding.channelPlayButton.setAlpha(enabled ? 1f : 0.5f);
+        binding.channelShuffleButton.setAlpha(enabled ? 1f : 0.5f);
     }
 
     @Override
@@ -388,30 +454,16 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
                     + "isSubscribed = [" + isSubscribed + "]");
         }
 
-        final boolean isButtonVisible = binding.channelSubscribeButton.getVisibility()
-                == View.VISIBLE;
-        final int backgroundDuration = isButtonVisible ? 300 : 0;
-        final int textDuration = isButtonVisible ? 200 : 0;
-
-        final int subscribedBackground = ContextCompat
-                .getColor(activity, R.color.subscribed_background_color);
-        final int subscribedText = ContextCompat.getColor(activity, R.color.subscribed_text_color);
-        final int subscribeBackground = ColorUtils.blendARGB(ThemeHelper
-                .resolveColorFromAttr(activity, R.attr.colorPrimary), subscribedBackground, 0.35f);
-        final int subscribeText = ContextCompat.getColor(activity, R.color.subscribe_text_color);
-
         if (isSubscribed) {
             binding.channelSubscribeButton.setText(R.string.subscribed_button_title);
-            animateBackgroundColor(binding.channelSubscribeButton, backgroundDuration,
-                    subscribeBackground, subscribedBackground);
-            animateTextColor(binding.channelSubscribeButton, textDuration, subscribeText,
-                    subscribedText);
+            binding.channelSubscribeButton.setBackgroundResource(R.drawable.bg_urmix_pill_surface);
+            binding.channelSubscribeButton.setTextColor(
+                    ContextCompat.getColor(activity, R.color.urmix_text_muted));
         } else {
             binding.channelSubscribeButton.setText(R.string.subscribe_button_title);
-            animateBackgroundColor(binding.channelSubscribeButton, backgroundDuration,
-                    subscribedBackground, subscribeBackground);
-            animateTextColor(binding.channelSubscribeButton, textDuration, subscribedText,
-                    subscribeText);
+            binding.channelSubscribeButton.setBackgroundResource(R.drawable.bg_urmix_pill_surface);
+            binding.channelSubscribeButton.setTextColor(
+                    ContextCompat.getColor(activity, R.color.urmix_accent_text));
         }
 
         animate(binding.channelSubscribeButton, true, 100, AnimationType.LIGHT_SCALE_AND_ALPHA);
@@ -470,28 +522,93 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
 
     private void updateTabs() {
         tabAdapter.clearAllItems();
+        playableTabs.clear();
+        searchFallbackAdded = false;
+        updatePlayButtonsState();
 
         if (currentInfo != null && !channelContentNotSupported) {
             final Context context = requireContext();
             final SharedPreferences preferences = PreferenceManager
                     .getDefaultSharedPreferences(context);
 
+            ListLinkHandler tracksHandler = null;
+            ListLinkHandler albumsHandler = null;
+            ListLinkHandler videosHandler = null;
+
             for (final ListLinkHandler linkHandler : currentInfo.getTabs()) {
-                final String tab = linkHandler.getContentFilters().get(0);
-                if (ChannelTabHelper.showChannelTab(context, preferences, tab)) {
-                    final ChannelTabFragment channelTabFragment =
-                            ChannelTabFragment.getInstance(serviceId, linkHandler, name);
-                    channelTabFragment.useAsFrontPage(useAsFrontPage);
-                    tabAdapter.addFragment(channelTabFragment,
-                            context.getString(ChannelTabHelper.getTranslationKey(tab)));
+                if (linkHandler.getContentFilters().isEmpty()) {
+                    continue;
                 }
+                final String tab = linkHandler.getContentFilters().get(0);
+                if (!ChannelTabHelper.showChannelTab(context, preferences, tab)) {
+                    continue;
+                }
+                if (ChannelTabs.TRACKS.equals(tab) && tracksHandler == null) {
+                    tracksHandler = linkHandler;
+                } else if (ChannelTabs.ALBUMS.equals(tab) && albumsHandler == null) {
+                    albumsHandler = linkHandler;
+                } else if (ChannelTabs.VIDEOS.equals(tab) && videosHandler == null) {
+                    videosHandler = linkHandler;
+                }
+            }
+
+            if (tracksHandler != null) {
+                addChannelTab(tracksHandler, context.getString(R.string.artist_tab_popular_songs));
+            } else {
+                addSearchFallbackTab();
+            }
+            if (albumsHandler != null) {
+                addChannelTab(albumsHandler, context.getString(R.string.artist_tab_albums));
+            }
+            if (videosHandler != null) {
+                addChannelTab(videosHandler, context.getString(R.string.artist_tab_videos));
             }
         }
 
+        syncTabsUi();
+
+        // Restore previously selected tab
+        final TabLayout.Tab ltab = binding.tabLayout.getTabAt(lastTab);
+        if (ltab != null) {
+            binding.tabLayout.selectTab(ltab);
+        }
+    }
+
+    private void addChannelTab(@NonNull final ListLinkHandler linkHandler,
+                               @NonNull final String title) {
+        final ChannelTabFragment channelTabFragment =
+                ChannelTabFragment.getInstance(serviceId, linkHandler, formatDisplayName(name));
+        channelTabFragment.useAsFrontPage(useAsFrontPage);
+        tabAdapter.addFragment(channelTabFragment, title);
+    }
+
+    private void addSearchFallbackTab() {
+        if (searchFallbackAdded || currentInfo == null) {
+            return;
+        }
+        final String displayName = formatDisplayName(currentInfo.getName());
+        if (TextUtils.isEmpty(displayName)) {
+            return;
+        }
+        searchFallbackAdded = true;
+        final ArtistSearchFallbackFragment fallbackFragment =
+                ArtistSearchFallbackFragment.getInstance(serviceId, displayName, displayName);
+        fallbackFragment.useAsFrontPage(useAsFrontPage);
+        tabAdapter.addFragmentAt(0, fallbackFragment,
+                requireContext().getString(R.string.artist_tab_search_results));
+    }
+
+    private void syncTabsUi() {
+        if (binding == null) {
+            return;
+        }
         tabAdapter.notifyDataSetUpdate();
 
         for (int i = 0; i < tabAdapter.getCount(); i++) {
-            binding.tabLayout.getTabAt(i).setText(tabAdapter.getItemTitle(i));
+            final TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
+            if (tab != null) {
+                tab.setText(tabAdapter.getItemTitle(i));
+            }
         }
 
         if (currentInfo != null && !channelContentNotSupported) {
@@ -504,11 +621,31 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
                 binding.errorContentNotSupported.setText(R.string.channel_no_content);
             }
         }
+    }
 
-        // Restore previously selected tab
-        final TabLayout.Tab ltab = binding.tabLayout.getTabAt(lastTab);
-        if (ltab != null) {
-            binding.tabLayout.selectTab(ltab);
+    public void onTabContentLoaded(@NonNull final Fragment tabFragment,
+                                   final boolean isEmpty,
+                                   final boolean hasPlayableStreams) {
+        if (binding == null || currentInfo == null) {
+            return;
+        }
+        if (!isEmpty && hasPlayableStreams) {
+            playableTabs.add(tabFragment);
+        } else {
+            playableTabs.remove(tabFragment);
+        }
+        updatePlayButtonsState();
+
+        if (isEmpty) {
+            final boolean wasTracksTab = tabFragment instanceof ChannelTabFragment
+                    && ChannelTabs.TRACKS.equals(((ChannelTabFragment) tabFragment).getTabFilter());
+            final boolean removed = tabAdapter.removeFragment(tabFragment);
+            if (wasTracksTab && !searchFallbackAdded) {
+                addSearchFallbackTab();
+            }
+            if (removed || wasTracksTab) {
+                syncTabsUi();
+            }
         }
     }
 
@@ -602,24 +739,22 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         setInitialData(result.getServiceId(), result.getOriginalUrl(), result.getName());
 
         if (ImageStrategy.shouldLoadImages() && !result.getBanners().isEmpty()) {
+            binding.channelBannerImage.setVisibility(View.VISIBLE);
             CoilHelper.INSTANCE.loadBanner(binding.channelBannerImage, result.getBanners());
         } else {
             // do not waste space for the banner, if the user disabled images or there is not one
             binding.channelBannerImage.setImageDrawable(null);
+            binding.channelBannerImage.setVisibility(View.GONE);
         }
 
         CoilHelper.INSTANCE.loadAvatar(binding.channelAvatarView, result.getAvatars());
         CoilHelper.INSTANCE.loadAvatar(binding.subChannelAvatarView,
                 result.getParentChannelAvatars());
 
-        binding.channelTitleView.setText(result.getName());
-        binding.channelSubscriberView.setVisibility(View.VISIBLE);
-        if (result.getSubscriberCount() >= 0) {
-            binding.channelSubscriberView.setText(Localization
-                    .shortSubscriberCount(activity, result.getSubscriberCount()));
-        } else {
-            binding.channelSubscriberView.setText(R.string.subscribers_count_not_available);
-        }
+        final String displayName = formatDisplayName(result.getName());
+        setTitle(displayName);
+        binding.channelTitleView.setText(displayName);
+        binding.channelSubscriberView.setVisibility(View.GONE);
 
         if (!TextUtils.isEmpty(currentInfo.getParentChannelName())) {
             binding.subChannelTitleView.setText(String.format(

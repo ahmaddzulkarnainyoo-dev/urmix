@@ -40,9 +40,25 @@ public class TabAdapter extends FragmentPagerAdapter {
         mFragmentTitleList.add(title);
     }
 
+    public void addFragmentAt(final int index, final Fragment fragment, final String title) {
+        final int safeIndex = Math.max(0, Math.min(index, mFragmentList.size()));
+        mFragmentList.add(safeIndex, fragment);
+        mFragmentTitleList.add(safeIndex, title);
+    }
+
     public void clearAllItems() {
         mFragmentList.clear();
         mFragmentTitleList.clear();
+    }
+
+    public boolean removeFragment(final Fragment fragment) {
+        final int index = mFragmentList.indexOf(fragment);
+        if (index >= 0) {
+            mFragmentList.remove(index);
+            mFragmentTitleList.remove(index);
+            return true;
+        }
+        return false;
     }
 
     public void removeItem(final int position) {
@@ -80,6 +96,12 @@ public class TabAdapter extends FragmentPagerAdapter {
             return null;
         }
         return mFragmentTitleList.get(position);
+    }
+
+    @Nullable
+    @Override
+    public CharSequence getPageTitle(final int position) {
+        return getItemTitle(position);
     }
 
     public void notifyDataSetUpdate() {

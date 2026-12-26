@@ -1134,4 +1134,12 @@
     <string name="download_added_to_queue">Added to queue</string>
     <string name="playlist_new_action">+ New playlist</string>
     <string name="playlist_added_snackbar">Added to %s</string>
+
+    <!-- URMIX Stage 5 Artist -->
+    <string name="artist_play">Play</string>
+    <string name="artist_shuffle">Shuffle</string>
+    <string name="artist_tab_popular_songs">Popular songs</string>
+    <string name="artist_tab_albums">Albums</string>
+    <string name="artist_tab_videos">Videos</string>
+    <string name="artist_tab_search_results">Search results</string>
 </resources>

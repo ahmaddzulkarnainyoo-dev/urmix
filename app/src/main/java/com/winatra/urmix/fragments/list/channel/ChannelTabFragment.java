@@ -8,11 +8,10 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.evernote.android.state.State;
-
 import com.winatra.urmix.R;
-import com.winatra.urmix.databinding.PlaylistControlBinding;
 import com.winatra.urmix.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.ListExtractor;
@@ -26,9 +25,7 @@ import com.winatra.urmix.fragments.list.BaseListInfoFragment;
 import com.winatra.urmix.fragments.list.playlist.PlaylistControlViewHolder;
 import com.winatra.urmix.player.playqueue.ChannelTabPlayQueue;
 import com.winatra.urmix.player.playqueue.PlayQueue;
-import com.winatra.urmix.util.ChannelTabHelper;
 import com.winatra.urmix.util.ExtractorHelper;
-import com.winatra.urmix.util.PlayButtonHelper;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -44,8 +41,6 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     protected ListLinkHandler tabHandler;
     @State
     protected String channelName;
-
-    private PlaylistControlBinding playlistControlBinding;
 
     @NonNull
     public static ChannelTabFragment getInstance(final int serviceId,
@@ -82,16 +77,18 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        playlistControlBinding = null;
+    }
+
+    @Nullable
+    public String getTabFilter() {
+        if (tabHandler == null || tabHandler.getContentFilters().isEmpty()) {
+            return null;
+        }
+        return tabHandler.getContentFilters().get(0);
     }
 
     @Override
     protected Supplier<View> getListHeaderSupplier() {
-        if (ChannelTabHelper.isStreamsTab(tabHandler)) {
-            playlistControlBinding = PlaylistControlBinding
-                    .inflate(activity.getLayoutInflater(), itemsList, false);
-            return playlistControlBinding::getRoot;
-        }
         return null;
     }
 
@@ -143,17 +140,12 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
             }
         }
 
-        if (playlistControlBinding != null) {
-            // PlaylistControls should be visible only if there is some item in
-            // infoListAdapter other than header
-            if (infoListAdapter.getItemCount() > 1) {
-                playlistControlBinding.getRoot().setVisibility(View.VISIBLE);
-            } else {
-                playlistControlBinding.getRoot().setVisibility(View.GONE);
-            }
-
-            PlayButtonHelper.initPlaylistControlClickListener(
-                    activity, playlistControlBinding, this);
+        final boolean isEmpty = result.getRelatedItems().isEmpty();
+        final boolean hasPlayableStreams = infoListAdapter.getItemsList().stream()
+                .anyMatch(StreamInfoItem.class::isInstance);
+        final Fragment parent = getParentFragment();
+        if (parent instanceof ChannelFragment) {
+            ((ChannelFragment) parent).onTabContentLoaded(this, isEmpty, hasPlayableStreams);
         }
     }
 

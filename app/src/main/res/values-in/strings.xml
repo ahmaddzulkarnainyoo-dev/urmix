@@ -1069,4 +1069,12 @@
     <string name="download_added_to_queue">Ditambahkan ke antrean</string>
     <string name="playlist_new_action">+ Playlist baru</string>
     <string name="playlist_added_snackbar">Ditambahkan ke %s</string>
+
+    <!-- URMIX Stage 5 Artist -->
+    <string name="artist_play">Putar</string>
+    <string name="artist_shuffle">Acak</string>
+    <string name="artist_tab_popular_songs">Lagu populer</string>
+    <string name="artist_tab_albums">Album</string>
+    <string name="artist_tab_videos">Video</string>
+    <string name="artist_tab_search_results">Hasil pencarian</string>
 </resources>
