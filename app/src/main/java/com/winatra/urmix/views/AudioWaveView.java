@@ -15,6 +15,7 @@ public final class AudioWaveView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private boolean animating;
+    private float waveCenterY = -1f;
 
     public AudioWaveView(final Context context, @Nullable final AttributeSet attrs) {
         super(context, attrs);
@@ -32,6 +33,13 @@ public final class AudioWaveView extends View {
         }
     }
 
+    public void setWaveCenterY(final float centerY) {
+        if (Math.abs(this.waveCenterY - centerY) >= 1f) {
+            this.waveCenterY = centerY;
+            invalidate();
+        }
+    }
+
     @Override
     protected void onDraw(final Canvas canvas) {
         super.onDraw(canvas);
@@ -41,12 +49,13 @@ public final class AudioWaveView extends View {
             return;
         }
 
+        final float baseCenterY = waveCenterY > 0f ? waveCenterY : height * 0.60f;
         final float time = SystemClock.uptimeMillis() / 1000f;
-        drawWave(canvas, width, height * 0.66f, height * 0.022f,
+        drawWave(canvas, width, baseCenterY, height * 0.020f,
                 time * 0.55f, 0x6677D7FF);
-        drawWave(canvas, width, height * 0.68f, height * 0.028f,
+        drawWave(canvas, width, baseCenterY + height * 0.014f, height * 0.026f,
                 time * 0.42f + 1.8f, 0x557B61FF);
-        drawWave(canvas, width, height * 0.64f, height * 0.016f,
+        drawWave(canvas, width, baseCenterY - height * 0.014f, height * 0.015f,
                 time * 0.68f + 3.2f, 0x4489F7FF);
 
         if (animating && getVisibility() == VISIBLE) {

@@ -438,8 +438,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
         binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
         final ViewGroup.LayoutParams playPauseParams = binding.playPauseButton.getLayoutParams();
-        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 56 : 64, context);
-        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 16 : 18, context);
+        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 72 : 64, context);
+        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 20 : 18, context);
         playPauseParams.width = playButtonSize;
         playPauseParams.height = playButtonSize;
         binding.playPauseButton.setLayoutParams(playPauseParams);
@@ -484,14 +484,17 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 binding.bottomSeekbarPreviewLayout.getLayoutParams();
 
         if (audioFirst) {
+            final int margin24 = DeviceUtils.dpToPx(24, context);
+            binding.topControls.setPaddingRelative(
+                    margin24, binding.topControls.getPaddingTop(), margin24, 0);
             mainParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             mainParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
             mainParams.addRule(RelativeLayout.ABOVE, R.id.audioUtilityBar);
-            binding.mainPlaybackControls.setPadding(
-                    DeviceUtils.dpToPx(20, context),
-                    DeviceUtils.dpToPx(10, context),
-                    DeviceUtils.dpToPx(20, context),
-                    DeviceUtils.dpToPx(6, context));
+            binding.mainPlaybackControls.setPaddingRelative(
+                    margin24,
+                    DeviceUtils.dpToPx(4, context),
+                    margin24,
+                    DeviceUtils.dpToPx(4, context));
 
             bottomParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
             bottomParams.addRule(RelativeLayout.ABOVE, R.id.mainPlaybackControls);
@@ -504,6 +507,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                     audioLyricsExpanded ? View.VISIBLE : View.GONE);
             binding.playbackControlRoot.post(this::updateAudioArtworkBounds);
         } else {
+            final int defaultControlsPad = context.getResources()
+                    .getDimensionPixelSize(R.dimen.player_main_controls_padding);
+            binding.topControls.setPaddingRelative(
+                    defaultControlsPad, binding.topControls.getPaddingTop(),
+                    defaultControlsPad, 0);
             mainParams.height = MATCH_PARENT;
             mainParams.removeRule(RelativeLayout.ABOVE);
             mainParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
@@ -569,7 +577,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 (RelativeLayout.LayoutParams) binding.playbackEndTime.getLayoutParams();
         final RelativeLayout.LayoutParams liveParams =
                 (RelativeLayout.LayoutParams) binding.playbackLiveSync.getLayoutParams();
-        final int padH = DeviceUtils.dpToPx(stacked ? 20 : 16, context);
+        final int padH = DeviceUtils.dpToPx(stacked ? 24 : 16, context);
         binding.bottomControls.setPaddingRelative(padH, 0, padH,
                 DeviceUtils.dpToPx(stacked ? 6 : 0, context));
 
@@ -679,6 +687,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.albumArtTopGuide.setLayoutParams(topGuide);
             binding.albumArtBottomGuide.setLayoutParams(bottomGuide);
         }
+        final int artBottom = binding.albumArtFull.getBottom();
+        final float waveCenterY = artBottom > 0
+                ? (artBottom + bottomY) * 0.5f
+                : bottomY;
+        binding.audioWaveView.setWaveCenterY(waveCenterY);
     }
 
     private void toggleAudioLyrics() {
@@ -1047,7 +1060,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 .orElse(/*no stream info=*/true);
 
         binding.queueButton.setVisibility(showQueue ? View.VISIBLE : View.GONE);
-        binding.queueButton.setAlpha(showQueue ? 1.0f : 0.4f);
+        binding.queueButton.setAlpha(showQueue ? 1.0f : 0.38f);
         binding.queueButton.setEnabled(showQueue);
         binding.segmentsButton.setVisibility(showSegment ? View.VISIBLE : View.GONE);
         binding.segmentsButton.setAlpha(showSegment ? 1.0f : 0.0f);

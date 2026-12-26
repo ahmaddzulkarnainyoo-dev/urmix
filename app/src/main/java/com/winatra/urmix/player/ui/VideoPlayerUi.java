@@ -18,6 +18,7 @@ import static com.winatra.urmix.player.helper.PlayerHelper.retrieveSeekDurationF
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -48,11 +49,13 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.BitmapCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -885,10 +888,10 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         if (isMainPlayerAudioFirstMode()) {
             binding.playPreviousButton.setVisibility(View.VISIBLE);
             binding.playPreviousButton.setEnabled(showPrev);
-            binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.35f);
+            binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.38f);
             binding.playNextButton.setVisibility(View.VISIBLE);
             binding.playNextButton.setEnabled(showNext);
-            binding.playNextButton.setAlpha(showNext ? 1.0f : 0.35f);
+            binding.playNextButton.setAlpha(showNext ? 1.0f : 0.38f);
         } else {
             binding.playPreviousButton.setEnabled(showPrev);
             binding.playPreviousButton.setVisibility(showPrev ? View.VISIBLE : View.INVISIBLE);
@@ -1074,13 +1077,13 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             animate(binding.playPreviousButton, show, duration, AnimationType.SCALE_AND_ALPHA);
         } else if (isMainPlayerAudioFirstMode()) {
             binding.playPreviousButton.setVisibility(View.VISIBLE);
-            binding.playPreviousButton.setAlpha(0.35f);
+            binding.playPreviousButton.setAlpha(0.38f);
         }
         if (!show || playQueue.getIndex() + 1 < playQueue.getStreams().size()) {
             animate(binding.playNextButton, show, duration, AnimationType.SCALE_AND_ALPHA);
         } else if (isMainPlayerAudioFirstMode()) {
             binding.playNextButton.setVisibility(View.VISIBLE);
-            binding.playNextButton.setAlpha(0.35f);
+            binding.playNextButton.setAlpha(0.38f);
         }
     }
     //endregion
@@ -1131,7 +1134,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.shuffleButton.setImageResource(shuffled
                 ? R.drawable.urmix_player_shuffle_active
                 : R.drawable.urmix_player_shuffle);
-        binding.shuffleButton.setImageAlpha(shuffled ? 255 : 150);
+        final int tintColor = ContextCompat.getColor(context, shuffled
+                ? R.color.urmix_player_accent
+                : R.color.urmix_player_text_muted);
+        ImageViewCompat.setImageTintList(
+                binding.shuffleButton, ColorStateList.valueOf(tintColor));
+        binding.shuffleButton.setImageAlpha(255);
     }
 
     private void setRepeatButton(final int repeatMode) {
@@ -1139,7 +1147,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         final int resId = active
                 ? R.drawable.urmix_player_repeat_active : R.drawable.urmix_player_repeat;
         binding.repeatButton.setImageResource(resId);
-        binding.repeatButton.setImageAlpha(active ? 255 : 150);
+        final int tintColor = ContextCompat.getColor(context, active
+                ? R.color.urmix_player_accent
+                : R.color.urmix_player_text_muted);
+        ImageViewCompat.setImageTintList(
+                binding.repeatButton, ColorStateList.valueOf(tintColor));
+        binding.repeatButton.setImageAlpha(255);
     }
 
     //endregion
@@ -1176,6 +1189,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.titleTextView.setText(info.getName());
         binding.channelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
         binding.audioTitleTextView.setText(info.getName());
+        binding.audioTitleTextView.setSelected(false);
+        binding.audioTitleTextView.setSelected(true);
         binding.audioChannelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
         binding.albumArtFull.setContentDescription(info.getName());
         final TextView idleTitle = binding.getRoot().findViewById(R.id.audioIdleTitle);
