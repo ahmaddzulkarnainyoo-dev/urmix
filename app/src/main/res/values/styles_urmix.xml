@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- URMIX Design System Shared Styles (Stage 2) -->
+
+    <!-- Typography -->
+    <style name="UrmixText" parent="TextAppearance.AppCompat" />
+
+    <style name="UrmixText.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/urmix_text_title</item>
+        <item name="android:textColor">@color/urmix_text</item>
+    </style>
+
+    <style name="UrmixText.Body">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/urmix_text_body</item>
+        <item name="android:textColor">@color/urmix_text</item>
+    </style>
+
+    <style name="UrmixText.BodyMuted">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/urmix_text_body</item>
+        <item name="android:textColor">@color/urmix_text_muted</item>
+    </style>
+
+    <style name="UrmixText.Caption">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/urmix_text_caption</item>
+        <item name="android:textColor">@color/urmix_text_muted</item>
+    </style>
+
+    <!-- Shapes -->
+    <style name="UrmixThumbnailShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/urmix_radius_thumbnail</item>
+    </style>
+
+    <!-- Unified Popup Menu -->
+    <style name="UrmixPopupMenuStyle" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_urmix_menu</item>
+    </style>
+
+    <!-- Pill & Action Buttons (min 48dp touch target) -->
+    <style name="UrmixButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:minHeight">@dimen/urmix_touch_min</item>
+        <item name="android:minWidth">@dimen/urmix_touch_min</item>
+        <item name="android:paddingStart">@dimen/urmix_space_5</item>
+        <item name="android:paddingEnd">@dimen/urmix_space_5</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/urmix_text_body</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="UrmixButton.Primary">
+        <item name="android:background">@drawable/bg_urmix_button_primary</item>
+        <item name="android:textColor">@color/urmix_text</item>
+    </style>
+
+    <style name="UrmixButton.Secondary">
+        <item name="android:background">@drawable/bg_urmix_button_secondary</item>
+        <item name="android:textColor">@color/urmix_text</item>
+    </style>
+
+    <style name="UrmixButton.Text">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textColor">@color/urmix_accent_text</item>
+    </style>
+
+    <style name="UrmixButton.Danger">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textColor">@color/urmix_danger</item>
+    </style>
+
+    <style name="UrmixIconButton">
+        <item name="android:layout_width">@dimen/urmix_touch_min</item>
+        <item name="android:layout_height">@dimen/urmix_touch_min</item>
+        <item name="android:minWidth">@dimen/urmix_touch_min</item>
+        <item name="android:minHeight">@dimen/urmix_touch_min</item>
+        <item name="android:padding">@dimen/urmix_space_3</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="tint">@color/urmix_text_muted</item>
+    </style>
+
+    <!-- Bottom Sheet Components -->
+    <style name="UrmixSheetContainer">
+        <item name="android:background">@drawable/bg_urmix_sheet</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">@dimen/urmix_space_3</item>
+        <item name="android:paddingBottom">@dimen/urmix_space_4</item>
+    </style>
+
+    <style name="UrmixSheetHandle">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">4dp</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:background">@drawable/bg_player_sheet_handle</item>
+    </style>
+
+    <style name="UrmixSheetRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/urmix_touch_min</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/urmix_margin</item>
+        <item name="android:paddingEnd">@dimen/urmix_margin</item>
+        <item name="android:paddingTop">@dimen/urmix_space_3</item>
+        <item name="android:paddingBottom">@dimen/urmix_space_3</item>
+    </style>
+
+    <style name="UrmixSheetRowIcon">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="tint">@color/urmix_text_muted</item>
+    </style>
+
+    <style name="UrmixSheetRowLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">@dimen/urmix_space_4</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/urmix_text_title</item>
+        <item name="android:textColor">@color/urmix_text</item>
+    </style>
+</resources>

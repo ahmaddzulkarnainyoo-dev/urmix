@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/urmixSheetHandle"
+        style="@style/UrmixSheetHandle"
+        android:layout_marginBottom="@dimen/urmix_space_3" />
+
+    <LinearLayout
+        android:id="@+id/urmixSheetHeaderRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/urmix_margin"
+        android:paddingEnd="@dimen/urmix_margin"
+        android:paddingBottom="@dimen/urmix_space_3">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/urmixSheetHeaderThumb"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder_thumbnail_video"
+            app:shapeAppearanceOverlay="@style/UrmixThumbnailShape" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/urmix_space_3"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/urmixSheetHeaderTitle"
+                style="@style/UrmixText.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Song Title" />
+
+            <com.winatra.urmix.views.NewPipeTextView
+                android:id="@+id/urmixSheetHeaderSubtitle"
+                style="@style/UrmixText.BodyMuted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Artist Name" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/urmixSheetHeaderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/urmix_margin"
+        android:layout_marginEnd="@dimen/urmix_margin"
+        android:background="@color/urmix_border_subtle" />
+
+</LinearLayout>

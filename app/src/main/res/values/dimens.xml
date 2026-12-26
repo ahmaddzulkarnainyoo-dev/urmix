@@ -7,9 +7,31 @@
     <dimen name="spacing_micro">4dp</dimen>
     <dimen name="spacing_nano">2dp</dimen>
 
+    <!-- URMIX Design System Tokens (Stage 2) -->
+    <dimen name="urmix_space_1">4dp</dimen>
+    <dimen name="urmix_space_2">8dp</dimen>
+    <dimen name="urmix_space_3">12dp</dimen>
+    <dimen name="urmix_space_4">16dp</dimen>
+    <dimen name="urmix_space_5">20dp</dimen>
+    <dimen name="urmix_space_6">24dp</dimen>
+    <dimen name="urmix_margin">16dp</dimen>
+
+    <dimen name="urmix_radius_thumbnail">8dp</dimen>
+    <dimen name="urmix_radius_card">16dp</dimen>
+    <dimen name="urmix_radius_sheet">24dp</dimen>
+    <dimen name="urmix_radius_pill">999dp</dimen>
+
+    <dimen name="urmix_touch_min">48dp</dimen>
+    <dimen name="urmix_row_song_height">72dp</dimen>
+    <dimen name="urmix_row_thumbnail_size">56dp</dimen>
+
+    <dimen name="urmix_text_title">16sp</dimen>
+    <dimen name="urmix_text_body">14sp</dimen>
+    <dimen name="urmix_text_caption">12sp</dimen>
+
     <!-- URMIX premium surface rhythm -->
     <dimen name="urmix_surface_radius">16dp</dimen>
-    <dimen name="urmix_thumbnail_radius">12dp</dimen>
+    <dimen name="urmix_thumbnail_radius">8dp</dimen>
     <dimen name="urmix_card_elevation">2dp</dimen>
     <dimen name="urmix_home_gutter">16dp</dimen>
 

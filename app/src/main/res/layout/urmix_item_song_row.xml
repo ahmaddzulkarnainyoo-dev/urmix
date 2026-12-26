@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/itemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/urmix_row_song_height"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingStart="@dimen/urmix_margin"
+    android:paddingEnd="@dimen/urmix_space_1"
+    android:paddingTop="@dimen/urmix_space_2"
+    android:paddingBottom="@dimen/urmix_space_2">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/itemThumbnailView"
+        android:layout_width="@dimen/urmix_row_thumbnail_size"
+        android:layout_height="@dimen/urmix_row_thumbnail_size"
+        android:scaleType="centerCrop"
+        android:src="@drawable/placeholder_thumbnail_video"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/UrmixThumbnailShape" />
+
+    <com.winatra.urmix.views.NewPipeTextView
+        android:id="@+id/itemVideoTitleView"
+        style="@style/UrmixText.Title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/urmix_space_3"
+        android:layout_marginEnd="@dimen/urmix_space_1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintBottom_toTopOf="@+id/itemSubtitleRow"
+        app:layout_constraintEnd_toStartOf="@+id/itemMoreButton"
+        app:layout_constraintStart_toEndOf="@+id/itemThumbnailView"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Track Title" />
+
+    <LinearLayout
+        android:id="@+id/itemSubtitleRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/urmix_space_3"
+        android:layout_marginTop="@dimen/urmix_space_1"
+        android:layout_marginEnd="@dimen/urmix_space_1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/itemMoreButton"
+        app:layout_constraintStart_toEndOf="@+id/itemThumbnailView"
+        app:layout_constraintTop_toBottomOf="@+id/itemVideoTitleView">
+
+        <ImageView
+            android:id="@+id/itemDownloadedIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="@dimen/urmix_space_1"
+            android:contentDescription="@null"
+            android:visibility="gone"
+            app:tint="@color/urmix_accent_text"
+            tools:src="@drawable/ic_file_download"
+            tools:visibility="visible" />
+
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/itemUploaderView"
+            style="@style/UrmixText.BodyMuted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Artist · 4:10" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/itemMoreButton"
+        style="@style/UrmixIconButton"
+        android:contentDescription="@string/more_options"
+        android:src="@drawable/ic_more_vert"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

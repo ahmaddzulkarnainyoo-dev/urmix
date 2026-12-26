@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#141C2F" />
+    <solid android:color="@color/urmix_surface" />
     <corners
-        android:topLeftRadius="20dp"
-        android:topRightRadius="20dp" />
+        android:topLeftRadius="@dimen/urmix_radius_sheet"
+        android:topRightRadius="@dimen/urmix_radius_sheet" />
 </shape>
