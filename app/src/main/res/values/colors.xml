@@ -122,7 +122,7 @@
     <color name="urmix_drawer_ripple_subtle">#1FFFFFFF</color>
 
     <!-- Miscellaneous -->
-    <color name="queue_background_color">@color/urmix_player_surface</color>
+    <color name="queue_background_color">@color/urmix_player_sheet</color>
     <color name="drawer_header_font_color">#F2FFFFFF</color>
     <color name="duration_background_color">#aa000000</color>
     <color name="live_duration_background_color">#c8E53935</color>

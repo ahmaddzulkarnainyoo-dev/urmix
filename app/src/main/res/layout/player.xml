@@ -1135,72 +1135,95 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-        <RelativeLayout
+        <LinearLayout
             android:id="@+id/itemsListControl"
             android:layout_width="match_parent"
-            android:layout_height="60dp">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/itemsListHeaderTitle"
-                style="@style/TextAppearance.AppCompat.Medium"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignEnd="@id/itemsListClose"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="56dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="@string/chapters"
-                android:textColor="@android:color/white"
-                android:visibility="gone" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/itemsListHeaderDuration"
-                style="@style/TextAppearance.AppCompat.Medium"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="16dp"
-                android:layout_toStartOf="@id/addToPlaylistButton"
-                android:gravity="center"
-                android:textColor="@android:color/white" />
-
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/addToPlaylistButton"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:layout_centerVertical="true"
-                android:layout_toLeftOf="@+id/itemsListClose"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="@string/add_to_playlist"
-                android:focusable="true"
-                android:padding="10dp"
-                android:scaleType="fitXY"
-                android:src="@drawable/ic_playlist_add"
-                android:tint="?attr/colorAccent"
-                tools:ignore="RtlHardcoded" />
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/itemsListClose"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:layout_marginEnd="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:contentDescription="@string/close"
                 android:focusable="true"
-                android:padding="10dp"
-                android:scaleType="fitXY"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_close"
-                app:tint="@color/white" />
+                app:tint="@color/urmix_player_text" />
 
-        </RelativeLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/itemsListHeaderTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/player_utility_queue"
+                    android:textColor="@color/urmix_player_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/itemsListHeaderDuration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/urmix_player_text_muted"
+                    android:textSize="12sp"
+                    tools:text="12 lagu • 0:06 / 42:10" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/addToPlaylistButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/selector_player_utility"
+                android:clickable="true"
+                android:contentDescription="@string/save_queue"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_playlist_add"
+                    app:tint="@color/urmix_drawer_accent" />
+
+                <com.winatra.urmix.views.NewPipeTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:singleLine="true"
+                    android:text="@string/save_queue"
+                    android:textColor="@color/urmix_drawer_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/itemsList"

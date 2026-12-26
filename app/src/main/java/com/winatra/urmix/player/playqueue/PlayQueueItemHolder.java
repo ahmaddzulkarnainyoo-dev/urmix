@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.winatra.urmix.R;
@@ -19,6 +20,8 @@ public class PlayQueueItemHolder extends RecyclerView.ViewHolder {
     final TextView itemAdditionalDetailsView;
 
     public final ImageView itemThumbnailView;
+    @Nullable
+    public final ImageView itemEqualizerView;
     final ImageView itemHandle;
 
     public final View itemRoot;
@@ -30,6 +33,7 @@ public class PlayQueueItemHolder extends RecyclerView.ViewHolder {
         itemDurationView = v.findViewById(R.id.itemDurationView);
         itemAdditionalDetailsView = v.findViewById(R.id.itemAdditionalDetails);
         itemThumbnailView = v.findViewById(R.id.itemThumbnailView);
+        itemEqualizerView = v.findViewById(R.id.itemEqualizerView);
         itemHandle = v.findViewById(R.id.itemHandle);
     }
 }

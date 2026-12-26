@@ -31,15 +31,30 @@ public abstract class PlayQueueItemTouchCallback extends ItemTouchHelper.SimpleC
     }
 
     @Override
+    public int getMovementFlags(@NonNull final RecyclerView recyclerView,
+                                @NonNull final RecyclerView.ViewHolder viewHolder) {
+        if (!(viewHolder instanceof PlayQueueItemHolder)) {
+            return makeMovementFlags(0, 0);
+        }
+        return super.getMovementFlags(recyclerView, viewHolder);
+    }
+
+    @Override
     public boolean onMove(@NonNull final RecyclerView recyclerView,
                           final RecyclerView.ViewHolder source,
                           final RecyclerView.ViewHolder target) {
-        if (source.getItemViewType() != target.getItemViewType()) {
+        if (!(source instanceof PlayQueueItemHolder)
+                || !(target instanceof PlayQueueItemHolder)
+                || source.getItemViewType() != target.getItemViewType()) {
             return false;
         }
 
-        final int sourceIndex = source.getLayoutPosition();
-        final int targetIndex = target.getLayoutPosition();
+        final int sourceIndex = source.getBindingAdapterPosition();
+        final int targetIndex = target.getBindingAdapterPosition();
+        if (sourceIndex == RecyclerView.NO_POSITION
+                || targetIndex == RecyclerView.NO_POSITION) {
+            return false;
+        }
         onMove(sourceIndex, targetIndex);
         return true;
     }
@@ -56,6 +71,8 @@ public abstract class PlayQueueItemTouchCallback extends ItemTouchHelper.SimpleC
 
     @Override
     public void onSwiped(final RecyclerView.ViewHolder viewHolder, final int swipeDir) {
-        onSwiped(viewHolder.getBindingAdapterPosition());
+        if (viewHolder instanceof PlayQueueItemHolder) {
+            onSwiped(viewHolder.getBindingAdapterPosition());
+        }
     }
 }

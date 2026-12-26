@@ -40,7 +40,7 @@
     <string name="home_greeting_morning">Good Morning</string>
     <string name="home_greeting_afternoon">Good Afternoon</string>
     <string name="home_greeting_evening">Good Evening</string>
-    <string name="home_subtitle">Your music, your way. Listen or watch.</string>
+    <string name="home_subtitle">Let the music flow.</string>
     <string name="home_quick_play">Continue listening</string>
     <string name="home_made_for_you">Made for You</string>
     <string name="home_trending_audio">Trending Music</string>
@@ -53,8 +53,8 @@
     <string name="home_playback_error">Couldn’t start this track. Try again in a moment.</string>
     <string name="home_podcasting">Podcasts</string>
     <string name="home_empty">Nothing here yet — explore your collection or see what’s trending.</string>
-    <string name="home_chip_search">Search music</string>
-    <string name="home_chip_library">Bookmarks</string>
+    <string name="home_chip_search">Shuffle play</string>
+    <string name="home_chip_library">My collection</string>
     <string name="home_chip_refresh">Refresh</string>
     <string name="home_discovery_title">Your music stage is ready</string>
     <string name="home_discovery_subtitle">Search for an artist or track, or open your saved bookmarks to fill your home feed.</string>
@@ -64,7 +64,7 @@
     <string name="home_scope_filter">Home content scope</string>
     <string name="home_scope_all">All</string>
     <string name="home_scope_local">Local</string>
-    <string name="home_vibe_title">Find a mood</string>
+    <string name="home_vibe_title">Choose a mood</string>
     <string name="home_vibe_chill">Chill night</string>
     <string name="home_vibe_lofi">Lo-fi</string>
     <string name="home_vibe_kpop">K-pop</string>
@@ -1064,6 +1064,9 @@
     <string name="player_utility_queue">Queue</string>
     <string name="player_utility_lyrics">Lyrics</string>
     <string name="player_utility_save">Save</string>
+    <string name="save_queue">Save queue</string>
+    <string name="queue_count_duration">%1$d tracks • %2$s / %3$s</string>
+    <string name="queue_item_removed">Removed from queue</string>
     <string name="player_ambient_motion">Soft ambient motion</string>
     <string name="player_more_options">Playback options</string>
     <string name="sleep_timer">Sleep timer</string>

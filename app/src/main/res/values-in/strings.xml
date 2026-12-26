@@ -889,10 +889,10 @@
     <string name="home_greeting_morning">Selamat Pagi</string>
     <string name="home_greeting_afternoon">Selamat Siang</string>
     <string name="home_greeting_evening">Selamat Malam</string>
-    <string name="home_subtitle">Musik favoritmu, bebas didengar atau ditonton.</string>
+    <string name="home_subtitle">Biarkan musiknya mengalir.</string>
     <string name="home_quick_play">Lanjutkan mendengarkan</string>
     <string name="home_made_for_you">Untukmu</string>
-    <string name="home_trending_audio">Musik yang Lagi Ramai</string>
+    <string name="home_trending_audio">Musik yang lagi ramai</string>
     <string name="home_trending_loading">Memuat musik yang lagi ramai…</string>
     <string name="home_trending_offline">Musik trending memerlukan koneksi internet.</string>
     <string name="home_trending_unavailable">Musik trending belum tersedia dari layanan ini.</string>
@@ -902,8 +902,8 @@
     <string name="home_playback_error">Lagu tidak bisa diputar. Coba lagi sebentar lagi.</string>
     <string name="home_podcasting">Podcast</string>
     <string name="home_empty">Belum ada apa-apa di sini. Coba lihat koleksi atau yang sedang trending.</string>
-    <string name="home_chip_search">Cari musik</string>
-    <string name="home_chip_library">Koleksi</string>
+    <string name="home_chip_search">Putar Acak</string>
+    <string name="home_chip_library">Koleksi Saya</string>
     <string name="home_chip_refresh">Muat ulang</string>
     <string name="home_discovery_title">Ruang musikmu sudah siap</string>
     <string name="home_discovery_subtitle">Cari lagu atau musisi favoritmu, atau buka koleksi tersimpan untuk mulai mengisi beranda ini.</string>
@@ -958,6 +958,9 @@
     <string name="player_utility_queue">Antrean</string>
     <string name="player_utility_lyrics">Lirik</string>
     <string name="player_utility_save">Simpan</string>
+    <string name="save_queue">Simpan antrean</string>
+    <string name="queue_count_duration">%1$d lagu • %2$s / %3$s</string>
+    <string name="queue_item_removed">Dihapus dari antrean</string>
     <string name="player_lyrics_empty">Lirik belum tersedia untuk lagu ini.</string>
     <string name="player_speed_menu">Kecepatan putar</string>
 

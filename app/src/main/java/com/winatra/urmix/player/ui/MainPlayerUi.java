@@ -61,6 +61,7 @@ import com.google.android.exoplayer2.video.VideoSize;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import com.winatra.urmix.App;
+import com.google.android.material.snackbar.Snackbar;
 import com.winatra.urmix.R;
 import com.winatra.urmix.databinding.PlayerBinding;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
@@ -229,6 +230,14 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
         binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
 
+        ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel,
+                (view, windowInsets) -> {
+                    final Insets bars = windowInsets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                                    | WindowInsetsCompat.Type.displayCutout());
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                    return windowInsets;
+                });
         ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot,
                 (view, windowInsets) -> {
                     final Insets bars = windowInsets.getInsets(
@@ -317,6 +326,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioLyricsButton.setOnClickListener(null);
         binding.audioSavePlaylistButton.setOnClickListener(null);
         binding.audioLyricsView.setOnClickListener(null);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, null);
         ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot, null);
         if (audioBoundsLayoutListener != null) {
             binding.topControls.removeOnLayoutChangeListener(audioBoundsLayoutListener);
@@ -341,6 +351,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         playQueueAdapter = new PlayQueueAdapter(context,
                 Objects.requireNonNull(player.getPlayQueue()));
         playQueueAdapter.setAudioVariant(isAudioFirstMode());
+        playQueueAdapter.setShowAutoplaySwitch(true);
         segmentAdapter = new StreamSegmentAdapter(getStreamSegmentListener());
 
         // Make sure video and text tracks are enabled if the user is in the app, in the case user
@@ -961,7 +972,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (!isFullscreen) {
             ViewCompat.requestApplyInsets(binding.playbackControlRoot);
         }
-        binding.itemsListPanel.setPadding(0, 0, 0, 0);
+        ViewCompat.requestApplyInsets(binding.itemsListPanel);
         player.getFragmentListener().ifPresent(PlayerServiceEventListener::onViewCreated);
     }
 
@@ -1393,7 +1404,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             buildQueue();
             updateQueuePanelBounds(true);
 
-            binding.itemsListHeaderTitle.setVisibility(View.GONE);
+            binding.itemsListHeaderTitle.setText(R.string.player_utility_queue);
+            binding.itemsListHeaderTitle.setVisibility(View.VISIBLE);
             binding.itemsListHeaderDuration.setVisibility(View.VISIBLE);
             binding.shuffleButton.setVisibility(View.VISIBLE);
             binding.repeatButton.setVisibility(View.VISIBLE);
@@ -1406,7 +1418,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
             @Nullable final PlayQueue playQueue = player.getPlayQueue();
             if (playQueue != null) {
-                binding.itemsList.scrollToPosition(playQueue.getIndex());
+                binding.itemsList.scrollToPosition(
+                        playQueueAdapter.toAdapterPosition(playQueue.getIndex()));
             }
             if (player.getExoPlayer() != null) {
                 updateQueueTime((int) player.getExoPlayer().getCurrentPosition());
@@ -1462,6 +1475,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         hideSystemUIIfNeeded();
         buildSegments();
 
+        binding.itemsListHeaderTitle.setText(R.string.chapters);
         binding.itemsListHeaderTitle.setVisibility(View.VISIBLE);
         binding.itemsListHeaderDuration.setVisibility(View.GONE);
         binding.shuffleButton.setVisibility(View.GONE);
@@ -1655,17 +1669,40 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             @Override
             public void onMove(final int sourceIndex, final int targetIndex) {
                 @Nullable final PlayQueue playQueue = player.getPlayQueue();
-                if (playQueue != null) {
-                    playQueue.move(sourceIndex, targetIndex);
+                if (playQueue == null || playQueueAdapter == null) {
+                    return;
+                }
+                final int fromQueue = playQueueAdapter.toQueuePosition(sourceIndex);
+                final int toQueue = playQueueAdapter.toQueuePosition(targetIndex);
+                if (fromQueue >= 0 && toQueue >= 0) {
+                    playQueue.move(fromQueue, toQueue);
                 }
             }
 
             @Override
             public void onSwiped(final int index) {
                 @Nullable final PlayQueue playQueue = player.getPlayQueue();
-                if (playQueue != null && index != -1) {
-                    playQueue.remove(index);
+                if (playQueue == null || playQueueAdapter == null || index == -1) {
+                    return;
                 }
+                final int queueIndex = playQueueAdapter.toQueuePosition(index);
+                final List<PlayQueueItem> streams = playQueue.getStreams();
+                if (queueIndex < 0 || queueIndex >= streams.size()) {
+                    return;
+                }
+                final PlayQueueItem removedItem = streams.get(queueIndex);
+                playQueue.remove(queueIndex);
+                Snackbar.make(binding.itemsListPanel,
+                                R.string.queue_item_removed,
+                                Snackbar.LENGTH_LONG)
+                        .setAction(R.string.undo, v -> {
+                            playQueue.append(Collections.singletonList(removedItem));
+                            final int appendedIndex = playQueue.size() - 1;
+                            if (queueIndex < appendedIndex) {
+                                playQueue.move(appendedIndex, queueIndex);
+                            }
+                        })
+                        .show();
             }
         };
     }
@@ -1705,8 +1742,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         final int currentStream = playQueue.getIndex();
         final List<PlayQueueItem> streams = playQueue.getStreams();
         if (streams.isEmpty() || currentStream < 0 || currentStream >= streams.size()) {
-            binding.itemsListHeaderDuration.setText(
-                    String.format("%s/%s", getTimeString(0), getTimeString(0)));
+            binding.itemsListHeaderDuration.setText(context.getString(
+                    R.string.queue_count_duration,
+                    streams.size(),
+                    getTimeString(0),
+                    getTimeString(0)));
             return;
         }
 
@@ -1718,11 +1758,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 .mapToLong(item -> Math.max(item.getDuration(), 0L))
                 .sum() * 1000;
 
-        binding.itemsListHeaderDuration.setText(
-                String.format("%s/%s",
-                        getTimeString(currentTime + before),
-                        getTimeString(before + after)
-                ));
+        binding.itemsListHeaderDuration.setText(context.getString(
+                R.string.queue_count_duration,
+                streams.size(),
+                getTimeString(currentTime + before),
+                getTimeString(before + after)));
     }
 
     @Override
