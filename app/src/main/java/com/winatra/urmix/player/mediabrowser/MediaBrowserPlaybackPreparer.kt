@@ -22,6 +22,7 @@ import com.winatra.urmix.player.playqueue.PlaylistPlayQueue
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.util.ChannelTabHelper
 import com.winatra.urmix.util.ExtractorHelper
+import com.winatra.urmix.util.ServiceHelper
 import com.winatra.urmix.util.NavigationHelper
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
@@ -32,6 +33,7 @@ import java.util.function.Consumer
 import org.schabi.newpipe.extractor.InfoItem.InfoType
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 
 /**
  * This class is used to cleanly separate the Service implementation (in
@@ -62,7 +64,8 @@ class MediaBrowserPlaybackPreparer(
 
     //region Overrides
     override fun getSupportedPrepareActions(): Long {
-        return PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID
+        return PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or
+            PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH
     }
 
     override fun onPrepare(playWhenReady: Boolean) {
@@ -91,7 +94,26 @@ class MediaBrowserPlaybackPreparer(
     }
 
     override fun onPrepareFromSearch(query: String, playWhenReady: Boolean, extras: Bundle?) {
-        onUnsupportedError()
+        if (query.isBlank()) {
+            onUnsupportedError()
+            return
+        }
+        disposable?.dispose()
+        disposable = ExtractorHelper.searchFor(
+            ServiceHelper.getSelectedServiceId(context), query.trim(), listOf(), ""
+        ).map { info ->
+            val item = info.relatedItems.filterIsInstance<StreamInfoItem>().firstOrNull()
+                ?: throw ContentNotAvailableException("No playable search result")
+            SinglePlayQueue(listOf(item), 0)
+        }.subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { queue ->
+                    clearMediaSessionError.run()
+                    NavigationHelper.playOnBackgroundPlayer(context, queue, playWhenReady)
+                },
+                ::onPrepareError
+            )
     }
 
     override fun onPrepareFromUri(uri: Uri, playWhenReady: Boolean, extras: Bundle?) {

@@ -6,6 +6,8 @@ import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
 import android.util.Log;
 
+import java.util.function.IntConsumer;
+
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.media.AudioFocusRequestCompat;
@@ -24,13 +26,16 @@ public class AudioReactor implements AudioManager.OnAudioFocusChangeListener, An
     private final ExoPlayer player;
     private final Context context;
     private final AudioManager audioManager;
+    private final IntConsumer audioSessionChanged;
 
     private final AudioFocusRequestCompat request;
 
     public AudioReactor(@NonNull final Context context,
-                        @NonNull final ExoPlayer player) {
+                        @NonNull final ExoPlayer player,
+                        @NonNull final IntConsumer audioSessionChanged) {
         this.player = player;
         this.context = context;
+        this.audioSessionChanged = audioSessionChanged;
         this.audioManager = ContextCompat.getSystemService(context, AudioManager.class);
         player.addAnalyticsListener(this);
 
@@ -115,6 +120,7 @@ public class AudioReactor implements AudioManager.OnAudioFocusChangeListener, An
     @Override
     public void onAudioSessionIdChanged(@NonNull final EventTime eventTime,
                                         final int audioSessionId) {
+        audioSessionChanged.accept(audioSessionId);
         notifyAudioSessionUpdate(true, audioSessionId);
     }
     private void notifyAudioSessionUpdate(final boolean active, final int audioSessionId) {

@@ -103,6 +103,7 @@ public class MediaSessionPlayerUi extends PlayerUi
         super.onThumbnailLoaded(bitmap);
         // the thumbnail is now loaded: invalidate the metadata to trigger a metadata update
         sessionConnector.invalidateMediaSessionMetadata();
+        com.winatra.urmix.player.widget.AudioPlayerWidgetProvider.refresh(context);
     }
 
 
@@ -229,6 +230,7 @@ public class MediaSessionPlayerUi extends PlayerUi
     public void onPlaying() {
         super.onPlaying();
         updateMediaSessionActions();
+        com.winatra.urmix.player.widget.AudioPlayerWidgetProvider.refresh(context);
     }
 
     @Override
@@ -241,6 +243,7 @@ public class MediaSessionPlayerUi extends PlayerUi
     public void onPaused() {
         super.onPaused();
         updateMediaSessionActions();
+        com.winatra.urmix.player.widget.AudioPlayerWidgetProvider.refresh(context);
     }
 
     @Override
@@ -253,6 +256,7 @@ public class MediaSessionPlayerUi extends PlayerUi
     public void onCompleted() {
         super.onCompleted();
         updateMediaSessionActions();
+        com.winatra.urmix.player.widget.AudioPlayerWidgetProvider.refresh(context);
     }
 
     @Override
@@ -280,6 +284,7 @@ public class MediaSessionPlayerUi extends PlayerUi
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
         updateMediaSessionActions();
+        com.winatra.urmix.player.widget.AudioPlayerWidgetProvider.refresh(context);
     }
 
     @Override

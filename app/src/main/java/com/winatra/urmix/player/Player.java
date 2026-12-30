@@ -55,6 +55,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -102,6 +104,7 @@ import com.winatra.urmix.local.history.HistoryRecordManager;
 import com.winatra.urmix.player.event.PlayerEventListener;
 import com.winatra.urmix.player.event.PlayerServiceEventListener;
 import com.winatra.urmix.player.helper.AudioReactor;
+import com.winatra.urmix.player.equalizer.EqualizerManager;
 import com.winatra.urmix.player.helper.CustomRenderersFactory;
 import com.winatra.urmix.player.helper.LoadController;
 import com.winatra.urmix.player.helper.PlayerDataSource;
@@ -110,6 +113,7 @@ import com.winatra.urmix.player.mediaitem.MediaItemTag;
 import com.winatra.urmix.player.mediasession.MediaSessionPlayerUi;
 import com.winatra.urmix.player.notification.NotificationPlayerUi;
 import com.winatra.urmix.player.playback.MediaSourceManager;
+import com.winatra.urmix.player.playback.TransitionFadeController;
 import com.winatra.urmix.player.playback.PlaybackListener;
 import com.winatra.urmix.player.playback.PlaybackStateStore;
 import com.winatra.urmix.player.playback.PlaybackStateStore.SavedPlaybackState;
@@ -217,6 +221,17 @@ public final class Player implements PlaybackListener, Listener {
 
     private ExoPlayer simpleExoPlayer;
     private AudioReactor audioReactor;
+    @NonNull
+    private final TransitionFadeController transitionFade = new TransitionFadeController(
+            volume -> {
+                if (!exoPlayerIsNull()) simpleExoPlayer.setVolume(volume);
+            });
+    @NonNull
+    private final Handler transitionFadeHandler = new Handler(Looper.getMainLooper());
+    @Nullable
+    private Runnable pendingTransitionFadeStart;
+    @NonNull
+    private final EqualizerManager equalizerManager;
 
     @NonNull
     private final DefaultTrackSelector trackSelector;
@@ -308,6 +323,7 @@ public final class Player implements PlaybackListener, Listener {
         this.service = service;
         context = service;
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        equalizerManager = new EqualizerManager(prefs);
         recordManager = new HistoryRecordManager(context);
 
         setupBroadcastReceiver();
@@ -726,13 +742,14 @@ public final class Player implements PlaybackListener, Listener {
                 .setLoadControl(loadController)
                 .setUsePlatformDiagnostics(false)
                 .build();
+        equalizerManager.attach(simpleExoPlayer.getAudioSessionId());
         simpleExoPlayer.addListener(this);
         simpleExoPlayer.setPlayWhenReady(playOnReady);
         simpleExoPlayer.setSeekParameters(PlayerHelper.getSeekParameters(context));
         simpleExoPlayer.setWakeMode(C.WAKE_MODE_NETWORK);
         simpleExoPlayer.setHandleAudioBecomingNoisy(true);
 
-        audioReactor = new AudioReactor(context, simpleExoPlayer);
+        audioReactor = new AudioReactor(context, simpleExoPlayer, equalizerManager::attach);
 
         registerBroadcastReceiver();
 
@@ -762,6 +779,7 @@ public final class Player implements PlaybackListener, Listener {
         UIs.call(PlayerUi::destroyPlayer);
 
         if (!exoPlayerIsNull()) {
+            cancelTransitionFade();
             simpleExoPlayer.removeListener(this);
             simpleExoPlayer.stop();
             simpleExoPlayer.release();
@@ -775,6 +793,7 @@ public final class Player implements PlaybackListener, Listener {
         if (audioReactor != null) {
             audioReactor.dispose();
         }
+        equalizerManager.detach();
         if (playQueueManager != null) {
             playQueueManager.dispose();
         }
@@ -790,6 +809,7 @@ public final class Player implements PlaybackListener, Listener {
         stopActivityBinding();
 
         destroyPlayer();
+        equalizerManager.dispose();
         unregisterBroadcastReceiver();
 
         databaseUpdateDisposable.clear();
@@ -1118,8 +1138,48 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
+        maybeStartTransitionFade();
         onUpdateProgress(Math.max((int) simpleExoPlayer.getCurrentPosition(), 0),
                 getDurationMillis(), simpleExoPlayer.getBufferedPercentage());
+    }
+
+    private void maybeStartTransitionFade() {
+        final long duration = prefs.getInt("transition_fade_duration_ms", 0);
+        if (duration <= 0 || (!audioFirstModeSelected() && !isAudioOnly)
+                || !simpleExoPlayer.isPlaying()
+                || transitionFade.isFading() || simpleExoPlayer.getNextMediaItemIndex()
+                == C.INDEX_UNSET) {
+            return;
+        }
+        final long remaining = getDurationMillis() - simpleExoPlayer.getCurrentPosition();
+        if (remaining <= 0) return;
+        final MediaItemTag current = MediaItemTag.from(simpleExoPlayer.getCurrentMediaItem())
+                .orElse(null);
+        final MediaItemTag next = MediaItemTag.from(simpleExoPlayer.getMediaItemAt(
+                simpleExoPlayer.getNextMediaItemIndex())).orElse(null);
+        if (current == null || next == null || !StreamTypeUtil.isAudio(current.getStreamType())
+                || !StreamTypeUtil.isAudio(next.getStreamType())) {
+            return;
+        }
+        if (remaining > duration) {
+            if (pendingTransitionFadeStart == null) {
+                pendingTransitionFadeStart = () -> {
+                    pendingTransitionFadeStart = null;
+                    maybeStartTransitionFade();
+                };
+                transitionFadeHandler.postDelayed(pendingTransitionFadeStart, remaining - duration);
+            }
+            return;
+        }
+        transitionFade.start(Math.min(duration, remaining), isMuted() ? 0f : 1f);
+    }
+
+    private void cancelTransitionFade() {
+        if (pendingTransitionFadeStart != null) {
+            transitionFadeHandler.removeCallbacks(pendingTransitionFadeStart);
+            pendingTransitionFadeStart = null;
+        }
+        transitionFade.cancel(true);
     }
 
     private Disposable getProgressUpdateDisposable() {
@@ -1157,6 +1217,13 @@ public final class Player implements PlaybackListener, Listener {
                     + "playbackState = [" + playbackState + "]");
         }
         updatePlaybackState(getPlayWhenReady(), playbackState);
+    }
+
+    @Override
+    public void onIsPlayingChanged(final boolean isPlaying) {
+        if (!isPlaying) {
+            cancelTransitionFade();
+        }
     }
 
     private void updatePlaybackState(final boolean playWhenReady, final int playbackState) {
@@ -1430,6 +1497,7 @@ public final class Player implements PlaybackListener, Listener {
     //region Mute / Unmute
 
     public void toggleMute() {
+        cancelTransitionFade();
         final boolean wasMuted = isMuted();
         simpleExoPlayer.setVolume(wasMuted ? 1 : 0);
         if (wasMuted) {
@@ -1540,6 +1608,7 @@ public final class Player implements PlaybackListener, Listener {
     public void onPositionDiscontinuity(@NonNull final PositionInfo oldPosition,
                                         @NonNull final PositionInfo newPosition,
                                         @DiscontinuityReason final int discontinuityReason) {
+        cancelTransitionFade();
         if (DEBUG) {
             Log.d(TAG, "ExoPlayer - onPositionDiscontinuity() called with "
                     + "oldPositionIndex = [" + oldPosition.mediaItemIndex + "], "
@@ -1649,6 +1718,7 @@ public final class Player implements PlaybackListener, Listener {
     @SuppressWarnings("SwitchIntDef")
     @Override
     public void onPlayerError(@NonNull final PlaybackException error) {
+        cancelTransitionFade();
         Log.e(TAG, "ExoPlayer - onPlayerError() called with:", error);
 
         saveStreamProgressState();

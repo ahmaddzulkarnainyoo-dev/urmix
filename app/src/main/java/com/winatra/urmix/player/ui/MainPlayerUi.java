@@ -247,7 +247,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
         binding.audioErrorRetryButton.setOnClickListener(v -> retryAudioPlayback());
         binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
-        binding.audioLyricsFallback.setOnClickListener(v -> loadAudioLyrics(lyricsInfo));
+        binding.audioLyricsFallback.setOnClickListener(v -> loadAudioLyrics(lyricsInfo, true));
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel,
                 (view, windowInsets) -> {
@@ -761,7 +761,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         if (expanding && !hasAudioLyrics()) {
             binding.audioLyricsFallback.setText(R.string.player_lyrics_loading);
             binding.audioLyricsFallback.setVisibility(View.VISIBLE);
-            loadAudioLyrics(lyricsInfo);
+            loadAudioLyrics(lyricsInfo, false);
         }
         updateAudioLyricsButtonAppearance();
     }
@@ -807,15 +807,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioLyricsButtonLabel.setAlpha(1.0f);
     }
 
-    private void loadAudioLyrics(@Nullable final StreamInfo info) {
+    private void loadAudioLyrics(@Nullable final StreamInfo info, final boolean forceRefresh) {
         if (info == null || !isAudioFirstMode()) {
             return;
+        }
+        if (audioLyricsExpanded) {
+            binding.audioLyricsFallback.setText(R.string.player_lyrics_loading);
+            binding.audioLyricsFallback.setVisibility(View.VISIBLE);
+            binding.audioLyricsScroll.setVisibility(View.GONE);
         }
         lyricsInfo = info;
         final long requestId = ++lyricsRequestId;
         lyricsDisposables.clear();
         lyricsDisposables.add(Single.fromCallable(() -> LyricsRepository.get(context,
-                        info.getName(), info.getUploaderName(), info.getDuration()))
+                        info.getName(), info.getUploaderName(), info.getDuration(), forceRefresh))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(lines -> {
@@ -824,7 +829,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                     }
                     if (lines.isEmpty()) {
                         if (audioLyricsExpanded) {
-                            binding.audioLyricsFallback.setText(R.string.player_lyrics_empty);
+                            binding.audioLyricsFallback.setText(R.string.player_lyrics_unavailable);
                             binding.audioLyricsFallback.setVisibility(View.VISIBLE);
                         }
                     } else {
@@ -1472,7 +1477,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         ++lyricsRequestId;
         lyricsDisposables.clear();
         if (isAudioFirstMode()) {
-            loadAudioLyrics(info);
+            loadAudioLyrics(info, false);
         }
         refreshLikedSongState(info);
         animateAudioArtworkEntry();

@@ -129,10 +129,10 @@ class HomeFragment : Fragment() {
 
         madeForYouAdapter = HomeCarouselAdapter(::playStream)
         trendingAdapter = HomeCarouselAdapter(::playStream, rowLayout = true)
-        // Podcast home section is temporarily disabled.
         podcastAdapter = HomeCarouselAdapter(::playStream)
         setupCarousel(binding.homeMadeForYouList, madeForYouAdapter)
         setupCarousel(binding.homeTrendingList, trendingAdapter)
+        setupCarousel(binding.homePodcastList, podcastAdapter)
         UrmixMotion.attachSpringPress(binding.homeTrendingRetry, 0.95f)
         UrmixMotion.attachSpringPress(binding.homeTrendingExplore, 0.95f)
         UrmixMotion.attachSpringPress(binding.homeTrendingRefresh, 0.90f)
@@ -143,7 +143,6 @@ class HomeFragment : Fragment() {
         binding.homeTrendingRefresh.setOnClickListener {
             if (isOnlineNow()) HomeDataLoader(this, disposables, callbacks()).loadTrendingAudio()
         }
-        // setupCarousel(binding.homePodcastList, podcastAdapter)
         offlineBanner = OfflineBannerHelper(binding.offlineBanner.root) { reloadContent() }
         networkObserver = NetworkStateObserver(
             requireContext().applicationContext,

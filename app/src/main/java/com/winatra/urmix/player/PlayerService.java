@@ -421,6 +421,13 @@ public final class PlayerService extends MediaBrowserServiceCompat {
     }
 
     @Override
+    public void onLoadChildren(@NonNull final String parentId,
+                               @NonNull final Result<List<MediaBrowserCompat.MediaItem>> result,
+                               @Nullable final Bundle options) {
+        mediaBrowserImpl.onLoadChildren(parentId, result, options);
+    }
+
+    @Override
     public void onSearch(@NonNull final String query,
                          final Bundle extras,
                          @NonNull final Result<List<MediaBrowserCompat.MediaItem>> result) {

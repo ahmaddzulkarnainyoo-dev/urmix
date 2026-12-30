@@ -78,6 +78,7 @@ import org.schabi.newpipe.extractor.stream.VideoStream;
 import com.winatra.urmix.fragments.detail.VideoDetailFragment;
 import com.winatra.urmix.ktx.AnimationType;
 import com.winatra.urmix.player.Player;
+import com.winatra.urmix.player.lyrics.LyricLine;
 import com.winatra.urmix.player.gesture.BasePlayerGestureListener;
 import com.winatra.urmix.player.gesture.DisplayPortion;
 import com.winatra.urmix.player.helper.PlayerHelper;
@@ -136,6 +137,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     private final List<AudioLyricCue> audioLyricCues = new ArrayList<>();
     private String currentAudioLyricCue = "";
     private boolean useAudioLyricLines = false;
+    private boolean externalAudioLyricsLoaded = false;
     private int activeAudioLyricLine = -2;
     protected boolean audioLyricsExpanded = false;
     @Nullable
@@ -1674,6 +1676,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.subtitleView.setVisibility(
                 (showVideoSurface || !(this instanceof MainPlayerUi)) && hasSubtitleCues
                         ? View.VISIBLE : View.GONE);
+        if (externalAudioLyricsLoaded) {
+            return;
+        }
 
         final StringBuilder lyrics = new StringBuilder();
         for (final Cue cue : cues) {
@@ -1742,6 +1747,29 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     protected boolean hasAudioLyrics() {
         return !currentAudioLyricCue.isEmpty()
                 || audioLyricCues.stream().anyMatch(cue -> !cue.text.isEmpty());
+    }
+
+    protected void setExternalAudioLyrics(@NonNull final List<LyricLine> lines) {
+        audioLyricCues.clear();
+        externalAudioLyricsLoaded = true;
+        currentAudioLyricCue = "";
+        useAudioLyricLines = false;
+        activeAudioLyricLine = -2;
+        final List<LyricLine> synced = lines.stream()
+                .filter(line -> line.getPositionMs() != null)
+                .sorted(Comparator.comparingLong(line -> line.getPositionMs()))
+                .collect(java.util.stream.Collectors.toList());
+        if (synced.size() >= 2) {
+            synced.forEach(line -> audioLyricCues.add(
+                    new AudioLyricCue(line.getPositionMs(), line.getText())));
+            useAudioLyricLines = true;
+            renderAudioLyricLines();
+        } else {
+            currentAudioLyricCue = lines.stream().map(LyricLine::getText)
+                    .filter(text -> !text.isBlank()).collect(java.util.stream.Collectors.joining("\n"));
+        }
+        updateActiveAudioLyric(player.exoPlayerIsNull()
+                ? 0 : (int) player.getExoPlayer().getCurrentPosition());
     }
 
     protected void onAudioLyricsStateChanged() {
@@ -1813,6 +1841,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     private void clearAudioLyrics() {
         audioLyricCues.clear();
+        externalAudioLyricsLoaded = false;
         currentAudioLyricCue = "";
         useAudioLyricLines = false;
         activeAudioLyricLine = -2;

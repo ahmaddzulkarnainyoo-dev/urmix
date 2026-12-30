@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/equalizer_title">
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="audio_equalizer_enabled"
+        android:summary="@string/equalizer_enabled_summary"
+        android:title="@string/equalizer_enabled_title"
+        app:iconSpaceReserved="false" />
+
+    <ListPreference
+        android:defaultValue="custom"
+        android:entries="@array/equalizer_presets"
+        android:entryValues="@array/equalizer_preset_values"
+        android:key="audio_equalizer_preset"
+        android:title="@string/equalizer_preset_title"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="audio_equalizer_save_custom"
+        android:title="@string/equalizer_save_preset"
+        app:iconSpaceReserved="false" />
+
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_band_0"
+        android:max="1500"
+        android:title="@string/equalizer_band_1"
+        app:min="-1500"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_band_1"
+        android:max="1500"
+        android:title="@string/equalizer_band_2"
+        app:min="-1500"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_band_2"
+        android:max="1500"
+        android:title="@string/equalizer_band_3"
+        app:min="-1500"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_band_3"
+        android:max="1500"
+        android:title="@string/equalizer_band_4"
+        app:min="-1500"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_band_4"
+        android:max="1500"
+        android:title="@string/equalizer_band_5"
+        app:min="-1500"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_bass"
+        android:max="1000"
+        android:title="@string/equalizer_bass_title"
+        app:min="0"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <SeekBarPreference
+        android:defaultValue="0"
+        android:key="audio_equalizer_virtualizer"
+        android:max="1000"
+        android:title="@string/equalizer_virtualizer_title"
+        app:min="0"
+        app:showSeekBarValue="true"
+        app:iconSpaceReserved="false" />
+    <ListPreference android:defaultValue="0" android:entries="@array/equalizer_reverb_presets" android:entryValues="@array/equalizer_reverb_values" android:key="audio_equalizer_reverb" android:title="@string/equalizer_reverb_title" app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+</PreferenceScreen>

@@ -1112,6 +1112,9 @@
     <string name="equalizer_preset_classical">Classical</string>
     <string name="equalizer_preset_dance">Dance</string>
     <string name="equalizer_preset_vocal">Vocal</string>
+    <string name="equalizer_preset_saved">Saved custom preset</string>
+    <string name="equalizer_save_preset">Save current settings as a custom preset</string>
+    <string name="equalizer_preset_name">Preset name</string>
     <string name="equalizer_reverb_off">Off</string>
     <string name="equalizer_reverb_small_room">Small room</string>
     <string name="equalizer_reverb_medium_room">Medium room</string>
@@ -1119,6 +1122,15 @@
     <string name="equalizer_reverb_medium_hall">Medium hall</string>
     <string name="equalizer_reverb_large_hall">Large hall</string>
     <string name="equalizer_reverb_plate">Plate</string>
+    <string name="transition_fade_title">Track transition fade (off by default)</string>
+    <string name="transition_fade_summary">Fades to silence then restores volume on the next audio track; does not overlap tracks</string>
+    <string name="widget_artwork">Current track artwork</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_previous">Previous track</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_next">Next track</string>
+    <string name="widget_title">URMIX playback</string>
     <string name="player_speed_menu">Playback speed</string>
 
     <!-- URMIX Sidebar -->

@@ -986,6 +986,9 @@
     <string name="equalizer_preset_classical">Klasik</string>
     <string name="equalizer_preset_dance">Dance</string>
     <string name="equalizer_preset_vocal">Vokal</string>
+    <string name="equalizer_preset_saved">Preset kustom tersimpan</string>
+    <string name="equalizer_save_preset">Simpan pengaturan saat ini sebagai preset kustom</string>
+    <string name="equalizer_preset_name">Nama preset</string>
     <string name="equalizer_reverb_off">Mati</string>
     <string name="equalizer_reverb_small_room">Ruangan kecil</string>
     <string name="equalizer_reverb_medium_room">Ruangan sedang</string>
@@ -993,6 +996,15 @@
     <string name="equalizer_reverb_medium_hall">Aula sedang</string>
     <string name="equalizer_reverb_large_hall">Aula besar</string>
     <string name="equalizer_reverb_plate">Plate</string>
+    <string name="transition_fade_title">Fade transisi lagu (nonaktif secara bawaan)</string>
+    <string name="transition_fade_summary">Memudarkan suara lalu memulihkannya pada lagu audio berikutnya; lagu tidak tumpang tindih</string>
+    <string name="widget_artwork">Sampul lagu saat ini</string>
+    <string name="widget_nothing_playing">Tidak ada yang diputar</string>
+    <string name="widget_previous">Lagu sebelumnya</string>
+    <string name="widget_play">Putar</string>
+    <string name="widget_pause">Jeda</string>
+    <string name="widget_next">Lagu berikutnya</string>
+    <string name="widget_title">Pemutar URMIX</string>
     <string name="player_speed_menu">Kecepatan</string>
     <string name="player_more_options">Opsi pemutaran</string>
     <string name="player_ambient_motion">Gerakan latar</string>

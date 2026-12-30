@@ -43,9 +43,9 @@ class HomeDataLoader(
         fragment.beginLocalSectionsLoad()
         loadQuickPlay()
         loadMadeForYou()
-        if (fragment.isOnlineNow()) {
+        if (fragment.isOnlineNow() && !fragment.isLocalOnly()) {
             loadTrendingAudio()
-            // loadPodcasting() is temporarily disabled while the home section is hidden.
+            loadPodcasting()
         } else {
             // FASE 5 §12.2: offline — skip the network-only sections, keep the
             // Room-backed sections visible and raise the offline banner.
@@ -316,20 +316,19 @@ class HomeDataLoader(
         return (audio || musicVideo) &&
             duration in MIN_MUSIC_DURATION_SECONDS..MAX_MUSIC_DURATION_SECONDS
     }
-    /*
     fun loadPodcasting() {
         val appContext = callbacks.appContext() ?: return
         val cached = runCatching {
             com.winatra.urmix.remoteconfig.RemoteConfigRepository
                 .getCachedConfig(appContext)?.podcastSources
         }.getOrNull().orEmpty()
-        val sources = (
-            cached + listOf(
-                "https://www.youtube.com/@TED",
-                "https://www.youtube.com/@lexfridman"
-            )
-            ).distinct().take(6)
+        val sources = cached.distinct().take(6)
         if (sources.isEmpty()) {
+            callbacks.podcast().submitList(emptyList())
+            callbacks.binding()?.let {
+                it.homePodcastTitle.visibility = View.GONE
+                it.homePodcastList.visibility = View.GONE
+            }
             updateEmptyState()
             return
         }
@@ -342,7 +341,12 @@ class HomeDataLoader(
                 }
                 .toList()
                 // v1.0.2: cap 10 item per carousel supaya tidak didominasi satu section.
-                .map { pages -> pages.flatten().take(10) }
+                .map { pages -> pages.flatten()
+                    .filter { item -> PodcastClassifier.isPodcastSourceItem(
+                        item.streamType, item.duration, item.name, item.uploaderName
+                    ) }
+                    .distinctBy { it.serviceId to it.url }
+                    .take(10) }
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ items ->
@@ -357,22 +361,6 @@ class HomeDataLoader(
                 }, { updateEmptyState() })
         )
     }
-
-    // v1.0.2: fallback ketika kiosk trending kosong — pinjam 10 item pertama dari
-    // section podcast (diobserve di main thread) supaya section tidak kosong.
-    fun loadPodcastingChannelFallback(appContext: Context) {
-        disposables.add(
-            NewPipeDatabase.getInstance(appContext).streamHistoryDAO()
-                .history.take(1)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ _ ->
-                    loadPodcasting()
-                    updateEmptyState()
-                }, { updateEmptyState() })
-        )
-    }
-     */
 
     fun resolvePodcastSource(
         appContext: Context,
@@ -441,7 +429,8 @@ class HomeDataLoader(
         val hasLocalContent = callbacks.madeForYou().itemCount > 0 ||
             binding.homeQuickPlayGrid.childCount > 0
         val hasContent = hasLocalContent ||
-            (!fragment.isLocalOnly() && callbacks.trending().itemCount > 0)
+            (!fragment.isLocalOnly() &&
+                (callbacks.trending().itemCount > 0 || callbacks.podcast().itemCount > 0))
         val publicStateVisible = !fragment.isLocalOnly() &&
             (
                 binding.homeTrendingSkeleton.visibility == View.VISIBLE ||

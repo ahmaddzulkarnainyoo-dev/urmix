@@ -98,7 +98,11 @@ class MediaBrowserImpl(
     //endregion
 
     //region onLoadChildren
-    fun onLoadChildren(parentId: String, result: Result<List<MediaBrowserCompat.MediaItem>>) {
+    fun onLoadChildren(
+        parentId: String,
+        result: Result<List<MediaBrowserCompat.MediaItem>>,
+        options: Bundle? = null
+    ) {
         if (DEBUG) {
             Log.d(TAG, "onLoadChildren($parentId)")
         }
@@ -107,7 +111,7 @@ class MediaBrowserImpl(
         disposables.add(
             onLoadChildren(parentId)
                 .subscribe(
-                    { result.sendResult(it) },
+                    { result.sendResult(applyPage(it, options)) },
                     { throwable ->
                         // null indicates an error, see the docs of MediaSessionCompat.onSearch()
                         result.sendResult(null)
@@ -115,6 +119,19 @@ class MediaBrowserImpl(
                     }
                 )
         )
+    }
+
+    private fun applyPage(
+        items: List<MediaBrowserCompat.MediaItem>,
+        options: Bundle?
+    ): List<MediaBrowserCompat.MediaItem> {
+        val page = options?.getInt(MediaBrowserCompat.EXTRA_PAGE, 0) ?: 0
+        val pageSize = (options?.getInt(MediaBrowserCompat.EXTRA_PAGE_SIZE, MAX_PAGE_SIZE)
+            ?: MAX_PAGE_SIZE).coerceIn(1, MAX_PAGE_SIZE)
+        if (page < 0) return emptyList()
+        val start = page.toLong() * pageSize
+        if (start >= items.size) return emptyList()
+        return items.subList(start.toInt(), minOf(items.size, start.toInt() + pageSize))
     }
 
     private fun onLoadChildren(parentId: String): Single<List<MediaBrowserCompat.MediaItem>> {
@@ -390,7 +407,8 @@ class MediaBrowserImpl(
             searchMusicBySongTitle(query)
                 // ignore it.errors, i.e. ignore errors about specific items, since there would
                 // be no way to show the error properly in Android Auto anyway
-                .map { it.relatedItems.mapNotNull(this::createInfoItemMediaItem) }
+                .map { it.relatedItems.asSequence().mapNotNull(this::createInfoItemMediaItem)
+                    .take(MAX_PAGE_SIZE).toList() }
                 .subscribeOn(Schedulers.io())
                 .subscribe(
                     { result.sendResult(it) },
@@ -410,6 +428,7 @@ class MediaBrowserImpl(
     //endregion
 
     companion object {
+        private const val MAX_PAGE_SIZE = 100
         private val TAG: String = MediaBrowserImpl::class.java.getSimpleName()
 
         fun imageUriOrNullIfDisabled(url: String?): Uri? {

@@ -1,0 +1,14 @@
+<resources>
+    <string-array name="equalizer_presets">
+        <item>@string/equalizer_preset_custom</item><item>@string/equalizer_preset_flat</item><item>@string/equalizer_preset_bass</item><item>@string/equalizer_preset_classical</item><item>@string/equalizer_preset_dance</item><item>@string/equalizer_preset_vocal</item><item>@string/equalizer_preset_saved</item>
+    </string-array>
+    <string-array name="equalizer_preset_values">
+        <item>custom</item><item>flat</item><item>bass</item><item>classical</item><item>dance</item><item>vocal</item><item>saved</item>
+    </string-array>
+    <string-array name="equalizer_reverb_presets">
+        <item>@string/equalizer_reverb_off</item><item>@string/equalizer_reverb_small_room</item><item>@string/equalizer_reverb_medium_room</item><item>@string/equalizer_reverb_large_room</item><item>@string/equalizer_reverb_medium_hall</item><item>@string/equalizer_reverb_large_hall</item><item>@string/equalizer_reverb_plate</item>
+    </string-array>
+    <string-array name="equalizer_reverb_values">
+        <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item>
+    </string-array>
+</resources>
