@@ -16,7 +16,6 @@ import static com.winatra.urmix.player.helper.PlayerHelper.globalScreenOrientati
 import static com.winatra.urmix.player.notification.NotificationConstants.ACTION_PLAY_PAUSE;
 
 import android.app.Activity;
-import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
@@ -37,7 +36,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -79,6 +77,7 @@ import com.winatra.urmix.player.event.PlayerServiceEventListener;
 import com.winatra.urmix.player.gesture.BasePlayerGestureListener;
 import com.winatra.urmix.player.gesture.MainPlayerGestureListener;
 import com.winatra.urmix.player.helper.PlaybackParameterDialog;
+import com.winatra.urmix.player.lyrics.LyricsRepository;
 import com.winatra.urmix.player.helper.PlayerHelper;
 import com.winatra.urmix.player.mediaitem.MediaItemTag;
 import com.winatra.urmix.player.playqueue.PlayQueue;
@@ -91,7 +90,8 @@ import com.winatra.urmix.util.DeviceUtils;
 import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.external_communication.KoreUtils;
 import com.winatra.urmix.util.external_communication.ShareUtils;
-import com.winatra.urmix.views.AudioWaveView;
+import com.winatra.urmix.views.AudioVisualBackgroundView;
+import com.winatra.urmix.views.NewPipeTextView;
 
 import java.util.Collections;
 import java.util.List;
@@ -113,15 +113,15 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
     private static final int MIN_AUDIO_ARTWORK_HEIGHT = 72; // dp
     private static final String PREF_AMBIENT_MOTION = "player_ambient_motion_enabled";
+    private static final String PREF_VISUAL_BACKGROUND_MODE = "player_visual_backdrop_mode";
 
     private boolean isFullscreen = false;
     private boolean isVerticalVideo = false;
     private boolean fragmentIsVisible = false;
     private boolean lastHasAudioLyrics = false;
     private boolean lastAudioLyricsExpanded = false;
-    private boolean audioAmbientMotionEnabled = true;
-    @Nullable
-    private ObjectAnimator audioAmbientAnimator;
+    @AudioVisualBackgroundView.VisualMode
+    private int audioVisualMode = AudioVisualBackgroundView.MODE_AURORA;
 
     private ContentObserver settingsContentObserver;
     @Nullable
@@ -130,6 +130,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private PlayQueueAdapter playQueueAdapter;
     private StreamSegmentAdapter segmentAdapter;
     private final CompositeDisposable likedSongsDisposables = new CompositeDisposable();
+    private final CompositeDisposable lyricsDisposables = new CompositeDisposable();
+    private long lyricsRequestId;
+    @Nullable
+    private StreamInfo lyricsInfo;
     private boolean isQueueVisible = false;
     private boolean areSegmentsVisible = false;
     @NonNull
@@ -150,7 +154,18 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public MainPlayerUi(@NonNull final Player player,
                         @NonNull final PlayerBinding playerBinding) {
         super(player, playerBinding);
-        audioAmbientMotionEnabled = player.getPrefs().getBoolean(PREF_AMBIENT_MOTION, true);
+        if (player.getPrefs().contains(PREF_VISUAL_BACKGROUND_MODE)) {
+            audioVisualMode = AudioVisualBackgroundView.clampMode(
+                    player.getPrefs().getInt(PREF_VISUAL_BACKGROUND_MODE,
+                            AudioVisualBackgroundView.MODE_AURORA));
+        } else {
+            final boolean legacyEnabled = player.getPrefs().getBoolean(
+                    PREF_AMBIENT_MOTION, true);
+            audioVisualMode = legacyEnabled
+                    ? AudioVisualBackgroundView.MODE_AURORA
+                    : AudioVisualBackgroundView.MODE_OFF;
+        }
+        binding.audioVisualBackground.setVisualMode(audioVisualMode, false);
     }
 
     /**
@@ -232,6 +247,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
         binding.audioErrorRetryButton.setOnClickListener(v -> retryAudioPlayback());
         binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
+        binding.audioLyricsFallback.setOnClickListener(v -> loadAudioLyrics(lyricsInfo));
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel,
                 (view, windowInsets) -> {
@@ -329,6 +345,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioLyricsButton.setOnClickListener(null);
         binding.audioSavePlaylistButton.setOnClickListener(null);
         binding.audioLyricsView.setOnClickListener(null);
+        binding.audioLyricsFallback.setOnClickListener(null);
+        lyricsDisposables.clear();
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, null);
         ViewCompat.setOnApplyWindowInsetsListener(binding.playbackControlRoot, null);
         if (audioBoundsLayoutListener != null) {
@@ -570,36 +588,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void updateAudioAmbientMotion(final boolean audioFirst) {
-        binding.audioWaveView.setVisibility(
-                audioFirst && audioAmbientMotionEnabled ? View.VISIBLE : View.GONE);
-        if (!audioFirst || !audioAmbientMotionEnabled || !player.isPlaying()
-                || !AudioWaveView.areSystemAnimationsEnabled(context)) {
-            stopAudioAmbientMotion();
+        if (binding == null || binding.audioVisualBackground == null) {
             return;
         }
-        binding.audioWaveView.setAnimating(true);
-        if (audioAmbientAnimator != null && audioAmbientAnimator.isRunning()) {
-            return;
-        }
-        audioAmbientAnimator = ObjectAnimator.ofFloat(
-                binding.audioAmbientBackdrop, View.ALPHA, 0.92f, 1.0f);
-        audioAmbientAnimator.setDuration(4200);
-        audioAmbientAnimator.setRepeatCount(ObjectAnimator.INFINITE);
-        audioAmbientAnimator.setRepeatMode(ObjectAnimator.REVERSE);
-        audioAmbientAnimator.setInterpolator(new DecelerateInterpolator());
-        audioAmbientAnimator.start();
+        final boolean showVisual = audioFirst && !isQueueVisible;
+        binding.audioVisualBackground.setVisibility(showVisual ? View.VISIBLE : View.GONE);
+        binding.audioVisualBackground.setVisualMode(audioVisualMode, false);
+        binding.audioVisualBackground.setActive(showVisual && fragmentIsVisible);
+        binding.audioVisualBackground.setPlaying(player.isPlaying());
     }
 
     private void stopAudioAmbientMotion() {
-        if (audioAmbientAnimator != null) {
-            audioAmbientAnimator.cancel();
-            audioAmbientAnimator = null;
-        }
-        if (binding != null && binding.audioAmbientBackdrop != null) {
-            binding.audioAmbientBackdrop.setAlpha(1.0f);
-        }
-        if (binding != null && binding.audioWaveView != null) {
-            binding.audioWaveView.setAnimating(false);
+        if (binding != null && binding.audioVisualBackground != null) {
+            binding.audioVisualBackground.setPlaying(false);
+            binding.audioVisualBackground.setActive(false);
         }
     }
 
@@ -722,19 +724,10 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.albumArtTopGuide.setLayoutParams(topGuide);
             binding.albumArtBottomGuide.setLayoutParams(bottomGuide);
         }
-        final int artBottom = binding.albumArtFull.getBottom();
-        final float waveCenterY = artBottom > 0
-                ? (artBottom + bottomY) * 0.5f
-                : bottomY;
-        binding.audioWaveView.setWaveCenterY(waveCenterY);
     }
 
     private void toggleAudioLyrics() {
         final boolean expanding = !audioLyricsExpanded;
-        if (expanding && !hasAudioLyrics()) {
-            return;
-        }
-
         audioLyricsExpanded = expanding;
         binding.albumArtContainer.animate().cancel();
         binding.audioLyricsView.animate().cancel();
@@ -765,6 +758,11 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
         updateActiveAudioLyric(player.exoPlayerIsNull()
                 ? 0 : (int) player.getExoPlayer().getCurrentPosition());
+        if (expanding && !hasAudioLyrics()) {
+            binding.audioLyricsFallback.setText(R.string.player_lyrics_loading);
+            binding.audioLyricsFallback.setVisibility(View.VISIBLE);
+            loadAudioLyrics(lyricsInfo);
+        }
         updateAudioLyricsButtonAppearance();
     }
 
@@ -779,7 +777,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void updateAudioLyricsButtonAppearance() {
-        final boolean available = hasAudioLyrics();
+        final boolean available = isAudioFirstMode();
         final boolean active = audioLyricsExpanded;
         if (available && binding.audioLyricsButton.getVisibility() != View.VISIBLE) {
             binding.audioLyricsButton.animate().cancel();
@@ -807,6 +805,38 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioLyricsButtonIcon.setColorFilter(color);
         binding.audioLyricsButtonLabel.setTextColor(color);
         binding.audioLyricsButtonLabel.setAlpha(1.0f);
+    }
+
+    private void loadAudioLyrics(@Nullable final StreamInfo info) {
+        if (info == null || !isAudioFirstMode()) {
+            return;
+        }
+        lyricsInfo = info;
+        final long requestId = ++lyricsRequestId;
+        lyricsDisposables.clear();
+        lyricsDisposables.add(Single.fromCallable(() -> LyricsRepository.get(context,
+                        info.getName(), info.getUploaderName(), info.getDuration()))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(lines -> {
+                    if (requestId != lyricsRequestId) {
+                        return;
+                    }
+                    if (lines.isEmpty()) {
+                        if (audioLyricsExpanded) {
+                            binding.audioLyricsFallback.setText(R.string.player_lyrics_empty);
+                            binding.audioLyricsFallback.setVisibility(View.VISIBLE);
+                        }
+                    } else {
+                        setExternalAudioLyrics(lines);
+                    }
+                    updateAudioLyricsButtonAppearance();
+                }, error -> {
+                    if (requestId == lyricsRequestId && audioLyricsExpanded) {
+                        binding.audioLyricsFallback.setText(R.string.player_lyrics_unavailable);
+                        binding.audioLyricsFallback.setVisibility(View.VISIBLE);
+                    }
+                }));
     }
 
     private void openAddToPlaylistDialog() {
@@ -872,18 +902,116 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 showSleepTimerDialog();
             });
 
-            final com.google.android.material.switchmaterial.SwitchMaterial ambientSwitch =
-                    sheet.findViewById(R.id.playerMoreAmbientMotionSwitch);
-            ambientSwitch.setChecked(audioAmbientMotionEnabled);
-            ambientSwitch.setOnCheckedChangeListener((button, checked) -> {
-                audioAmbientMotionEnabled = checked;
-                player.getPrefs().edit()
-                        .putBoolean(PREF_AMBIENT_MOTION, checked)
-                        .apply();
-                updateAudioAmbientMotion(isAudioFirstMode());
+            final NewPipeTextView visualValue =
+                    sheet.findViewById(R.id.playerMoreVisualBackgroundValue);
+            visualValue.setText(getVisualModeTitle(audioVisualMode));
+            sheet.findViewById(R.id.playerMoreVisualBackground).setOnClickListener(v -> {
+                dialog.dismiss();
+                showVisualBackgroundSheet();
             });
-            sheet.findViewById(R.id.playerMoreAmbientMotion).setOnClickListener(v ->
-                    ambientSwitch.toggle());
+
+            dialog.setOnShowListener(d -> {
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+            });
+            dialog.show();
+            ViewCompat.requestApplyInsets(sheet);
+        });
+    }
+
+    @NonNull
+    private String getVisualModeTitle(@AudioVisualBackgroundView.VisualMode final int mode) {
+        switch (mode) {
+            case AudioVisualBackgroundView.MODE_WAVES:
+                return context.getString(R.string.player_visual_waves_title);
+            case AudioVisualBackgroundView.MODE_PARTICLES:
+                return context.getString(R.string.player_visual_particles_title);
+            case AudioVisualBackgroundView.MODE_OFF:
+                return context.getString(R.string.player_visual_off_title);
+            case AudioVisualBackgroundView.MODE_AURORA:
+            default:
+                return context.getString(R.string.player_visual_aurora_title);
+        }
+    }
+
+    private void showVisualBackgroundSheet() {
+        getParentActivity().ifPresent(activity -> {
+            final BottomSheetDialog dialog = new BottomSheetDialog(
+                    activity, R.style.UrmixBottomSheetDialogTheme);
+            final View sheet = activity.getLayoutInflater()
+                    .inflate(R.layout.player_visual_background_sheet, null, false);
+            dialog.setContentView(sheet);
+            dialog.getBehavior().setSkipCollapsed(true);
+            dialog.setOnDismissListener(d -> isSomePopupMenuVisible = false);
+            isSomePopupMenuVisible = true;
+
+            final int sheetBottomPadding = sheet.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(sheet, (view, insets) -> {
+                final Insets systemBars = insets.getInsets(
+                        WindowInsetsCompat.Type.systemBars()
+                                | WindowInsetsCompat.Type.displayCutout());
+                view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                        view.getPaddingRight(), sheetBottomPadding + systemBars.bottom);
+                return insets;
+            });
+
+            final int[] modes = {
+                    AudioVisualBackgroundView.MODE_AURORA,
+                    AudioVisualBackgroundView.MODE_WAVES,
+                    AudioVisualBackgroundView.MODE_PARTICLES,
+                    AudioVisualBackgroundView.MODE_OFF
+            };
+            final int[] cardIds = {
+                    R.id.visualCardAurora,
+                    R.id.visualCardWaves,
+                    R.id.visualCardParticles,
+                    R.id.visualCardOff
+            };
+            final int[] previewIds = {
+                    R.id.visualPreviewAurora,
+                    R.id.visualPreviewWaves,
+                    R.id.visualPreviewParticles,
+                    R.id.visualPreviewOff
+            };
+            final int[] checkIds = {
+                    R.id.visualCheckAurora,
+                    R.id.visualCheckWaves,
+                    R.id.visualCheckParticles,
+                    R.id.visualCheckOff
+            };
+
+            final Runnable updateSelection = () -> {
+                for (int i = 0; i < modes.length; i++) {
+                    final boolean selected = audioVisualMode == modes[i];
+                    sheet.findViewById(cardIds[i]).setBackgroundResource(selected
+                            ? R.drawable.bg_visual_preview_card_selected
+                            : R.drawable.bg_visual_preview_card);
+                    sheet.findViewById(checkIds[i]).setVisibility(
+                            selected ? View.VISIBLE : View.GONE);
+                }
+            };
+
+            for (int i = 0; i < modes.length; i++) {
+                final int mode = modes[i];
+                final AudioVisualBackgroundView preview = sheet.findViewById(previewIds[i]);
+                preview.setPreviewMode(true);
+                preview.setVisualMode(mode, false);
+                sheet.findViewById(cardIds[i]).setOnClickListener(v -> {
+                    audioVisualMode = mode;
+                    player.getPrefs().edit()
+                            .putInt(PREF_VISUAL_BACKGROUND_MODE, mode)
+                            .putBoolean(PREF_AMBIENT_MOTION,
+                                    mode != AudioVisualBackgroundView.MODE_OFF)
+                            .apply();
+                    if (binding != null && binding.audioVisualBackground != null) {
+                        binding.audioVisualBackground.setVisualMode(mode, true);
+                        updateAudioAmbientMotion(isAudioFirstMode());
+                    }
+                    updateSelection.run();
+                });
+            }
+            updateSelection.run();
 
             dialog.setOnShowListener(d -> {
                 if (dialog.getWindow() != null) {
@@ -968,11 +1096,13 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             }
         } else if (VideoDetailFragment.ACTION_VIDEO_FRAGMENT_STOPPED.equals(intent.getAction())) {
             fragmentIsVisible = false;
+            stopAudioAmbientMotion();
             onFragmentStopped();
         } else if (VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED.equals(intent.getAction())) {
             // Restore video source when user returns to the fragment
             fragmentIsVisible = true;
             player.useVideoAndSubtitles(player.isMainPlayerVideoModeEnabled());
+            updateAudioAmbientMotion(isAudioFirstMode());
 
             // When a user returns from background, the system UI will always be shown even if
             // controls are invisible: hide it in that case
@@ -993,6 +1123,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     public void onFragmentListenerSet() {
         super.onFragmentListenerSet();
         fragmentIsVisible = true;
+        updateAudioAmbientMotion(isAudioFirstMode());
         // Request fresh insets so Audio Mode stays safely inside status & navigation bars
         if (!isFullscreen) {
             ViewCompat.requestApplyInsets(binding.playbackControlRoot);
@@ -1086,19 +1217,25 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     @Override
     public void onPaused() {
         super.onPaused();
-        stopAudioAmbientMotion();
+        if (binding != null && binding.audioVisualBackground != null) {
+            binding.audioVisualBackground.setPlaying(false);
+        }
     }
 
     @Override
     public void onBlocked() {
         super.onBlocked();
-        stopAudioAmbientMotion();
+        if (binding != null && binding.audioVisualBackground != null) {
+            binding.audioVisualBackground.setPlaying(false);
+        }
     }
 
     @Override
     public void onCompleted() {
         super.onCompleted();
-        stopAudioAmbientMotion();
+        if (binding != null && binding.audioVisualBackground != null) {
+            binding.audioVisualBackground.setPlaying(false);
+        }
         if (isFullscreen) {
             toggleFullscreen();
         }
@@ -1331,6 +1468,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     @Override
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
+        lyricsInfo = info;
+        ++lyricsRequestId;
+        lyricsDisposables.clear();
+        if (isAudioFirstMode()) {
+            loadAudioLyrics(info);
+        }
         refreshLikedSongState(info);
         animateAudioArtworkEntry();
         showHideKodiButton();
@@ -1658,7 +1801,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.playbackControlRoot.setVisibility(View.GONE);
             binding.albumArtContainer.setVisibility(View.GONE);
             binding.audioAmbientBackdrop.setVisibility(View.GONE);
-            binding.audioWaveView.setVisibility(View.GONE);
+            binding.audioVisualBackground.setVisibility(View.GONE);
             binding.surfaceView.setVisibility(View.GONE);
             binding.endScreen.setVisibility(View.GONE);
             binding.surfaceForeground.setVisibility(View.GONE);
@@ -1678,7 +1821,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioAmbientBackdrop.setLayoutParams(ambientParams);
         setPlayerContentHeight(binding.albumArtContainer, MATCH_PARENT,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
-        setPlayerContentHeight(binding.audioWaveView, MATCH_PARENT,
+        setPlayerContentHeight(binding.audioVisualBackground, MATCH_PARENT,
                 RelativeLayout.ALIGN_PARENT_BOTTOM);
         setPlayerContentHeight(binding.surfaceView, MATCH_PARENT,
                 RelativeLayout.CENTER_IN_PARENT);

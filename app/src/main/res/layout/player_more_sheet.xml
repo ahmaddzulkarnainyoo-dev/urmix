@@ -109,15 +109,8 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/playerMoreAmbientMotion"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="20dp">
+        android:id="@+id/playerMoreVisualBackground"
+        style="@style/PlayerMoreSheetRow">
         <ImageView
             style="@style/PlayerMoreSheetIcon"
             android:src="@drawable/ic_wb_sunny" />
@@ -125,11 +118,12 @@
             style="@style/PlayerMoreSheetLabel"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:text="@string/player_ambient_motion" />
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/playerMoreAmbientMotionSwitch"
+            android:text="@string/player_visual_background" />
+        <com.winatra.urmix.views.NewPipeTextView
+            android:id="@+id/playerMoreVisualBackgroundValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/player_ambient_motion" />
+            android:textColor="@color/urmix_player_text_muted"
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

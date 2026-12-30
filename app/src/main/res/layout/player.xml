@@ -16,11 +16,10 @@
         android:background="@drawable/bg_player_ambient_gradient"
         android:visibility="gone" />
 
-    <com.winatra.urmix.views.AudioWaveView
-        android:id="@+id/audioWaveView"
+    <com.winatra.urmix.views.AudioVisualBackgroundView
+        android:id="@+id/audioVisualBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.30"
         android:clickable="false"
         android:focusable="false"
         android:importantForAccessibility="no"
