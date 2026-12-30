@@ -97,6 +97,14 @@ class MainPlayerGestureListener(
 
         val distanceX = e2.rawX - e1.rawX
         val distanceY = e2.rawY - e1.rawY
+        if (distanceY > 120 && abs(distanceY) > abs(distanceX)) {
+            player.context.sendBroadcast(
+                android.content.Intent(
+                    com.winatra.urmix.fragments.detail.VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER
+                ).setPackage(com.winatra.urmix.App.PACKAGE_NAME)
+            )
+            return true
+        }
         if (
             abs(distanceX) < cover.width * HORIZONTAL_SWIPE_DISTANCE_FRACTION ||
             abs(distanceX) <= abs(distanceY)

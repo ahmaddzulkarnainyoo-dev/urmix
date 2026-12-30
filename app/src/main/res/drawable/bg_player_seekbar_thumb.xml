@@ -8,7 +8,7 @@
             <solid android:color="@color/white" />
             <stroke
                 android:width="2dp"
-                android:color="@color/urmix_accent" />
+                android:color="@color/urmix_player_accent" />
         </shape>
     </item>
     <item>

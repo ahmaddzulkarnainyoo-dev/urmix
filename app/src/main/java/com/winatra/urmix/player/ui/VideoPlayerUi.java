@@ -313,7 +313,9 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     private void setAudioIdleStatusVisible(final boolean visible) {
         final View idleStatus = binding.getRoot().findViewById(R.id.audioIdleStatus);
         if (idleStatus != null) {
-            idleStatus.setVisibility(isMainPlayerAudioFirstMode() && visible
+            final boolean controlsVisible = binding.playbackControlRoot.getVisibility() == View.VISIBLE
+                    && binding.playbackControlRoot.getAlpha() > 0f;
+            idleStatus.setVisibility(isMainPlayerAudioFirstMode() && visible && !controlsVisible
                     ? View.VISIBLE : View.GONE);
         }
     }
@@ -954,9 +956,21 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.playbackSpeed.setText(formatSpeed(player.getPlaybackSpeed()));
     }
 
+    protected void setPlayButtonLoading(final boolean loading) {
+        final View spinner = binding.getRoot().findViewById(R.id.playPauseLoadingSpinner);
+        if (spinner == null) {
+            return;
+        }
+        final boolean showSpinner = loading && isMainPlayerAudioFirstMode();
+        spinner.setVisibility(showSpinner ? View.VISIBLE : View.GONE);
+        binding.playPauseButton.setImageAlpha(showSpinner ? 0 : 255);
+    }
+
     @Override
     public void onBlocked() {
         super.onBlocked();
+
+        setPlayButtonLoading(false);
 
         // if we are e.g. switching players, hide controls
         hideControls(DEFAULT_CONTROLS_DURATION, 0);
@@ -981,6 +995,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         super.onPlaying();
 
         updateStreamRelatedViews();
+        setPlayButtonLoading(false);
 
         binding.playbackSeekBar.setEnabled(player.getDurationMillis() > 0);
 
@@ -1003,8 +1018,13 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     @Override
     public void onBuffering() {
         super.onBuffering();
-        binding.loadingPanel.setBackgroundColor(Color.TRANSPARENT);
-        binding.loadingPanel.setVisibility(View.VISIBLE);
+        if (isMainPlayerAudioFirstMode()) {
+            binding.loadingPanel.setVisibility(View.GONE);
+            setPlayButtonLoading(true);
+        } else {
+            binding.loadingPanel.setBackgroundColor(Color.TRANSPARENT);
+            binding.loadingPanel.setVisibility(View.VISIBLE);
+        }
         binding.getRoot().setKeepScreenOn(true);
     }
 
@@ -1016,6 +1036,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         // during seeking/loading. This if-else check ensures that the controls aren't popping up.
         if (!playerGestureListener.isDoubleTapping()) {
             showControls(400);
+            setPlayButtonLoading(false);
             binding.loadingPanel.setVisibility(View.GONE);
 
             animate(binding.playPauseButton, false, 80, AnimationType.SCALE_AND_ALPHA, 0,
@@ -1135,16 +1156,30 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         binding.shuffleButton.setColorFilter(ContextCompat.getColor(context, shuffled
                 ? R.color.urmix_player_accent : R.color.urmix_player_text_muted));
         binding.shuffleButton.setImageAlpha(255);
+        final View dot = binding.getRoot().findViewById(R.id.shuffleActiveDot);
+        if (dot != null) {
+            dot.setVisibility(shuffled ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     private void setRepeatButton(final int repeatMode) {
         final boolean active = repeatMode == REPEAT_MODE_ALL || repeatMode == REPEAT_MODE_ONE;
-        final int resId = active
-                ? R.drawable.urmix_player_repeat_active : R.drawable.urmix_player_repeat;
+        final int resId;
+        if (repeatMode == REPEAT_MODE_ONE) {
+            resId = R.drawable.ic_repeat_one;
+        } else if (repeatMode == REPEAT_MODE_ALL) {
+            resId = R.drawable.urmix_player_repeat_active;
+        } else {
+            resId = R.drawable.urmix_player_repeat;
+        }
         binding.repeatButton.setImageResource(resId);
         binding.repeatButton.setColorFilter(ContextCompat.getColor(context, active
                 ? R.color.urmix_player_accent : R.color.urmix_player_text_muted));
         binding.repeatButton.setImageAlpha(255);
+        final View dot = binding.getRoot().findViewById(R.id.repeatActiveDot);
+        if (dot != null) {
+            dot.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     //endregion
@@ -1175,17 +1210,20 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     public void onMetadataChanged(@NonNull final StreamInfo info) {
         super.onMetadataChanged(info);
         updateStreamRelatedViews();
+        setPlayButtonLoading(false);
 
-        binding.titleTextView.setText(info.getName());
+        final String cleanedTitle = DisplayMetadata.cleanTitle(info.getName());
+        final String displayTitle = cleanedTitle.isEmpty() ? info.getName() : cleanedTitle;
+        binding.titleTextView.setText(displayTitle);
         binding.channelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
-        binding.audioTitleTextView.setText(info.getName());
+        binding.audioTitleTextView.setText(displayTitle);
         binding.audioTitleTextView.setSelected(false);
         binding.audioTitleTextView.setSelected(true);
         binding.audioChannelTextView.setText(DisplayMetadata.artistName(info.getUploaderName()));
-        binding.albumArtFull.setContentDescription(info.getName());
+        binding.albumArtFull.setContentDescription(displayTitle);
         final TextView idleTitle = binding.getRoot().findViewById(R.id.audioIdleTitle);
         if (idleTitle != null) {
-            idleTitle.setText(info.getName());
+            idleTitle.setText(displayTitle);
         }
 
         this.seekbarPreviewThumbnailHolder.resetFrom(player.getContext(), info.getPreviewFrames());

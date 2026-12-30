@@ -2067,6 +2067,13 @@ public final class VideoDetailFragment
 
     @Override
     public void onPlayerError(final PlaybackException error, final boolean isCatchableException) {
+        if (isPlayerAvailable()) {
+            player.UIs().get(MainPlayerUi.class).ifPresent(ui -> {
+                if (ui.isAudioFirstMode()) {
+                    ui.showAudioError(error.getLocalizedMessage());
+                }
+            });
+        }
         if (!isCatchableException) {
             // Properly exit from fullscreen
             toggleFullscreenIfInFullscreenMode();
@@ -2716,9 +2723,14 @@ public final class VideoDetailFragment
         }
 
         final float clamped = Math.max(0f, Math.min(1f, slideOffset));
-        binding.overlayLayout.setVisibility(View.VISIBLE);
+        if (clamped >= 1f) {
+            binding.overlayLayout.setVisibility(View.GONE);
+            binding.overlayLayout.setAlpha(0f);
+        } else {
+            binding.overlayLayout.setVisibility(View.VISIBLE);
+            binding.overlayLayout.setAlpha(1f - clamped);
+        }
         binding.detailMainContent.setVisibility(View.VISIBLE);
-        binding.overlayLayout.setAlpha(1f - clamped);
         binding.detailMainContent.setAlpha(clamped);
 
         if (behavior != null) {
@@ -2748,8 +2760,9 @@ public final class VideoDetailFragment
         if (binding == null) {
             return;
         }
+        binding.overlayLikeButton.setImageTintList(null);
         binding.overlayLikeButton.setImageResource(
-                liked ? R.drawable.ic_heart_liked : R.drawable.ic_favorite);
+                liked ? R.drawable.ic_heart_liked : R.drawable.ic_heart_outline);
         binding.overlayLikeButton.setContentDescription(
                 getString(liked ? R.string.unlike_song : R.string.like_song));
     }

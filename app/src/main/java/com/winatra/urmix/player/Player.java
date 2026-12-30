@@ -182,7 +182,7 @@ public final class Player implements PlaybackListener, Listener {
     // Time constants
     //////////////////////////////////////////////////////////////////////////*/
 
-    public static final int PLAY_PREV_ACTIVATION_LIMIT_MILLIS = 5000; // 5 seconds
+    public static final int PLAY_PREV_ACTIVATION_LIMIT_MILLIS = 3000; // 3 seconds
     public static final int PROGRESS_LOOP_INTERVAL_MILLIS = 1000; // 1 second
 
     /*//////////////////////////////////////////////////////////////////////////

@@ -44,6 +44,7 @@
     <string name="downloads_title">Unduhan</string>
     <string name="error_report_title">Laporan masalah</string>
     <string name="general_error">Galat</string>
+    <string name="retry">Coba lagi</string>
     <string name="parsing_error">Tidak bisa mengurai situs web</string>
     <string name="content_not_available">Konten tidak tersedia</string>
     <string name="could_not_setup_download_menu">Tidak bisa menyiapkan menu unduh</string>
@@ -922,8 +923,8 @@
     <string name="liked_songs_playlist_summary">Playlist khusus untuk trek yang kamu sukai</string>
     <string name="like_song">Suka</string>
     <string name="unlike_song">Batal Suka</string>
-    <string name="like_added">Ditambahkan ke Lagu Disukai</string>
-    <string name="like_removed">Dihapus dari Lagu Disukai</string>
+    <string name="like_added">Ditambahkan ke Favorit</string>
+    <string name="like_removed">Dihapus dari Favorit</string>
     <string name="backup_preview_title">Konfirmasi impor</string>
     <string name="backup_preview_message">Ditemukan %1$d trek disukai, %2$d playlist, dan %3$d entri riwayat. Timpa data saat ini sekarang?</string>
     <string name="backup_guide">Panduan cadangan</string>

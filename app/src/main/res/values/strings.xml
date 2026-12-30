@@ -284,6 +284,7 @@
     <string name="main_tabs_position_title">Main tabs position</string>
     <!-- error strings -->
     <string name="general_error">Error</string>
+    <string name="retry">Retry</string>
     <string name="download_to_sdcard_error_title">External storage unavailable</string>
     <string name="download_to_sdcard_error_message">Downloading to external SD card not possible. Reset download folder location?</string>
     <string name="network_error">Network error</string>

@@ -30,6 +30,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -110,7 +111,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     private static final int DETAIL_ROOT_MINIMUM_HEIGHT = 85; // dp
     private static final int DETAIL_TITLE_TEXT_SIZE_TV = 16; // sp
     private static final int DETAIL_TITLE_TEXT_SIZE_TABLET = 15; // sp
-    private static final int MIN_AUDIO_ARTWORK_HEIGHT = 120; // dp
+    private static final int MIN_AUDIO_ARTWORK_HEIGHT = 72; // dp
     private static final String PREF_AMBIENT_MOTION = "player_ambient_motion_enabled";
 
     private boolean isFullscreen = false;
@@ -229,6 +230,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.sleepTimerButton.setOnClickListener(v -> showSleepTimerDialog());
         binding.audioLyricsButton.setOnClickListener(v -> toggleAudioLyrics());
         binding.audioSavePlaylistButton.setOnClickListener(v -> openAddToPlaylistDialog());
+        binding.audioErrorRetryButton.setOnClickListener(v -> retryAudioPlayback());
         binding.audioLyricsView.setOnClickListener(v -> toggleAudioLyrics());
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel,
@@ -335,6 +337,21 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             audioBoundsLayoutListener = null;
         }
         binding.itemsListControl.setOnTouchListener(null);
+        binding.playerLikeButton.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        binding.playerLikeButton.animate().cancel();
+        binding.playerLikeButton.setScaleX(1f);
+        binding.playerLikeButton.setScaleY(1f);
+        binding.playerLikeButton.animate()
+                .scaleX(1.3f)
+                .scaleY(1.3f)
+                .setDuration(100)
+                .withEndAction(() -> binding.playerLikeButton.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(100)
+                        .start())
+                .start();
+
         likedSongsDisposables.clear();
 
         context.getContentResolver().unregisterContentObserver(settingsContentObserver);
@@ -450,13 +467,18 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 !audioFirst && hasVideoContent ? View.VISIBLE : View.GONE);
         binding.secondaryControls.setVisibility(audioFirst ? View.GONE : View.INVISIBLE);
         final ViewGroup.LayoutParams playPauseParams = binding.playPauseButton.getLayoutParams();
-        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 72 : 64, context);
-        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 20 : 18, context);
+        final int playButtonSize = DeviceUtils.dpToPx(audioFirst ? 76 : 64, context);
+        final int playButtonPadding = DeviceUtils.dpToPx(audioFirst ? 22 : 18, context);
         playPauseParams.width = playButtonSize;
         playPauseParams.height = playButtonSize;
         binding.playPauseButton.setLayoutParams(playPauseParams);
         binding.playPauseButton.setPadding(playButtonPadding, playButtonPadding,
                 playButtonPadding, playButtonPadding);
+        final ViewGroup.LayoutParams playContainerParams =
+                binding.playPauseContainer.getLayoutParams();
+        playContainerParams.width = playButtonSize;
+        playContainerParams.height = playButtonSize;
+        binding.playPauseContainer.setLayoutParams(playContainerParams);
 
         final View metadataView = binding.getRoot().findViewById(R.id.metadataView);
         final View audioTrackContainer = (View) binding.audioTrackTextView.getParent();
@@ -1024,9 +1046,39 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
     }
 
+    public void showAudioError(@Nullable final String message) {
+        if (binding == null) {
+            return;
+        }
+        setPlayButtonLoading(false);
+        binding.audioErrorText.setText(
+                message != null && !message.trim().isEmpty()
+                        ? message
+                        : context.getString(R.string.general_error));
+        binding.audioErrorContainer.setVisibility(View.VISIBLE);
+    }
+
+    public void hideAudioError() {
+        if (binding != null) {
+            binding.audioErrorContainer.setVisibility(View.GONE);
+        }
+    }
+
+    private void retryAudioPlayback() {
+        hideAudioError();
+        if (isAudioFirstMode()) {
+            setPlayButtonLoading(true);
+        }
+        if (player.getExoPlayer() != null) {
+            player.getExoPlayer().prepare();
+        }
+        player.play();
+    }
+
     @Override
     public void onPlaying() {
         super.onPlaying();
+        hideAudioError();
         updateAudioAmbientMotion(isAudioFirstMode());
         checkLandscape();
     }
@@ -1318,6 +1370,21 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void refreshLikedSongState(@NonNull final StreamInfo info) {
+        binding.playerLikeButton.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        binding.playerLikeButton.animate().cancel();
+        binding.playerLikeButton.setScaleX(1f);
+        binding.playerLikeButton.setScaleY(1f);
+        binding.playerLikeButton.animate()
+                .scaleX(1.3f)
+                .scaleY(1.3f)
+                .setDuration(100)
+                .withEndAction(() -> binding.playerLikeButton.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(100)
+                        .start())
+                .start();
+
         likedSongsDisposables.clear();
         final String streamUrl = info.getUrl();
         if (streamUrl == null || streamUrl.isEmpty()) {
@@ -1346,6 +1413,21 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             return;
         }
 
+        binding.playerLikeButton.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        binding.playerLikeButton.animate().cancel();
+        binding.playerLikeButton.setScaleX(1f);
+        binding.playerLikeButton.setScaleY(1f);
+        binding.playerLikeButton.animate()
+                .scaleX(1.3f)
+                .scaleY(1.3f)
+                .setDuration(100)
+                .withEndAction(() -> binding.playerLikeButton.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(100)
+                        .start())
+                .start();
+
         likedSongsDisposables.clear();
         final String streamUrl = info.getUrl();
         final Context toggleContext = context.getApplicationContext();
@@ -1370,8 +1452,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     private void setLikedSongButton(final boolean liked) {
+        binding.playerLikeButton.setImageTintList(null);
         binding.playerLikeButton.setImageResource(
-                liked ? R.drawable.ic_heart_liked : R.drawable.ic_favorite);
+                liked ? R.drawable.ic_heart_liked : R.drawable.ic_heart_outline);
         binding.playerLikeButton.setContentDescription(
                 context.getString(liked ? R.string.unlike_song : R.string.like_song));
     }
@@ -1444,6 +1527,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             binding.itemsListPanel.setTranslationY(0f);
         }
         updateQueuePanelBounds(false);
+        controlsVisibilityHandler.removeCallbacksAndMessages(null);
+        binding.playbackControlRoot.animate().cancel();
+        binding.audioIdleStatus.setVisibility(View.GONE);
         binding.playbackControlRoot.setVisibility(View.VISIBLE);
         binding.playbackControlRoot.setAlpha(1f);
         binding.surfaceForeground.setVisibility(View.VISIBLE);

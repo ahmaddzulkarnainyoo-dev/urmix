@@ -27,7 +27,7 @@
             <shape android:shape="rectangle">
                 <size android:height="4dp" />
                 <corners android:radius="2dp" />
-                <solid android:color="@color/urmix_accent" />
+                <solid android:color="@color/urmix_player_accent" />
             </shape>
         </scale>
     </item>
