@@ -109,6 +109,7 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
         val open = PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        result.setOnClickPendingIntent(R.id.widget_root, open)
         result.setOnClickPendingIntent(R.id.widget_title, open)
         result.setOnClickPendingIntent(R.id.widget_artist, open)
         result.setOnClickPendingIntent(R.id.widget_artwork, open)

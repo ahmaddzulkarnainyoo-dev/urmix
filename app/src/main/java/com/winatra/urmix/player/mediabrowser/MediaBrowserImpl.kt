@@ -110,6 +110,7 @@ class MediaBrowserImpl(
         result.detach() // allows sendResult() to happen later
         disposables.add(
             onLoadChildren(parentId)
+                .subscribeOn(Schedulers.io())
                 .subscribe(
                     { result.sendResult(applyPage(it, options)) },
                     { throwable ->

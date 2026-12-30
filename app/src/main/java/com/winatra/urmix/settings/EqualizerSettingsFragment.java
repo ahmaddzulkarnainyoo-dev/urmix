@@ -3,6 +3,11 @@ package com.winatra.urmix.settings;
 import android.os.Bundle;
 import android.text.InputType;
 import android.widget.EditText;
+import android.media.audiofx.AudioEffect;
+import android.media.audiofx.BassBoost;
+import android.media.audiofx.Equalizer;
+import android.media.audiofx.PresetReverb;
+import android.media.audiofx.Virtualizer;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -24,6 +29,18 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
                                     @Nullable final String rootKey) {
         addPreferencesFromResourceRegistry();
         final var shared = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        final java.util.Set<java.util.UUID> availableEffects = availableEffects();
+        setEffectAvailability(availableEffects, Equalizer.EFFECT_TYPE_EQUALIZER,
+                new String[]{"audio_equalizer_preset", "audio_equalizer_save_custom",
+                        "audio_equalizer_band_0", "audio_equalizer_band_1",
+                        "audio_equalizer_band_2", "audio_equalizer_band_3",
+                        "audio_equalizer_band_4"});
+        setEffectAvailability(availableEffects, BassBoost.EFFECT_TYPE_BASS_BOOST,
+                new String[]{EqualizerManager.KEY_BASS});
+        setEffectAvailability(availableEffects, Virtualizer.EFFECT_TYPE_VIRTUALIZER,
+                new String[]{EqualizerManager.KEY_VIRTUALIZER});
+        setEffectAvailability(availableEffects, PresetReverb.EFFECT_TYPE_PRESET_REVERB,
+                new String[]{EqualizerManager.KEY_REVERB});
         final ListPreference preset = java.util.Objects.requireNonNull(
                 findPreference("audio_equalizer_preset"));
         if (!shared.contains("audio_equalizer_saved_name")) {
@@ -120,6 +137,30 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
             case "dance": return 3;
             case "vocal": return 4;
             default: return -1;
+        }
+    }
+
+    private java.util.Set<java.util.UUID> availableEffects() {
+        try {
+            final AudioEffect.Descriptor[] descriptors = AudioEffect.queryEffects();
+            if (descriptors == null) return java.util.Collections.emptySet();
+            final java.util.Set<java.util.UUID> types = new java.util.HashSet<>();
+            for (AudioEffect.Descriptor descriptor : descriptors) types.add(descriptor.type);
+            return types;
+        } catch (final RuntimeException ignored) {
+            return java.util.Collections.emptySet();
+        }
+    }
+
+    private void setEffectAvailability(final java.util.Set<java.util.UUID> availableEffects,
+                                       final java.util.UUID type, final String[] preferenceKeys) {
+        if (availableEffects.contains(type)) return;
+        for (String key : preferenceKeys) {
+            final Preference preference = findPreference(key);
+            if (preference != null) {
+                preference.setEnabled(false);
+                preference.setSummary(R.string.equalizer_effect_unavailable);
+            }
         }
     }
 }

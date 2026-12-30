@@ -971,6 +971,7 @@
     <string name="equalizer_summary">Atur suara pada perangkat yang mendukung efek audio</string>
     <string name="equalizer_enabled_title">Aktifkan ekualiser</string>
     <string name="equalizer_enabled_summary">Efek mungkin tidak tersedia di beberapa perangkat</string>
+    <string name="equalizer_effect_unavailable">Efek audio ini tidak tersedia di perangkat ini</string>
     <string name="equalizer_preset_title">Preset</string>
     <string name="equalizer_band_1">Pita 1</string>
     <string name="equalizer_band_2">Pita 2</string>

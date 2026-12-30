@@ -30,10 +30,14 @@ class PodcastClassifierTest {
     }
 
     @Test
-    fun shortAndEmptyAudioAreNotGuessedAsPodcasts() {
+    fun shortClipsAndEmptyAudioAreNotGuessedAsPodcasts() {
         assertEquals(
             PodcastKind.NOT_PODCAST,
             PodcastClassifier.classify(StreamType.AUDIO_STREAM, 30, "Song", "Artist")
+        )
+        assertEquals(
+            PodcastKind.NOT_PODCAST,
+            PodcastClassifier.classify(StreamType.VIDEO_STREAM, 45, "Short clip", "Creator")
         )
         assertEquals(
             PodcastKind.UNKNOWN,

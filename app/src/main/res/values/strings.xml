@@ -1097,6 +1097,7 @@
     <string name="equalizer_summary">Adjust playback sound on devices that support audio effects</string>
     <string name="equalizer_enabled_title">Enable equalizer</string>
     <string name="equalizer_enabled_summary">Effects may be unavailable on some devices</string>
+    <string name="equalizer_effect_unavailable">This audio effect is unavailable on this device</string>
     <string name="equalizer_preset_title">Preset</string>
     <string name="equalizer_band_1">Band 1</string>
     <string name="equalizer_band_2">Band 2</string>
