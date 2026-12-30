@@ -1148,6 +1148,7 @@
 
     <!-- URMIX Search Results -->
     <string name="search_top_result">Top Result</string>
+    <string name="search_from_artist">From %s</string>
     <string name="search_now_playing">Now Playing</string>
     <string name="more">@string/stream_actions_more</string>
 

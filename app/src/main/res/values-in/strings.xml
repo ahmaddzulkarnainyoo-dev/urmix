@@ -1042,6 +1042,7 @@
 
     <!-- URMIX Search Results -->
     <string name="search_top_result">Hasil Terbaik</string>
+    <string name="search_from_artist">Dari %s</string>
     <string name="search_now_playing">Sedang Diputar</string>
 
     <!-- URMIX Downloads -->

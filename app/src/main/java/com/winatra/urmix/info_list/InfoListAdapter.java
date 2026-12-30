@@ -5,12 +5,15 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.winatra.urmix.R;
 import com.winatra.urmix.databinding.PignateFooterBinding;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.channel.ChannelInfoItem;
@@ -39,7 +42,9 @@ import com.winatra.urmix.util.OnClickGesture;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /*
@@ -84,6 +89,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private static final int GRID_PLAYLIST_HOLDER_TYPE = 0x302;
     private static final int CARD_PLAYLIST_HOLDER_TYPE = 0x303;
     private static final int COMMENT_HOLDER_TYPE = 0x400;
+    private static final int SECTION_HEADER_TYPE = 0x500;
 
     private final LayoutInflater layoutInflater;
     private final InfoItemBuilder infoItemBuilder;
@@ -101,6 +107,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private ItemViewMode itemMode = ItemViewMode.LIST;
 
     private Supplier<View> headerSupplier = null;
+    private final TreeMap<Integer, String> sectionHeaders = new TreeMap<>();
 
     public InfoListAdapter(final Context context) {
         layoutInflater = LayoutInflater.from(context);
@@ -206,6 +213,12 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
     }
 
+    public void setSectionHeaders(@NonNull final Map<Integer, String> headers) {
+        sectionHeaders.clear();
+        sectionHeaders.putAll(headers);
+        notifyDataSetChanged();
+    }
+
     protected boolean hasHeader() {
         return this.headerSupplier != null;
     }
@@ -240,7 +253,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public int getItemCount() {
-        int count = infoItemList.size();
+        int count = infoItemList.size() + sectionHeaders.size();
         if (hasHeader()) {
             count++;
         }
@@ -269,10 +282,20 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         } else if (hasHeader()) {
             position--;
         }
-        if (position == infoItemList.size() && showFooter) {
+        int precedingSections = 0;
+        for (final Integer itemIndex : sectionHeaders.keySet()) {
+            final int sectionPosition = itemIndex + precedingSections;
+            if (position == sectionPosition) {
+                return SECTION_HEADER_TYPE;
+            }
+            if (position > sectionPosition) {
+                precedingSections++;
+            }
+        }
+        if (position == infoItemList.size() + sectionHeaders.size() && showFooter) {
             return FOOTER_TYPE;
         }
-        final InfoItem item = infoItemList.get(position);
+        final InfoItem item = infoItemList.get(position - precedingSections);
         switch (item.getInfoType()) {
             case STREAM:
                 if (useMusicVariant && itemMode == ItemViewMode.LIST) {
@@ -335,6 +358,17 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         .inflate(layoutInflater, parent, false)
                         .getRoot()
                 );
+            case SECTION_HEADER_TYPE:
+                final TextView sectionTitle = new TextView(parent.getContext());
+                sectionTitle.setTextSize(18);
+                sectionTitle.setTextColor(ContextCompat.getColor(parent.getContext(),
+                        R.color.urmix_text));
+                sectionTitle.setPadding(
+                        parent.getResources().getDimensionPixelSize(R.dimen.urmix_margin),
+                        parent.getResources().getDimensionPixelSize(R.dimen.urmix_space_3),
+                        parent.getResources().getDimensionPixelSize(R.dimen.urmix_margin),
+                        parent.getResources().getDimensionPixelSize(R.dimen.urmix_space_1));
+                return new HFHolder(sectionTitle);
             case MINI_STREAM_HOLDER_TYPE:
                 return new StreamMiniInfoItemHolder(infoItemBuilder, parent);
             case STREAM_HOLDER_TYPE:
@@ -379,15 +413,42 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     + "position = [" + position + "]");
         }
         if (holder instanceof InfoItemHolder) {
+            final int itemIndex = getInfoItemIndex(position);
             ((InfoItemHolder) holder).updateFromItem(
                     // If header is present, offset the items by -1
-                    infoItemList.get(hasHeader() ? position - 1 : position), recordManager);
+                    infoItemList.get(itemIndex), recordManager);
             if (holder instanceof MusicStreamInfoItemHolder) {
                 final MusicStreamInfoItemHolder musicHolder = (MusicStreamInfoItemHolder) holder;
                 musicHolder.setActiveStreamUrl(activeStreamUrl);
                 musicHolder.setDownloadedStreamUrls(downloadedStreamUrls);
             }
+        } else if (holder instanceof HFHolder
+                && getItemViewType(position) == SECTION_HEADER_TYPE) {
+            final int itemIndex = getSectionItemIndex(position - (hasHeader() ? 1 : 0));
+            ((TextView) holder.itemView).setText(sectionHeaders.get(itemIndex));
         }
+    }
+
+    private int getInfoItemIndex(final int adapterPosition) {
+        int position = adapterPosition - (hasHeader() ? 1 : 0);
+        for (final Integer itemIndex : sectionHeaders.keySet()) {
+            final int sectionPosition = itemIndex + sectionHeaders.headMap(itemIndex).size();
+            if (position > sectionPosition) {
+                position--;
+            }
+        }
+        return position;
+    }
+
+    private int getSectionItemIndex(final int sectionPosition) {
+        int precedingSections = 0;
+        for (final Integer itemIndex : sectionHeaders.keySet()) {
+            if (itemIndex + precedingSections == sectionPosition) {
+                return itemIndex;
+            }
+            precedingSections++;
+        }
+        return -1;
     }
 
     @Override
@@ -405,7 +466,8 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             @Override
             public int getSpanSize(final int position) {
                 final int type = getItemViewType(position);
-                return type == HEADER_TYPE || type == FOOTER_TYPE ? spanCount : 1;
+                return type == HEADER_TYPE || type == FOOTER_TYPE
+                        || type == SECTION_HEADER_TYPE ? spanCount : 1;
             }
         };
     }

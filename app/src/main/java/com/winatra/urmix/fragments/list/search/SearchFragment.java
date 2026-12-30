@@ -1449,6 +1449,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         }
 
         super.handleResult(result);
+        groupMusicResults();
         restoreFilterScrollIfPending();
     }
 
@@ -1509,6 +1510,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         // still holds the correct value during the error handling
         nextPage = result.getNextPage();
         super.handleNextItems(result);
+        groupMusicResults();
         if (infoListAdapter.getItemsList().isEmpty()) {
             if (hasMoreItems()) {
                 loadMoreItems();
@@ -1534,6 +1536,43 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                     return true;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private void groupMusicResults() {
+        if (!isMusicSongSearch()) {
+            infoListAdapter.setSectionHeaders(Collections.emptyMap());
+            return;
+        }
+
+        final List<InfoItem> items = infoListAdapter.getItemsList();
+        if (items.size() < 2) {
+            infoListAdapter.setSectionHeaders(Collections.emptyMap());
+            return;
+        }
+
+        final InfoItem topResult = items.get(0);
+        final Map<String, List<InfoItem>> byArtist = new LinkedHashMap<>();
+        for (int i = 1; i < items.size(); i++) {
+            final InfoItem item = items.get(i);
+            final String artist = item instanceof StreamInfoItem
+                    ? ((StreamInfoItem) item).getUploaderName() : "";
+            byArtist.computeIfAbsent(artist == null ? "" : artist.trim(),
+                    ignored -> new ArrayList<>()).add(item);
+        }
+
+        final List<InfoItem> grouped = new ArrayList<>(items.size());
+        final Map<Integer, String> headers = new LinkedHashMap<>();
+        grouped.add(topResult);
+        for (final Map.Entry<String, List<InfoItem>> group : byArtist.entrySet()) {
+            if (!group.getKey().isEmpty()) {
+                headers.put(grouped.size(), getString(R.string.search_from_artist,
+                        group.getKey()));
+            }
+            grouped.addAll(group.getValue());
+        }
+        items.clear();
+        items.addAll(grouped);
+        infoListAdapter.setSectionHeaders(headers);
     }
 
     @Override
