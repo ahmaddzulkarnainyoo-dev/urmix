@@ -9,6 +9,17 @@
 
     <!-- AboutScreen -->
     <string name="about_title">About URMIX</string>
+    <string name="about_short_title">About</string>
+    <string name="about_by_winatra">by WINATRA</string>
+    <string name="about_tagline">Audio first. Video when you need it.</string>
+    <string name="about_support_us">Support us</string>
+    <string name="about_section_leaders">PROJECT LEADERS</string>
+    <string name="about_section_team">TEAM</string>
+    <string name="about_section_community">COMMUNITY</string>
+    <string name="about_section_open_source">OPEN SOURCE</string>
+    <string name="about_open_source_summary">URMIX is an independent fork of NewPipe by WINATRA, not an official NewPipe app.\nLicensed under GPL-3.0-or-later.</string>
+    <string name="about_source_code_and_licenses">Source code &amp; licenses</string>
+    <string name="about_made_by_winatra">Made by WINATRA</string>
     <string name="title_activity_about">About URMIX</string>
     <string name="title_licenses">Third-party Licenses</string>
     <string name="license">By %1$s under %2$s</string>

@@ -2,6 +2,17 @@
 <resources>
     <string name="navigate_back">Kembali</string>
     <string name="about_title">Tentang URMIX</string>
+    <string name="about_short_title">Tentang</string>
+    <string name="about_by_winatra">oleh WINATRA</string>
+    <string name="about_tagline">Audio dulu. Video saat dibutuhkan.</string>
+    <string name="about_support_us">Dukung kami</string>
+    <string name="about_section_leaders">PEMIMPIN PROYEK</string>
+    <string name="about_section_team">TIM</string>
+    <string name="about_section_community">KOMUNITAS</string>
+    <string name="about_section_open_source">OPEN SOURCE</string>
+    <string name="about_open_source_summary">URMIX adalah fork independen dari NewPipe oleh WINATRA, bukan aplikasi resmi NewPipe.\nBerlisensi GPL-3.0-or-later.</string>
+    <string name="about_source_code_and_licenses">Kode sumber &amp; lisensi</string>
+    <string name="about_made_by_winatra">Dibuat oleh WINATRA</string>
     <string name="title_activity_about">Tentang URMIX</string>
     <string name="title_licenses">Lisensi Pihak-ketiga</string>
     <string name="license">Oleh %1$s di bawah %2$s</string>

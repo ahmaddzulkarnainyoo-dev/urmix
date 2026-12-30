@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.random.Random
+import com.winatra.urmix.shared.app.Constants
 import com.winatra.urmix.shared.app.composable.about.LibraryListItem
 import com.winatra.urmix.shared.app.model.Library
 import com.winatra.urmix.shared.app.model.License
@@ -108,7 +109,7 @@ fun LicensePageContent(
                     onClick = {
                         licenseToShow = License(
                             name = "URMIX",
-                            website = "https://winatra.com/urmix",
+                            website = Constants.URL_GITHUB,
                             spdxID = "GPL-3.0-or-later"
                         )
                         shouldShowLicenseDialog = true

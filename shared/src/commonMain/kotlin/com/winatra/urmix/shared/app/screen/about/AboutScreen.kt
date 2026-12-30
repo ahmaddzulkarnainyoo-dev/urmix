@@ -5,34 +5,34 @@
 
 package com.winatra.urmix.shared.app.screen.about
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewWrapper
-import androidx.compose.ui.util.fastForEachIndexed
-import kotlinx.coroutines.launch
 import com.winatra.urmix.shared.app.composable.TopAppBar
 import com.winatra.urmix.shared.app.navigation.Navigator
 import com.winatra.urmix.shared.app.preview.ThemePreviewProvider
 import com.winatra.urmix.shared.app.screen.about.navigation.Page
-import com.winatra.urmix.shared.app.theme.currentServiceScheme
+import com.winatra.urmix.shared.app.theme.currentServiceTopAppBarColors
 import com.winatra.urmix.shared.generated.resources.Res
-import com.winatra.urmix.shared.generated.resources.about_title
+import com.winatra.urmix.shared.generated.resources.about_short_title
+import com.winatra.urmix.shared.generated.resources.tab_licenses
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+private val AboutBackgroundColor = Color(0xFF0A0B0F)
 
 @Composable
 fun AboutScreen(navigator: Navigator = koinInject()) {
@@ -43,66 +43,52 @@ fun AboutScreen(navigator: Navigator = koinInject()) {
 
 @Composable
 fun AboutScreenContent(
-    pages: List<Page> = listOf(Page.ABOUT, Page.LICENSE),
+    initialPage: Page = Page.ABOUT,
     onNavigateUp: () -> Unit = {},
-    serviceScheme: ColorScheme = currentServiceScheme(),
-    onPageContent: @Composable (page: Page) -> Unit = { page ->
+    onPageContent: @Composable (page: Page, onOpenLicenses: () -> Unit) -> Unit = { page, openLicenses ->
         when (page) {
-            Page.ABOUT -> AboutPage()
+            Page.ABOUT -> AboutPage(onOpenLicenses = openLicenses)
             Page.LICENSE -> LicensePage()
         }
     }
 ) {
+    var currentPage by rememberSaveable { mutableStateOf(initialPage) }
+    val isAbout = currentPage == Page.ABOUT
+
     Scaffold(
+        containerColor = if (isAbout) AboutBackgroundColor else MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = stringResource(Res.string.about_title),
-                onNavigateUp = onNavigateUp
+                title = stringResource(
+                    if (isAbout) Res.string.about_short_title else Res.string.tab_licenses
+                ),
+                colors = if (isAbout) {
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = AboutBackgroundColor.copy(alpha = 0.92f),
+                        navigationIconContentColor = Color.White,
+                        titleContentColor = Color.White
+                    )
+                } else {
+                    currentServiceTopAppBarColors()
+                },
+                onNavigateUp = {
+                    if (isAbout) {
+                        onNavigateUp()
+                    } else {
+                        currentPage = Page.ABOUT
+                    }
+                }
             )
         }
     ) { paddingValues ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-            val pagerState = rememberPagerState { pages.size }
-            val coroutineScope = rememberCoroutineScope()
-
-            SecondaryTabRow(
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = serviceScheme.primaryContainer,
-                indicator = {
-                    TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(
-                            selectedTabIndex = pagerState.currentPage,
-                            matchContentSize = false
-                        ),
-                        color = serviceScheme.onPrimaryContainer
-                    )
-                },
-                selectedTabIndex = pagerState.currentPage
-            ) {
-                pages.fastForEachIndexed { index, page ->
-                    Tab(
-                        selected = pagerState.currentPage == index,
-                        text = {
-                            Text(
-                                text = stringResource(page.localizedTitle),
-                                color = serviceScheme.onPrimaryContainer
-                            )
-                        },
-                        onClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(index)
-                            }
-                        }
-                    )
-                }
-            }
-
-            HorizontalPager(modifier = Modifier.fillMaxSize(), state = pagerState) { page ->
-                onPageContent(pages[page])
+            Crossfade(targetState = currentPage, label = "about_page_transition") { page ->
+                onPageContent(page) { currentPage = Page.LICENSE }
             }
         }
     }
@@ -113,9 +99,9 @@ fun AboutScreenContent(
 @Composable
 private fun AboutScreenPreview() {
     AboutScreenContent(
-        onPageContent = { page ->
+        onPageContent = { page, openLicenses ->
             when (page) {
-                Page.ABOUT -> AboutPageContent()
+                Page.ABOUT -> AboutPageContent(onOpenLicenses = openLicenses)
                 Page.LICENSE -> LicensePageContent()
             }
         }
