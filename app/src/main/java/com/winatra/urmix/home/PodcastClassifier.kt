@@ -5,14 +5,14 @@ import org.schabi.newpipe.extractor.stream.StreamType
 enum class PodcastKind { PODCAST, NOT_PODCAST, UNKNOWN }
 
 object PodcastClassifier {
-    private val episodePattern = Regex("\\b(podcast|episode|ep\\.?\\s*\\d+|chapter)\\b", RegexOption.IGNORE_CASE)
+    private val episodePattern = Regex("\\b(podcast|episode(?:\\s+\\d+)?|ep\\.?\\s*\\d+|chapter(?:\\s+\\d+)?)\\b", RegexOption.IGNORE_CASE)
 
     fun classify(type: StreamType, durationSeconds: Long, title: String?, uploader: String?): PodcastKind {
+        val text = "${title.orEmpty()} ${uploader.orEmpty()}"
+        if (episodePattern.containsMatchIn(text)) return PodcastKind.PODCAST
         if (type != StreamType.AUDIO_STREAM && type != StreamType.POST_LIVE_AUDIO_STREAM) {
             return PodcastKind.NOT_PODCAST
         }
-        val text = "${title.orEmpty()} ${uploader.orEmpty()}"
-        if (episodePattern.containsMatchIn(text)) return PodcastKind.PODCAST
         if (durationSeconds <= 0) return PodcastKind.UNKNOWN
         return if (durationSeconds >= 20 * 60) PodcastKind.UNKNOWN else PodcastKind.NOT_PODCAST
     }
