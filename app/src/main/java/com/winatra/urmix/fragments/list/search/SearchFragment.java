@@ -120,7 +120,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
      * How much time have to pass without emitting a item (i.e. the user stop typing)
      * to fetch/show the suggestions, in milliseconds.
      */
-    private static final int SUGGESTIONS_DEBOUNCE = 120; //ms
+    private static final int SUGGESTIONS_DEBOUNCE = 250; //ms
     private final PublishSubject<String> suggestionPublisher = PublishSubject.create();
 
     // FASE 5 §12.2: offline banner + reconnect retry for the last search.
@@ -1066,15 +1066,17 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                             && query.length() >= THRESHOLD_NETWORK_SUGGESTION;
 
                     if (showLocalSuggestions && shallShowRemoteSuggestionsNow) {
-                        return Observable.zip(
-                                getLocalSuggestionsObservable(query, 3),
-                                getRemoteSuggestionsObservable(query),
-                                (local, remote) -> {
-                                    remote.removeIf(remoteItem -> local.stream().anyMatch(
-                                            localItem -> localItem.equals(remoteItem)));
-                                    local.addAll(remote);
-                                    return local;
-                                })
+                        return getLocalSuggestionsObservable(query, 3)
+                                .switchMap(local -> Observable.concat(
+                                        Observable.just(local),
+                                        getRemoteSuggestionsObservable(query).map(remote -> {
+                                            remote.removeIf(remoteItem -> local.stream().anyMatch(
+                                                    localItem -> localItem.equals(remoteItem)));
+                                            final List<SuggestionItem> combined =
+                                                    new ArrayList<>(local);
+                                            combined.addAll(remote);
+                                            return combined;
+                                        })))
                                 .materialize();
                     } else if (showLocalSuggestions) {
                         return getLocalSuggestionsObservable(query, 25)

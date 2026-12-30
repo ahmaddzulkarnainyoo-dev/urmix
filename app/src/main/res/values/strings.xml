@@ -1110,6 +1110,7 @@
     <string name="filter_videos">Videos</string>
     <string name="search_clear_history">Clear all</string>
     <string name="search_delete_history_item">Remove from history</string>
+    <string name="search_insert_suggestion">Insert suggestion into search</string>
     <string name="search_history_header">Recent searches</string>
     <string name="search_no_results_hint">Try a different keyword or filter</string>
     <string name="search_go_to_downloads">Downloads</string>

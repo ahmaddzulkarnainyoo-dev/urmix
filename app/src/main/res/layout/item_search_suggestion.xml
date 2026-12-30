@@ -70,6 +70,7 @@
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
+            android:contentDescription="@string/search_insert_suggestion"
             android:focusable="true"
             android:minWidth="@dimen/urmix_touch_min"
             android:minHeight="@dimen/urmix_touch_min"

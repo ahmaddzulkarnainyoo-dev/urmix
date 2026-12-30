@@ -1045,6 +1045,7 @@
     <string name="filter_videos">Video</string>
     <string name="search_clear_history">Hapus semua</string>
     <string name="search_delete_history_item">Hapus dari riwayat</string>
+    <string name="search_insert_suggestion">Masukkan saran ke kolom pencarian</string>
     <string name="search_history_header">Pencarian terakhir</string>
     <string name="search_no_results_hint">Coba kata kunci atau filter lain</string>
     <string name="search_go_to_downloads">Unduhan</string>
