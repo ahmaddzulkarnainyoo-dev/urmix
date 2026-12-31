@@ -526,7 +526,7 @@
     <string name="autoplay_summary">Otomatis mulai pemutaran — %s</string>
     <string name="title_activity_play_queue">Putar antrean</string>
     <string name="unsupported_url_dialog_message">URL tidak dikenali. Buka dengan aplikasi lain\?</string>
-    <string name="auto_queue_toggle">Otomatis antre</string>
+    <string name="auto_queue_toggle">Putar otomatis</string>
     <string name="clear_queue_confirmation_description">Antrean dari pemutar yang aktif akan digantikan</string>
     <string name="clear_queue_confirmation_summary">Beralih ke pemutar yang lain mungkin akan mengganti antrean Anda</string>
     <string name="clear_queue_confirmation_title">Konfirmasikan sebelum mengosongkan antrean</string>
@@ -1132,4 +1132,6 @@
 
     <!-- URMIX Stage 6 Motion & Accessibility -->
     <string name="open_player">Buka pemutar</string>
+    <string name="player_quality_menu">Kualitas video</string>
+    <string name="player_exit_fullscreen">Keluar layar penuh</string>
 </resources>

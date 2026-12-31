@@ -130,7 +130,7 @@ class MediaBrowserImpl(
         val pageSize = (
             options?.getInt(MediaBrowserCompat.EXTRA_PAGE_SIZE, MAX_PAGE_SIZE)
                 ?: MAX_PAGE_SIZE
-        ).coerceIn(1, MAX_PAGE_SIZE)
+            ).coerceIn(1, MAX_PAGE_SIZE)
         if (page < 0) return emptyList()
         val start = page.toLong() * pageSize
         if (start >= items.size) return emptyList()

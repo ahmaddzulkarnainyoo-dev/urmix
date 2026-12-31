@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:minHeight="48dp"
     android:background="?attr/selectableItemBackground">
 
     <com.winatra.urmix.views.NewPipeTextView
@@ -12,7 +13,9 @@
         android:layout_marginEnd="16dp"
         android:text="@string/exo_controls_next_description"
         android:textAppearance="?android:attr/textAppearanceMedium"
-        android:textSize="13sp"
+        android:textColor="@color/urmix_text"
+        android:textSize="15sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/autoplay_switch"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,11 +26,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
+        android:minHeight="48dp"
+        android:switchPadding="10dp"
         android:text="@string/auto_queue_toggle"
-        android:textColor="@android:color/tab_indicator_text"
+        android:textColor="@color/urmix_text_muted"
         android:textSize="13sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:thumbTint="@color/selector_autoplay_thumb"
+        app:trackTint="@color/selector_autoplay_track"
+        app:useMaterialThemeColors="false" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -37,6 +37,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
@@ -55,6 +56,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.ui.SubtitleView;
 import com.google.android.exoplayer2.video.VideoSize;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -63,8 +65,10 @@ import com.winatra.urmix.App;
 import com.google.android.material.snackbar.Snackbar;
 import com.winatra.urmix.R;
 import com.winatra.urmix.databinding.PlayerBinding;
+import org.schabi.newpipe.extractor.MediaFormat;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamSegment;
+import org.schabi.newpipe.extractor.stream.VideoStream;
 import com.winatra.urmix.fragments.OnScrollBelowItemsListener;
 import com.winatra.urmix.fragments.detail.VideoDetailFragment;
 import com.winatra.urmix.info_list.StreamSegmentAdapter;
@@ -231,6 +235,20 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         binding.audioMinimizeButton.setOnClickListener(v -> context.sendBroadcast(
                 new Intent(VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER)
                         .setPackage(App.PACKAGE_NAME)));
+        binding.playerCloseButton.setOnClickListener(v -> {
+            if (isFullscreen) {
+                if (!isVerticalVideo || (isLandscape() && globalScreenOrientationLocked(context))) {
+                    player.getFragmentListener()
+                            .ifPresent(PlayerServiceEventListener::onScreenRotationButtonClicked);
+                } else {
+                    toggleFullscreen();
+                }
+            } else {
+                context.sendBroadcast(
+                        new Intent(VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER)
+                                .setPackage(App.PACKAGE_NAME));
+            }
+        });
         binding.audioModeAudioTab.setOnClickListener(v -> {
             if (!isAudioFirstMode()) {
                 toggleVideoSurface();
@@ -454,8 +472,8 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         showHideKodiButton();
         binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
-                R.drawable.ic_expand_more));
-        binding.playerCloseButton.setVisibility(View.GONE);
+                R.drawable.ic_more_vert));
+        updateVideoTopLeftButton();
         binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
         render(currentUiState);
     }
@@ -500,7 +518,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         final View metadataView = binding.getRoot().findViewById(R.id.metadataView);
         final View audioTrackContainer = (View) binding.audioTrackTextView.getParent();
-        metadataView.setVisibility(View.VISIBLE);
+        metadataView.setVisibility(audioFirst || isFullscreen ? View.VISIBLE : View.INVISIBLE);
         audioTrackContainer.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.titleTextView.setGravity(Gravity.START);
         binding.channelTextView.setGravity(Gravity.START);
@@ -511,12 +529,18 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
 
         binding.moreOptionsButton.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
+        binding.moreOptionsButton.setImageDrawable(AppCompatResources.getDrawable(context,
+                R.drawable.ic_more_vert));
         binding.resizeTextView.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.share.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.openInBrowser.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
         binding.switchMute.setVisibility(audioFirst ? View.GONE : View.VISIBLE);
+        binding.shuffleContainer.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
+        binding.repeatContainer.setVisibility(audioFirst ? View.VISIBLE : View.GONE);
         binding.shuffleButton.setVisibility(View.VISIBLE);
         binding.repeatButton.setVisibility(View.VISIBLE);
+        updateVideoTopLeftButton();
+        styleVideoTopPills(!audioFirst);
         binding.primaryControls.getLayoutParams().width = MATCH_PARENT;
         binding.topControls.setOrientation(LinearLayout.VERTICAL);
         binding.topControls.setClickable(!audioFirst);
@@ -2026,6 +2050,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         return isVerticalVideo;
     }
 
+    public void switchToAudioMode() {
+        if (!isAudioFirstMode()) {
+            toggleVideoSurface();
+        }
+    }
+
     //endregion
 
 
@@ -2036,11 +2066,364 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
     @Override
     protected void onPlaybackSpeedClicked() {
-        getParentActivity().ifPresent(activity ->
-                PlaybackParameterDialog.newInstance(player.getPlaybackSpeed(),
-                                player.getPlaybackPitch(), player.getPlaybackSkipSilence(),
-                                player::setPlaybackParameters)
-                        .show(activity.getSupportFragmentManager(), null));
+        if (isAudioFirstMode()) {
+            getParentActivity().ifPresent(activity ->
+                    PlaybackParameterDialog.newInstance(player.getPlaybackSpeed(),
+                                    player.getPlaybackPitch(), player.getPlaybackSkipSilence(),
+                                    player::setPlaybackParameters)
+                            .show(activity.getSupportFragmentManager(), null));
+            return;
+        }
+
+        final String[] labels = new String[PLAYBACK_SPEEDS.length];
+        int activeIndex = -1;
+        final float currentSpeed = player.getPlaybackSpeed();
+        for (int i = 0; i < PLAYBACK_SPEEDS.length; i++) {
+            labels[i] = PlayerHelper.formatSpeed(PLAYBACK_SPEEDS[i]);
+            if (Math.abs(PLAYBACK_SPEEDS[i] - currentSpeed) < 0.01f) {
+                activeIndex = i;
+            }
+        }
+        showCheckedOptionSheet(
+                context.getString(R.string.player_speed_menu),
+                labels,
+                activeIndex,
+                index -> {
+                    final float speed = PLAYBACK_SPEEDS[index];
+                    player.setPlaybackSpeed(speed);
+                    binding.playbackSpeed.setText(PlayerHelper.formatSpeed(speed));
+                });
+    }
+
+    @Override
+    protected void onQualityClicked() {
+        @Nullable final MediaItemTag currentMetadata = player.getCurrentMetadata();
+        if (currentMetadata == null || currentMetadata.getMaybeQuality().isEmpty()) {
+            return;
+        }
+        final MediaItemTag.Quality quality = currentMetadata.getMaybeQuality().get();
+        final List<VideoStream> availableStreams = quality.getSortedVideoStreams();
+        if (availableStreams.isEmpty()) {
+            return;
+        }
+        final String[] labels = new String[availableStreams.size()];
+        for (int i = 0; i < availableStreams.size(); i++) {
+            final VideoStream s = availableStreams.get(i);
+            labels[i] = s.getResolution() + " (" + MediaFormat.getNameById(s.getFormatId()) + ")";
+        }
+        final int activeIndex = quality.getSelectedVideoStreamIndex();
+        showCheckedOptionSheet(
+                context.getString(R.string.player_quality_menu),
+                labels,
+                activeIndex,
+                index -> {
+                    if (index != activeIndex && index >= 0 && index < availableStreams.size()) {
+                        final String newResolution = availableStreams.get(index).getResolution();
+                        player.setPlaybackQuality(newResolution);
+                        binding.qualityTextView.setText(newResolution);
+                    }
+                });
+    }
+
+    @Override
+    protected void onMoreOptionsClicked() {
+        if (isAudioFirstMode()) {
+            super.onMoreOptionsClicked();
+            return;
+        }
+        showVideoMoreMenu();
+    }
+
+    private void updateVideoTopLeftButton() {
+        if (binding == null) {
+            return;
+        }
+        if (isAudioFirstMode()) {
+            binding.playerCloseButton.setVisibility(View.GONE);
+            return;
+        }
+        binding.playerCloseButton.setVisibility(View.VISIBLE);
+        binding.playerCloseButton.setImageDrawable(AppCompatResources.getDrawable(context,
+                isFullscreen ? R.drawable.ic_arrow_back : R.drawable.ic_expand_more));
+        binding.playerCloseButton.setContentDescription(context.getString(
+                isFullscreen ? R.string.player_exit_fullscreen : R.string.player_minimize));
+    }
+
+    private void styleVideoTopPills(final boolean videoMode) {
+        if (!videoMode) {
+            return;
+        }
+        final int minSize = DeviceUtils.dpToPx(48, context);
+        final int padH = DeviceUtils.dpToPx(12, context);
+        final int padV = DeviceUtils.dpToPx(6, context);
+        for (final NewPipeTextView pill : new NewPipeTextView[]{
+                binding.qualityTextView, binding.playbackSpeed}) {
+            pill.setBackgroundResource(R.drawable.bg_player_mode_pill);
+            pill.setMinWidth(minSize);
+            pill.setMinimumWidth(minSize);
+            pill.setMinHeight(minSize);
+            pill.setMinimumHeight(minSize);
+            pill.setPaddingRelative(padH, padV, padH, padV);
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        }
+    }
+
+    private void showCheckedOptionSheet(@NonNull final String title,
+                                        @NonNull final String[] options,
+                                        final int activeIndex,
+                                        @NonNull final Consumer<Integer> onSelected) {
+        getParentActivity().ifPresent(activity -> {
+            final BottomSheetDialog dialog = new BottomSheetDialog(
+                    activity, R.style.UrmixBottomSheetDialogTheme);
+            final LinearLayout container = new LinearLayout(activity);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setBackgroundResource(R.drawable.bg_player_more_sheet);
+            final int padH = DeviceUtils.dpToPx(20, activity);
+            final int padV = DeviceUtils.dpToPx(12, activity);
+            container.setPadding(0, padV, 0, padV);
+
+            final View handle = new View(activity);
+            handle.setBackgroundResource(R.drawable.bg_player_sheet_handle);
+            final LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(
+                    DeviceUtils.dpToPx(36, activity), DeviceUtils.dpToPx(4, activity));
+            handleParams.gravity = Gravity.CENTER_HORIZONTAL;
+            container.addView(handle, handleParams);
+
+            final NewPipeTextView header = new NewPipeTextView(activity);
+            header.setText(title);
+            header.setTextColor(ContextCompat.getColor(activity, R.color.urmix_player_text));
+            header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            header.setTypeface(null, android.graphics.Typeface.BOLD);
+            header.setPadding(padH, DeviceUtils.dpToPx(14, activity), padH, padV);
+            container.addView(header);
+
+            final int minRowH = DeviceUtils.dpToPx(48, activity);
+            final int iconSize = DeviceUtils.dpToPx(20, activity);
+            final int accentColor = ContextCompat.getColor(activity, R.color.urmix_accent_text);
+            final int normalColor = ContextCompat.getColor(activity, R.color.urmix_player_text);
+
+            for (int i = 0; i < options.length; i++) {
+                final int index = i;
+                final boolean selected = i == activeIndex;
+                final LinearLayout row = new LinearLayout(activity);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setMinimumHeight(minRowH);
+                row.setPadding(padH, padV, padH, padV);
+                final TypedValue outValue = new TypedValue();
+                activity.getTheme().resolveAttribute(
+                        android.R.attr.selectableItemBackground, outValue, true);
+                row.setBackgroundResource(outValue.resourceId);
+
+                final NewPipeTextView label = new NewPipeTextView(activity);
+                label.setText(options[i]);
+                label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                label.setTextColor(selected ? accentColor : normalColor);
+                if (selected) {
+                    label.setTypeface(null, android.graphics.Typeface.BOLD);
+                }
+                row.addView(label, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                final ImageView check = new ImageView(activity);
+                check.setImageResource(R.drawable.ic_done);
+                check.setColorFilter(accentColor);
+                check.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+                row.addView(check, new LinearLayout.LayoutParams(iconSize, iconSize));
+
+                row.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    onSelected.accept(index);
+                });
+                container.addView(row, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+
+            dialog.setContentView(container);
+            dialog.getBehavior().setSkipCollapsed(true);
+            dialog.setOnDismissListener(d -> {
+                isSomePopupMenuVisible = false;
+                if (player.isPlaying()) {
+                    hideControls(DEFAULT_CONTROLS_DURATION, 0);
+                }
+            });
+            isSomePopupMenuVisible = true;
+            dialog.setOnShowListener(d -> {
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+            });
+            dialog.show();
+        });
+    }
+
+    private void showVideoMoreMenu() {
+        getParentActivity().ifPresent(activity -> {
+            final BottomSheetDialog dialog = new BottomSheetDialog(
+                    activity, R.style.UrmixBottomSheetDialogTheme);
+            final LinearLayout container = new LinearLayout(activity);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setBackgroundResource(R.drawable.bg_player_more_sheet);
+            final int padH = DeviceUtils.dpToPx(20, activity);
+            final int padV = DeviceUtils.dpToPx(12, activity);
+            container.setPadding(0, padV, 0, padV);
+
+            final View handle = new View(activity);
+            handle.setBackgroundResource(R.drawable.bg_player_sheet_handle);
+            final LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(
+                    DeviceUtils.dpToPx(36, activity), DeviceUtils.dpToPx(4, activity));
+            handleParams.gravity = Gravity.CENTER_HORIZONTAL;
+            container.addView(handle, handleParams);
+
+            final NewPipeTextView header = new NewPipeTextView(activity);
+            header.setText(R.string.player_more_options);
+            header.setTextColor(ContextCompat.getColor(activity, R.color.urmix_player_text));
+            header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            header.setTypeface(null, android.graphics.Typeface.BOLD);
+            header.setPadding(padH, DeviceUtils.dpToPx(14, activity), padH, padV);
+            container.addView(header);
+
+            final boolean shuffled = !player.exoPlayerIsNull()
+                    && player.getExoPlayer().getShuffleModeEnabled();
+            final int repeatMode = player.exoPlayerIsNull()
+                    ? com.google.android.exoplayer2.Player.REPEAT_MODE_OFF
+                    : player.getExoPlayer().getRepeatMode();
+            final String repeatState = repeatMode == com.google.android.exoplayer2.Player.REPEAT_MODE_ONE
+                    ? "1"
+                    : (repeatMode == com.google.android.exoplayer2.Player.REPEAT_MODE_ALL ? "ON" : "OFF");
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.urmix_player_shuffle,
+                    context.getString(R.string.notification_action_shuffle),
+                    shuffled ? "ON" : "OFF",
+                    () -> onShuffleClicked());
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.urmix_player_repeat,
+                    context.getString(R.string.notification_action_repeat),
+                    repeatState,
+                    () -> onRepeatClicked());
+
+            if (binding.captionTextView.getVisibility() == View.VISIBLE) {
+                addVideoMoreRow(activity, dialog, container, R.drawable.ic_subtitles,
+                        context.getString(R.string.caption_setting_title),
+                        binding.captionTextView.getText().toString(),
+                        this::onCaptionClicked);
+            }
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.ic_fullscreen,
+                    context.getString(R.string.resize_fit) + " / "
+                            + context.getString(R.string.resize_fill),
+                    PlayerHelper.resizeTypeOf(context, binding.surfaceView.getResizeMode()),
+                    this::onResizeClicked);
+
+            if (binding.audioTrackTextView.getVisibility() == View.VISIBLE) {
+                addVideoMoreRow(activity, dialog, container, R.drawable.ic_headset,
+                        context.getString(R.string.play_queue_audio_settings),
+                        binding.audioTrackTextView.getText().toString(),
+                        this::onAudioTracksClicked);
+            }
+
+            final boolean hasChapters = !player.getCurrentStreamInfo()
+                    .map(StreamInfo::getStreamSegments)
+                    .map(List::isEmpty)
+                    .orElse(true);
+            if (hasChapters) {
+                addVideoMoreRow(activity, dialog, container, R.drawable.ic_art_track,
+                        context.getString(R.string.chapters),
+                        "",
+                        this::onSegmentsClicked);
+            }
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.ic_watch_later,
+                    context.getString(R.string.sleep_timer),
+                    "",
+                    this::showSleepTimerDialog);
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.ic_playlist_add,
+                    context.getString(R.string.add_to_playlist),
+                    "",
+                    this::openAddToPlaylistDialog);
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.ic_share,
+                    context.getString(R.string.share),
+                    "",
+                    () -> {
+                        final PlayQueueItem current = player.getCurrentItem();
+                        if (current != null) {
+                            ShareUtils.shareText(context, current.getTitle(),
+                                    player.getVideoUrlAtCurrentTime(), current.getThumbnails());
+                        }
+                    });
+
+            addVideoMoreRow(activity, dialog, container, R.drawable.ic_public,
+                    context.getString(R.string.open_in_browser),
+                    "",
+                    () -> player.getCurrentStreamInfo().ifPresent(info ->
+                            ShareUtils.openUrlInBrowser(context, info.getOriginalUrl())));
+
+            dialog.setContentView(container);
+            dialog.getBehavior().setSkipCollapsed(true);
+            dialog.setOnDismissListener(d -> isSomePopupMenuVisible = false);
+            isSomePopupMenuVisible = true;
+            dialog.setOnShowListener(d -> {
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+            });
+            dialog.show();
+        });
+    }
+
+    private void addVideoMoreRow(@NonNull final AppCompatActivity activity,
+                                 @NonNull final BottomSheetDialog dialog,
+                                 @NonNull final LinearLayout container,
+                                 final int iconRes,
+                                 @NonNull final String title,
+                                 @NonNull final String value,
+                                 @NonNull final Runnable action) {
+        final int padH = DeviceUtils.dpToPx(20, activity);
+        final int padV = DeviceUtils.dpToPx(12, activity);
+        final int minRowH = DeviceUtils.dpToPx(48, activity);
+        final int iconSize = DeviceUtils.dpToPx(22, activity);
+
+        final LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(minRowH);
+        row.setPadding(padH, padV, padH, padV);
+        final TypedValue outValue = new TypedValue();
+        activity.getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackground, outValue, true);
+        row.setBackgroundResource(outValue.resourceId);
+
+        final ImageView icon = new ImageView(activity);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(ContextCompat.getColor(activity, R.color.urmix_player_text));
+        final LinearLayout.LayoutParams iconParams =
+                new LinearLayout.LayoutParams(iconSize, iconSize);
+        iconParams.setMarginEnd(DeviceUtils.dpToPx(16, activity));
+        row.addView(icon, iconParams);
+
+        final NewPipeTextView label = new NewPipeTextView(activity);
+        label.setText(title);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        label.setTextColor(ContextCompat.getColor(activity, R.color.urmix_player_text));
+        row.addView(label, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (!value.isEmpty()) {
+            final NewPipeTextView valView = new NewPipeTextView(activity);
+            valView.setText(value);
+            valView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            valView.setTextColor(ContextCompat.getColor(activity, R.color.urmix_player_text_muted));
+            row.addView(valView);
+        }
+
+        row.setOnClickListener(v -> {
+            dialog.dismiss();
+            action.run();
+        });
+        container.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     @Override
@@ -2111,8 +2494,9 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
         }
         fragmentListener.onFullscreenStateChanged(isFullscreen);
 
-        binding.metadataView.setVisibility(View.VISIBLE);
-        binding.playerCloseButton.setVisibility(View.GONE);
+        binding.metadataView.setVisibility(
+                isAudioFirstMode() || isFullscreen ? View.VISIBLE : View.INVISIBLE);
+        updateVideoTopLeftButton();
         setupScreenRotationButton();
     }
 

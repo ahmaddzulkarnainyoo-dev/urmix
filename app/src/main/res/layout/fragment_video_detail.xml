@@ -631,19 +631,28 @@
             android:id="@+id/view_pager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="72dp"
+            android:paddingBottom="56dp"
             app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_gravity="bottom|center"
             app:elevation="16dp"
             app:tabBackground="?attr/windowBackground"
             app:tabGravity="fill"
-            app:tabIconTint="?attr/colorAccent"
-            app:tabIndicatorGravity="top" />
+            app:tabIconTint="@color/selector_video_tab_tint"
+            app:tabIndicatorColor="@color/urmix_accent_text"
+            app:tabIndicatorGravity="top"
+            app:tabIndicatorHeight="2dp"
+            app:tabInlineLabel="false"
+            app:tabMode="fixed"
+            app:tabPaddingEnd="4dp"
+            app:tabPaddingStart="4dp"
+            app:tabSelectedTextColor="@color/urmix_accent_text"
+            app:tabTextAppearance="@style/UrmixVideoTabTextAppearance"
+            app:tabTextColor="@color/selector_video_tab_tint" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 

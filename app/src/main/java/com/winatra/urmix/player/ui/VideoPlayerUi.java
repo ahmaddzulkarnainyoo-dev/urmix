@@ -108,12 +108,12 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     // time constants
     public static final long DEFAULT_CONTROLS_DURATION = 300; // 300 millis
-    public static final long DEFAULT_CONTROLS_HIDE_TIME = 2000;  // 2 Seconds
+    public static final long DEFAULT_CONTROLS_HIDE_TIME = 3000;  // 3 Seconds
     public static final long DPAD_CONTROLS_HIDE_TIME = 7000;  // 7 Seconds
     public static final int SEEK_OVERLAY_DURATION = 450; // 450 millis
 
     // other constants (TODO remove playback speeds and use normal menu for popup, too)
-    private static final float[] PLAYBACK_SPEEDS = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f};
+    protected static final float[] PLAYBACK_SPEEDS = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f};
 
     private enum PlayButtonAction {
         PLAY, PAUSE, REPLAY
@@ -825,7 +825,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 : DPAD_CONTROLS_HIDE_TIME;
 
         showHideShadow(true, DEFAULT_CONTROLS_DURATION);
-        if (isMainPlayerAudioFirstMode()) {
+        if (isMainPlayerAudioFirstMode() || !player.isPlaying()) {
             animate(binding.playbackControlRoot, true, DEFAULT_CONTROLS_DURATION);
         } else {
             animate(binding.playbackControlRoot, true, DEFAULT_CONTROLS_DURATION,
@@ -888,7 +888,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         final boolean showPrev = playQueue.getIndex() != 0;
         final boolean showNext = playQueue.getIndex() + 1 != playQueue.getStreams().size();
-        if (isMainPlayerAudioFirstMode()) {
+        if (this instanceof MainPlayerUi) {
             binding.playPreviousButton.setVisibility(View.VISIBLE);
             binding.playPreviousButton.setEnabled(showPrev);
             binding.playPreviousButton.setAlpha(showPrev ? 1.0f : 0.38f);
@@ -1097,13 +1097,13 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
         if (!show || playQueue.getIndex() > 0) {
             animate(binding.playPreviousButton, show, duration, AnimationType.SCALE_AND_ALPHA);
-        } else if (isMainPlayerAudioFirstMode()) {
+        } else if (this instanceof MainPlayerUi) {
             binding.playPreviousButton.setVisibility(View.VISIBLE);
             binding.playPreviousButton.setAlpha(0.38f);
         }
         if (!show || playQueue.getIndex() + 1 < playQueue.getStreams().size()) {
             animate(binding.playNextButton, show, duration, AnimationType.SCALE_AND_ALPHA);
-        } else if (isMainPlayerAudioFirstMode()) {
+        } else if (this instanceof MainPlayerUi) {
             binding.playNextButton.setVisibility(View.VISIBLE);
             binding.playNextButton.setAlpha(0.38f);
         }
@@ -1474,7 +1474,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
 
     protected abstract void onPlaybackSpeedClicked();
 
-    private void onQualityClicked() {
+    protected void onQualityClicked() {
         qualityPopupMenu.show();
         isSomePopupMenuVisible = true;
 
@@ -1483,7 +1483,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                 .ifPresent(binding.qualityTextView::setText);
     }
 
-    private void onAudioTracksClicked() {
+    protected void onAudioTracksClicked() {
         audioTrackPopupMenu.show();
         isSomePopupMenuVisible = true;
     }
@@ -1575,7 +1575,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         }
     }
 
-    private void onCaptionClicked() {
+    protected void onCaptionClicked() {
         if (DEBUG) {
             Log.d(TAG, "onCaptionClicked() called");
         }
@@ -1948,7 +1948,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         return false;
     }
 
-    private void onMoreOptionsClicked() {
+    protected void onMoreOptionsClicked() {
         if (DEBUG) {
             Log.d(TAG, "onMoreOptionsClicked() called");
         }

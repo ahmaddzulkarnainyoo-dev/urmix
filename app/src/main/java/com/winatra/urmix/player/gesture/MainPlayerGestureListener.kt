@@ -74,13 +74,24 @@ class MainPlayerGestureListener(
         velocityX: Float,
         velocityY: Float
     ): Boolean {
+        if (e1 == null || binding.itemsListPanel.isVisible) {
+            return false
+        }
+
+        val distanceX = e2.rawX - e1.rawX
+        val distanceY = e2.rawY - e1.rawY
+
+        if (!playerUi.isFullscreen && distanceY > 120 && abs(distanceY) > abs(distanceX)) {
+            player.context.sendBroadcast(
+                android.content.Intent(
+                    com.winatra.urmix.fragments.detail.VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER
+                ).setPackage(com.winatra.urmix.App.PACKAGE_NAME)
+            )
+            return true
+        }
+
         val cover = binding.albumArtFull
-        if (
-            e1 == null ||
-            !playerUi.isAudioFirstMode() ||
-            !cover.isVisible ||
-            binding.itemsListPanel.isVisible
-        ) {
+        if (!playerUi.isAudioFirstMode() || !cover.isVisible) {
             return false
         }
 
@@ -95,16 +106,6 @@ class MainPlayerGestureListener(
             return false
         }
 
-        val distanceX = e2.rawX - e1.rawX
-        val distanceY = e2.rawY - e1.rawY
-        if (distanceY > 120 && abs(distanceY) > abs(distanceX)) {
-            player.context.sendBroadcast(
-                android.content.Intent(
-                    com.winatra.urmix.fragments.detail.VideoDetailFragment.ACTION_COLLAPSE_MAIN_PLAYER
-                ).setPackage(com.winatra.urmix.App.PACKAGE_NAME)
-            )
-            return true
-        }
         if (
             abs(distanceX) < cover.width * HORIZONTAL_SWIPE_DISTANCE_FRACTION ||
             abs(distanceX) <= abs(distanceY)

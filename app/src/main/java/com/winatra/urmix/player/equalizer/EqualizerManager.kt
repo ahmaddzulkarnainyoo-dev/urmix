@@ -89,7 +89,7 @@ class EqualizerManager(private val preferences: SharedPreferences) {
                     effect.preset = (
                         preferences.getString(KEY_REVERB, "0")?.toIntOrNull()
                             ?: PresetReverb.PRESET_NONE.toInt()
-                    ).coerceIn(
+                        ).coerceIn(
                         PresetReverb.PRESET_NONE.toInt(),
                         PresetReverb.PRESET_PLATE.toInt()
                     ).toShort()
