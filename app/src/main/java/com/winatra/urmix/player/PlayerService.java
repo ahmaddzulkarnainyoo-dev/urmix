@@ -417,7 +417,7 @@ public final class PlayerService extends MediaBrowserServiceCompat {
     @Override
     public void onLoadChildren(@NonNull final String parentId,
                                @NonNull final Result<List<MediaBrowserCompat.MediaItem>> result) {
-        mediaBrowserImpl.onLoadChildren(parentId, result);
+        mediaBrowserImpl.onLoadChildren(parentId, result, null);
     }
 
     @Override

@@ -998,7 +998,7 @@ public final class VideoDetailFragment
             // temp empty fragment. will be updated in handleResult
             pageAdapter.addFragment(EmptyFragment.newInstance(false), RELATED_TAB_TAG);
             tabIcons.add(R.drawable.ic_art_track);
-            tabContentDescriptions.add(R.string.exo_controls_next_description);
+            tabContentDescriptions.add(R.string.related_items_tab_description);
         }
 
         if (shouldShowComments()) {

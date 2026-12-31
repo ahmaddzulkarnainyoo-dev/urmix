@@ -94,6 +94,7 @@ import com.winatra.urmix.util.NavigationHelper;
 import com.winatra.urmix.util.external_communication.KoreUtils;
 import com.winatra.urmix.util.external_communication.ShareUtils;
 import com.winatra.urmix.views.AudioVisualBackgroundView;
+import com.winatra.urmix.views.AudioWaveView;
 import com.winatra.urmix.views.NewPipeTextView;
 
 import java.util.Collections;

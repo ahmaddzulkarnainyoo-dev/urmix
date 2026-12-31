@@ -85,15 +85,17 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
             return true;
         };
         for (int band = 0; band < 5; band++) {
-            java.util.Objects.requireNonNull(findPreference(EqualizerManager.KEY_GAIN + band))
+            ((Preference) java.util.Objects.requireNonNull(
+                    findPreference(EqualizerManager.KEY_GAIN + band)))
                     .setOnPreferenceChangeListener(custom);
         }
         for (final String key : new String[]{EqualizerManager.KEY_BASS,
                 EqualizerManager.KEY_VIRTUALIZER, EqualizerManager.KEY_REVERB}) {
-            java.util.Objects.requireNonNull(findPreference(key))
+            ((Preference) java.util.Objects.requireNonNull(findPreference(key)))
                     .setOnPreferenceChangeListener(custom);
         }
-        java.util.Objects.requireNonNull(findPreference("audio_equalizer_save_custom"))
+        ((Preference) java.util.Objects.requireNonNull(
+                findPreference("audio_equalizer_save_custom")))
                 .setOnPreferenceClickListener(preference -> {
                     final EditText name = new EditText(requireContext());
                     name.setSingleLine(true);
