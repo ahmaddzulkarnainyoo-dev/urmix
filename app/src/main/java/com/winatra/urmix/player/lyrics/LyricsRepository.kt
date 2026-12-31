@@ -2,10 +2,10 @@ package com.winatra.urmix.player.lyrics
 
 import android.content.Context
 import android.net.Uri
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import org.json.JSONObject
 
 data class LyricLine(val positionMs: Long?, val text: String)
 
@@ -72,7 +72,9 @@ object LyricsRepository {
             LyricLine((match.groupValues[1].toLong() * 60 + match.groupValues[2].toLong()) * 1000 + ms, match.groupValues[4])
         } else if (line.isNotBlank() && !line.trim().startsWith("[")) {
             LyricLine(null, line.trim())
-        } else null
+        } else {
+            null
+        }
     }.filter { it.text.isNotBlank() }.toList()
 
     private fun encode(lines: List<LyricLine>): String = lines.joinToString("\n") {

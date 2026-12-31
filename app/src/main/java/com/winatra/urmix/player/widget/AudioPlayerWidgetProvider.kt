@@ -28,13 +28,13 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
             ACTION_REFRESH -> connect(
                 context,
                 AppWidgetManager.getInstance(context)
-                    .getAppWidgetIds(ComponentName(context, javaClass)),
+                    .getAppWidgetIds(ComponentName(context, javaClass))
             )
 
             ACTION_CONTROL -> control(
                 context,
                 intent.getIntExtra(EXTRA_WIDGET_ID, -1),
-                intent.getStringExtra(EXTRA_CONTROL).orEmpty(),
+                intent.getStringExtra(EXTRA_CONTROL).orEmpty()
             )
         }
     }
@@ -53,7 +53,7 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
                     browser.disconnect()
                 }
             },
-            Bundle(),
+            Bundle()
         ).also { it.connect() }
     }
 
@@ -72,8 +72,8 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
                                 Intent(context, MainActivity::class.java)
                                     .addFlags(
                                         Intent.FLAG_ACTIVITY_NEW_TASK
-                                            or Intent.FLAG_ACTIVITY_CLEAR_TOP,
-                                    ),
+                                            or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    )
                             )
                         } else {
                             when (action) {
@@ -98,7 +98,7 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
                     pending.finish()
                 }
             },
-            Bundle(),
+            Bundle()
         )
         browser.connect()
     }
@@ -110,12 +110,12 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
         result.setTextViewText(
             R.id.widget_title,
             metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE)
-                ?: context.getString(R.string.widget_nothing_playing),
+                ?: context.getString(R.string.widget_nothing_playing)
         )
         result.setTextViewText(
             R.id.widget_artist,
             metadata?.getString(MediaMetadataCompat.METADATA_KEY_ARTIST)
-                ?: context.getString(R.string.app_name),
+                ?: context.getString(R.string.app_name)
         )
         metadata?.getBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART)?.let {
             result.setImageViewBitmap(R.id.widget_artwork, it)
@@ -124,30 +124,30 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
         }
         result.setImageViewResource(
             R.id.widget_play_pause,
-            if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow,
+            if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow
         )
         result.setContentDescription(
             R.id.widget_play_pause,
-            context.getString(if (playing) R.string.widget_pause else R.string.widget_play),
+            context.getString(if (playing) R.string.widget_pause else R.string.widget_play)
         )
         result.setOnClickPendingIntent(
             R.id.widget_previous,
-            actionIntent(context, id, CONTROL_PREVIOUS, 1),
+            actionIntent(context, id, CONTROL_PREVIOUS, 1)
         )
         result.setOnClickPendingIntent(
             R.id.widget_play_pause,
-            actionIntent(context, id, if (playing) CONTROL_PAUSE else CONTROL_PLAY, 2),
+            actionIntent(context, id, if (playing) CONTROL_PAUSE else CONTROL_PLAY, 2)
         )
         result.setOnClickPendingIntent(
             R.id.widget_next,
-            actionIntent(context, id, CONTROL_NEXT, 3),
+            actionIntent(context, id, CONTROL_NEXT, 3)
         )
         val open = PendingIntent.getActivity(
             context,
             id,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         result.setOnClickPendingIntent(R.id.widget_root, open)
         result.setOnClickPendingIntent(R.id.widget_title, open)
@@ -163,7 +163,7 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
             .setAction(ACTION_CONTROL)
             .putExtra(EXTRA_WIDGET_ID, id)
             .putExtra(EXTRA_CONTROL, action),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
     companion object {
@@ -180,7 +180,7 @@ class AudioPlayerWidgetProvider : AppWidgetProvider() {
         fun refresh(context: Context) {
             context.sendBroadcast(
                 Intent(context, AudioPlayerWidgetProvider::class.java)
-                    .setAction(ACTION_REFRESH),
+                    .setAction(ACTION_REFRESH)
             )
         }
     }

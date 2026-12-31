@@ -22,8 +22,8 @@ import com.winatra.urmix.player.playqueue.PlaylistPlayQueue
 import com.winatra.urmix.player.playqueue.SinglePlayQueue
 import com.winatra.urmix.util.ChannelTabHelper
 import com.winatra.urmix.util.ExtractorHelper
-import com.winatra.urmix.util.ServiceHelper
 import com.winatra.urmix.util.NavigationHelper
+import com.winatra.urmix.util.ServiceHelper
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.Disposable
@@ -100,7 +100,10 @@ class MediaBrowserPlaybackPreparer(
         }
         disposable?.dispose()
         disposable = ExtractorHelper.searchFor(
-            ServiceHelper.getSelectedServiceId(context), query.trim(), listOf(), ""
+            ServiceHelper.getSelectedServiceId(context),
+            query.trim(),
+            listOf(),
+            ""
         ).map { info ->
             val item = info.relatedItems.filterIsInstance<StreamInfoItem>().firstOrNull()
                 ?: throw ContentNotAvailableException("No playable search result")

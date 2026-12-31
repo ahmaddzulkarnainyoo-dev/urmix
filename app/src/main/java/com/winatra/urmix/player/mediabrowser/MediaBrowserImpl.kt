@@ -127,8 +127,10 @@ class MediaBrowserImpl(
         options: Bundle?
     ): List<MediaBrowserCompat.MediaItem> {
         val page = options?.getInt(MediaBrowserCompat.EXTRA_PAGE, 0) ?: 0
-        val pageSize = (options?.getInt(MediaBrowserCompat.EXTRA_PAGE_SIZE, MAX_PAGE_SIZE)
-            ?: MAX_PAGE_SIZE).coerceIn(1, MAX_PAGE_SIZE)
+        val pageSize = (
+            options?.getInt(MediaBrowserCompat.EXTRA_PAGE_SIZE, MAX_PAGE_SIZE)
+                ?: MAX_PAGE_SIZE
+        ).coerceIn(1, MAX_PAGE_SIZE)
         if (page < 0) return emptyList()
         val start = page.toLong() * pageSize
         if (start >= items.size) return emptyList()
@@ -408,8 +410,10 @@ class MediaBrowserImpl(
             searchMusicBySongTitle(query)
                 // ignore it.errors, i.e. ignore errors about specific items, since there would
                 // be no way to show the error properly in Android Auto anyway
-                .map { it.relatedItems.asSequence().mapNotNull(this::createInfoItemMediaItem)
-                    .take(MAX_PAGE_SIZE).toList() }
+                .map {
+                    it.relatedItems.asSequence().mapNotNull(this::createInfoItemMediaItem)
+                        .take(MAX_PAGE_SIZE).toList()
+                }
                 .subscribeOn(Schedulers.io())
                 .subscribe(
                     { result.sendResult(it) },

@@ -341,12 +341,19 @@ class HomeDataLoader(
                 }
                 .toList()
                 // v1.0.2: cap 10 item per carousel supaya tidak didominasi satu section.
-                .map { pages -> pages.flatten()
-                    .filter { item -> PodcastClassifier.isPodcastSourceItem(
-                        item.streamType, item.duration, item.name, item.uploaderName
-                    ) }
-                    .distinctBy { it.serviceId to it.url }
-                    .take(10) }
+                .map { pages ->
+                    pages.flatten()
+                        .filter { item ->
+                            PodcastClassifier.isPodcastSourceItem(
+                                item.streamType,
+                                item.duration,
+                                item.name,
+                                item.uploaderName
+                            )
+                        }
+                        .distinctBy { it.serviceId to it.url }
+                        .take(10)
+                }
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe({ items ->
@@ -428,9 +435,12 @@ class HomeDataLoader(
         binding.homeSwipeRefresh.isRefreshing = false
         val hasLocalContent = callbacks.madeForYou().itemCount > 0 ||
             binding.homeQuickPlayGrid.childCount > 0
-        val hasContent = hasLocalContent ||
-            (!fragment.isLocalOnly() &&
-                (callbacks.trending().itemCount > 0 || callbacks.podcast().itemCount > 0))
+        val hasContent =
+            hasLocalContent ||
+                (
+                    !fragment.isLocalOnly() &&
+                        (callbacks.trending().itemCount > 0 || callbacks.podcast().itemCount > 0)
+                    )
         val publicStateVisible = !fragment.isLocalOnly() &&
             (
                 binding.homeTrendingSkeleton.visibility == View.VISIBLE ||

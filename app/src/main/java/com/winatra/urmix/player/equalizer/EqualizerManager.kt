@@ -46,33 +46,56 @@ class EqualizerManager(private val preferences: SharedPreferences) {
     @Synchronized
     private fun applySettings() {
         val enabled = preferences.getBoolean(KEY_ENABLED, false)
-        equalizer?.let { eq -> runCatching {
-            eq.enabled = enabled
-            if (!enabled) return@runCatching
-            val bands = eq.numberOfBands.toInt()
-            val range = eq.bandLevelRange
-            repeat(bands) { band ->
-                val source = if (bands <= 1) 0 else band * 4 / (bands - 1)
-                val gain = preferences.getInt("$KEY_GAIN$source", 0)
-                    .coerceIn(range[0].toInt(), range[1].toInt())
-                eq.setBandLevel(band.toShort(), gain.toShort())
+        equalizer?.let { eq ->
+            runCatching {
+                eq.enabled = enabled
+                if (!enabled) return@runCatching
+                val bands = eq.numberOfBands.toInt()
+                val range = eq.bandLevelRange
+                repeat(bands) { band ->
+                    val source = if (bands <= 1) 0 else band * 4 / (bands - 1)
+                    val gain = preferences.getInt("$KEY_GAIN$source", 0)
+                        .coerceIn(range[0].toInt(), range[1].toInt())
+                    eq.setBandLevel(band.toShort(), gain.toShort())
+                }
             }
-        }.onFailure(::logUnavailable) }
-        bassBoost?.let { effect -> runCatching {
-            effect.enabled = enabled
-            if (enabled) effect.setStrength(preferences.getInt(KEY_BASS, 0).coerceIn(0, 1000).toShort())
-        }.onFailure(::logUnavailable) }
-        virtualizer?.let { effect -> runCatching {
-            effect.enabled = enabled
-            if (enabled) effect.setStrength(preferences.getInt(KEY_VIRTUALIZER, 0)
-                .coerceIn(0, 1000).toShort())
-        }.onFailure(::logUnavailable) }
-        reverb?.let { effect -> runCatching {
-            effect.enabled = enabled
-            if (enabled) effect.preset = (preferences.getString(KEY_REVERB, "0")?.toIntOrNull()
-                ?: PresetReverb.PRESET_NONE.toInt())
-                .coerceIn(PresetReverb.PRESET_NONE.toInt(), PresetReverb.PRESET_PLATE.toInt()).toShort()
-        }.onFailure(::logUnavailable) }
+                .onFailure(::logUnavailable)
+        }
+        bassBoost?.let { effect ->
+            runCatching {
+                effect.enabled = enabled
+                if (enabled) {
+                    effect.setStrength(
+                        preferences.getInt(KEY_BASS, 0).coerceIn(0, 1000).toShort()
+                    )
+                }
+            }.onFailure(::logUnavailable)
+        }
+        virtualizer?.let { effect ->
+            runCatching {
+                effect.enabled = enabled
+                if (enabled) {
+                    effect.setStrength(
+                        preferences.getInt(KEY_VIRTUALIZER, 0)
+                            .coerceIn(0, 1000).toShort()
+                    )
+                }
+            }.onFailure(::logUnavailable)
+        }
+        reverb?.let { effect ->
+            runCatching {
+                effect.enabled = enabled
+                if (enabled) {
+                    effect.preset = (
+                        preferences.getString(KEY_REVERB, "0")?.toIntOrNull()
+                            ?: PresetReverb.PRESET_NONE.toInt()
+                    ).coerceIn(
+                        PresetReverb.PRESET_NONE.toInt(),
+                        PresetReverb.PRESET_PLATE.toInt()
+                    ).toShort()
+                }
+            }.onFailure(::logUnavailable)
+        }
     }
 
     private fun logUnavailable(error: Throwable) {

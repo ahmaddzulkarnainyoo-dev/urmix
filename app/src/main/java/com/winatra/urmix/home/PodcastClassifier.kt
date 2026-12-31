@@ -17,6 +17,12 @@ object PodcastClassifier {
         return if (durationSeconds >= 20 * 60) PodcastKind.UNKNOWN else PodcastKind.NOT_PODCAST
     }
 
-    fun isPodcastSourceItem(type: StreamType, durationSeconds: Long, title: String?, uploader: String?) =
-        classify(type, durationSeconds, title, uploader) == PodcastKind.PODCAST
+    fun isPodcastSourceItem(
+        type: StreamType,
+        durationSeconds: Long,
+        title: String?,
+        uploader: String?
+    ): Boolean {
+        return classify(type, durationSeconds, title, uploader) == PodcastKind.PODCAST
+    }
 }
