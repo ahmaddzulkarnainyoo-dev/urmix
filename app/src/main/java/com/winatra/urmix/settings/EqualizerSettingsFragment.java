@@ -88,15 +88,17 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
             java.util.Objects.requireNonNull(findPreference(EqualizerManager.KEY_GAIN + band))
                     .setOnPreferenceChangeListener(custom);
         }
-        for (String key : new String[]{EqualizerManager.KEY_BASS,
+        for (final String key : new String[]{EqualizerManager.KEY_BASS,
                 EqualizerManager.KEY_VIRTUALIZER, EqualizerManager.KEY_REVERB}) {
-            java.util.Objects.requireNonNull(findPreference(key)).setOnPreferenceChangeListener(custom);
+            java.util.Objects.requireNonNull(findPreference(key))
+                    .setOnPreferenceChangeListener(custom);
         }
         java.util.Objects.requireNonNull(findPreference("audio_equalizer_save_custom"))
                 .setOnPreferenceClickListener(preference -> {
                     final EditText name = new EditText(requireContext());
                     name.setSingleLine(true);
-                    name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                    name.setInputType(InputType.TYPE_CLASS_TEXT
+                            | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
                     name.setHint(R.string.equalizer_preset_name);
                     name.setText(shared.getString("audio_equalizer_saved_name", ""));
                     new AlertDialog.Builder(requireContext())
@@ -105,7 +107,9 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
                             .setNegativeButton(android.R.string.cancel, null)
                             .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                                 final String label = name.getText().toString().trim();
-                                if (label.isEmpty()) return;
+                                if (label.isEmpty()) {
+                                    return;
+                                }
                                 final var editor = shared.edit()
                                         .putString("audio_equalizer_saved_name", label)
                                         .putInt("audio_equalizer_saved_bass", shared.getInt(
@@ -119,8 +123,10 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
                                             shared.getInt(EqualizerManager.KEY_GAIN + band, 0));
                                 }
                                 editor.apply();
-                                preset.setEntries(getResources().getStringArray(R.array.equalizer_presets));
-                                preset.setEntryValues(getResources().getStringArray(R.array.equalizer_preset_values));
+                                preset.setEntries(getResources()
+                                        .getStringArray(R.array.equalizer_presets));
+                                preset.setEntryValues(getResources()
+                                        .getStringArray(R.array.equalizer_preset_values));
                                 preset.setSummary(label);
                                 preset.setValue("saved");
                             })
@@ -131,21 +137,31 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
 
     private int presetIndex(final String value) {
         switch (value) {
-            case "flat": return 0;
-            case "bass": return 1;
-            case "classical": return 2;
-            case "dance": return 3;
-            case "vocal": return 4;
-            default: return -1;
+            case "flat":
+                return 0;
+            case "bass":
+                return 1;
+            case "classical":
+                return 2;
+            case "dance":
+                return 3;
+            case "vocal":
+                return 4;
+            default:
+                return -1;
         }
     }
 
     private java.util.Set<java.util.UUID> availableEffects() {
         try {
             final AudioEffect.Descriptor[] descriptors = AudioEffect.queryEffects();
-            if (descriptors == null) return java.util.Collections.emptySet();
+            if (descriptors == null) {
+                return java.util.Collections.emptySet();
+            }
             final java.util.Set<java.util.UUID> types = new java.util.HashSet<>();
-            for (AudioEffect.Descriptor descriptor : descriptors) types.add(descriptor.type);
+            for (final AudioEffect.Descriptor descriptor : descriptors) {
+                types.add(descriptor.type);
+            }
             return types;
         } catch (final RuntimeException ignored) {
             return java.util.Collections.emptySet();
@@ -154,8 +170,10 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
 
     private void setEffectAvailability(final java.util.Set<java.util.UUID> availableEffects,
                                        final java.util.UUID type, final String[] preferenceKeys) {
-        if (availableEffects.contains(type)) return;
-        for (String key : preferenceKeys) {
+        if (availableEffects.contains(type)) {
+            return;
+        }
+        for (final String key : preferenceKeys) {
             final Preference preference = findPreference(key);
             if (preference != null) {
                 preference.setEnabled(false);

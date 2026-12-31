@@ -224,7 +224,9 @@ public final class Player implements PlaybackListener, Listener {
     @NonNull
     private final TransitionFadeController transitionFade = new TransitionFadeController(
             volume -> {
-                if (!exoPlayerIsNull()) simpleExoPlayer.setVolume(volume);
+                if (!exoPlayerIsNull()) {
+                    simpleExoPlayer.setVolume(volume);
+                }
             });
     @NonNull
     private final Handler transitionFadeHandler = new Handler(Looper.getMainLooper());
@@ -1152,7 +1154,9 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
         final long remaining = getDurationMillis() - simpleExoPlayer.getCurrentPosition();
-        if (remaining <= 0) return;
+        if (remaining <= 0) {
+            return;
+        }
         final MediaItemTag current = MediaItemTag.from(simpleExoPlayer.getCurrentMediaItem())
                 .orElse(null);
         final MediaItemTag next = MediaItemTag.from(simpleExoPlayer.getMediaItemAt(

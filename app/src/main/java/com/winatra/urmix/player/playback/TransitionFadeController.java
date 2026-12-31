@@ -23,7 +23,9 @@ public final class TransitionFadeController {
     }
 
     public void start(final long durationMs, final float volume) {
-        if (durationMs <= 0) return;
+        if (durationMs <= 0) {
+            return;
+        }
         cancel(false);
         duration = durationMs;
         startedAt = SystemClock.elapsedRealtime();
@@ -34,7 +36,9 @@ public final class TransitionFadeController {
 
     public void cancel(final boolean restoreVolume) {
         handler.removeCallbacks(tick);
-        if (fading && restoreVolume) setVolume.accept(baseVolume);
+        if (fading && restoreVolume) {
+            setVolume.accept(baseVolume);
+        }
         fading = false;
     }
 
@@ -43,10 +47,14 @@ public final class TransitionFadeController {
     }
 
     private void update() {
-        if (!fading) return;
+        if (!fading) {
+            return;
+        }
         final float fraction = Math.min(1f,
                 (float) (SystemClock.elapsedRealtime() - startedAt) / duration);
         setVolume.accept(baseVolume * (1f - fraction));
-        if (fraction < 1f) handler.postDelayed(tick, 40);
+        if (fraction < 1f) {
+            handler.postDelayed(tick, 40);
+        }
     }
 }

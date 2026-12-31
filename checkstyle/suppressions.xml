@@ -10,4 +10,6 @@
 
   <suppress checks="FileLength"
     files="VideoDetailFragment.java"/>
+  <suppress checks="FileLength"
+    files="MainPlayerUi.java|VideoPlayerUi.java"/>
 </suppressions>

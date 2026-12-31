@@ -315,7 +315,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
     private void setAudioIdleStatusVisible(final boolean visible) {
         final View idleStatus = binding.getRoot().findViewById(R.id.audioIdleStatus);
         if (idleStatus != null) {
-            final boolean controlsVisible = binding.playbackControlRoot.getVisibility() == View.VISIBLE
+            final boolean controlsVisible = binding.playbackControlRoot.getVisibility()
+                    == View.VISIBLE
                     && binding.playbackControlRoot.getAlpha() > 0f;
             idleStatus.setVisibility(isMainPlayerAudioFirstMode() && visible && !controlsVisible
                     ? View.VISIBLE : View.GONE);
@@ -1766,7 +1767,8 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             renderAudioLyricLines();
         } else {
             currentAudioLyricCue = lines.stream().map(LyricLine::getText)
-                    .filter(text -> !text.isBlank()).collect(java.util.stream.Collectors.joining("\n"));
+                    .filter(text -> !text.isBlank())
+                    .collect(java.util.stream.Collectors.joining("\n"));
         }
         updateActiveAudioLyric(player.exoPlayerIsNull()
                 ? 0 : (int) player.getExoPlayer().getCurrentPosition());
