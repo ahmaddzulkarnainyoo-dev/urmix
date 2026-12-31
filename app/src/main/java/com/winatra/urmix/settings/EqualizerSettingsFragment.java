@@ -116,8 +116,10 @@ public final class EqualizerSettingsFragment extends BasePreferenceFragment {
                                                 EqualizerManager.KEY_BASS, 0))
                                         .putInt("audio_equalizer_saved_virtualizer", shared.getInt(
                                                 EqualizerManager.KEY_VIRTUALIZER, 0))
-                                        .putInt("audio_equalizer_saved_reverb", Integer.parseInt(
-                                                shared.getString(EqualizerManager.KEY_REVERB, "0")));
+                                        .putInt(
+                                                "audio_equalizer_saved_reverb",
+                                                Integer.parseInt(shared.getString(
+                                                        EqualizerManager.KEY_REVERB, "0")));
                                 for (int band = 0; band < 5; band++) {
                                     editor.putInt("audio_equalizer_saved_band_" + band,
                                             shared.getInt(EqualizerManager.KEY_GAIN + band, 0));
