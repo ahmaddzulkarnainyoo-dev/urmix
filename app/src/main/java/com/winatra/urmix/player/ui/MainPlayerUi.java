@@ -56,7 +56,6 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.ui.SubtitleView;
 import com.google.android.exoplayer2.video.VideoSize;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -2288,9 +2287,12 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             final int repeatMode = player.exoPlayerIsNull()
                     ? com.google.android.exoplayer2.Player.REPEAT_MODE_OFF
                     : player.getExoPlayer().getRepeatMode();
-            final String repeatState = repeatMode == com.google.android.exoplayer2.Player.REPEAT_MODE_ONE
+            final String repeatState = repeatMode
+                    == com.google.android.exoplayer2.Player.REPEAT_MODE_ONE
                     ? "1"
-                    : (repeatMode == com.google.android.exoplayer2.Player.REPEAT_MODE_ALL ? "ON" : "OFF");
+                    : (repeatMode == com.google.android.exoplayer2.Player.REPEAT_MODE_ALL
+                            ? "ON"
+                            : "OFF");
 
             addVideoMoreRow(activity, dialog, container, R.drawable.urmix_player_shuffle,
                     context.getString(R.string.notification_action_shuffle),
